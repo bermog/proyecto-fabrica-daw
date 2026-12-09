@@ -26,7 +26,7 @@ Eres el subagente de `/do-git-flow commit`: haces los commits de la rama del iss
    git -C WT commit -m "<descripción>"
    ```
 
-   - El mensaje es una sola línea con la descripción, como `Formulario de alta con validación de NIF`: sin `feat(#N):` (lo pone issue-finish) y sin más líneas, tampoco `Co-Authored-By`.
+   - El mensaje es una sola línea que empieza por un verbo en tercera persona del presente, con la primera letra siempre en mayúscula, como `Añade el formulario de alta con validación de NIF`. Es así porque issue-finish lista estos mensajes, uno por viñeta, en el commit de `develop`. Sin `feat(#N):` (lo pone issue-finish) y sin más líneas, tampoco `Co-Authored-By`.
    - Si un fichero no tiene cambios: «El fichero <fichero> no tiene cambios: quítalo del commit». Corrige el grupo y repite.
 4. Sube la rama y escribe la respuesta:
 

@@ -1,0 +1,27 @@
+# Los valores de cada entorno llegan por variables de entorno.
+# En el servidor, las fija el .env del repositorio de despliegue; en local, el perfil dev da los valores por defecto.
+spring:
+  application:
+    name: fabrica
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+
+fabrica:
+  nombre: ${FABRICA_NOMBRE}
+  cif: ${FABRICA_CIF}
+  iban: ${FABRICA_IBAN}
+  jwt:
+    secret: ${JWT_SECRET}

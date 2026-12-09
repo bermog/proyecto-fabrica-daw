@@ -1,0 +1,46 @@
+---
+description: Los frameworks y librerías del backend Spring Boot con el papel de cada uno, los comandos de Maven para hacer el build, probar, arrancar y pasar los tests de mutación, y las reglas sobre dinero, validación y esquema. Leer cuando añades una dependencia, ejecutas un comando o eliges una herramienta en el backend.
+---
+
+# Tecnología del backend
+
+## Frameworks y librerías
+
+Las versiones están en [backend/pom.xml](/backend/pom.xml), y el papel de cada herramienta, en [tech.md](/tech.md).
+
+- Java 25 sobre JDK 25.
+- Spring Boot 4.2 con Spring Framework 7.1: la aplicación y toda la lógica de negocio.
+- Spring Modulith 2.2: los límites entre los módulos y su test de arquitectura.
+- Spring Data JPA, JPA 3.2 con Hibernate 7.4: la persistencia, según [Persistencia](persistence.md).
+- MariaDB: la base de datos. Flyway: las migraciones, que crean el esquema y cargan las tablas del INE y el primer usuario.
+- Spring Security: login con JWT y acceso por rol, más un filtro para la API key de la cabecera `X-API-Key`, según [Seguridad](security.md).
+- Spring AMQP con RabbitMQ: lee y publica mensajes, según [Integraciones](integrations.md).
+- `RestClient` de Spring: las llamadas HTTP a otros sistemas. `RestTemplate` está deprecated en Spring Boot 4.2, según [modular-monolith.md](/modular-monolith.md).
+- `openapi-generator-maven-plugin`: las interfaces y los DTOs de los controllers, desde 1 contrato OpenAPI por módulo.
+- Bean Validation: la validación de la entrada.
+- MapStruct: las conversiones entre las capas, según [Arquitectura](architecture.md).
+- OpenPDF: la factura y el albarán en PDF.
+- Google Error Prone: comprobaciones de compilación que hacen fallar el build.
+- JUnit 5, Mockito, ArchUnit y Pitest: los tests, según [Tests](testing.md).
+
+## Comandos
+
+Ejecuta cada comando desde `backend/`, con un JDK 25 como `JAVA_HOME`.
+
+- `mvn package`: compila con Error Prone y pasa los tests unitarios y de arquitectura.
+- `SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run`: arranca el backend en local, según [Despliegue](../common/deployment.md#entornos).
+- `mvn org.pitest:pitest-maven:mutationCoverage`: los tests de mutación sobre el dominio y los use cases.
+
+Los comandos salen de [tech.md](/tech.md) y [modular-monolith.md](/modular-monolith.md).
+
+## Restricciones técnicas
+
+Según [tech.md](/tech.md) y [modular-monolith.md](/modular-monolith.md):
+
+- Flyway crea el esquema en cada entorno. Hibernate solo lo valida (`spring.jpa.hibernate.ddl-auto=validate`), y nunca se usa `ddl-auto: update`.
+- `spring.jpa.open-in-view=false`.
+- El dinero es `BigDecimal`. El IVA del 21 % queda guardado en cada factura.
+- Cada campo que valida un formulario se valida también en el backend.
+- Lo que no hace falta guardar no se guarda: el CVV nunca.
+- El nombre, el CIF y el IBAN de la fábrica están en `application.yml` (`fabrica.nombre`, `fabrica.cif`, `fabrica.iban`), y los lee `FabricaProperties` de `shared`. Cambiarlos exige reiniciar (ADR-17 de [las decisiones del backend](ADR.md)).
+- Las claves que los otros sistemas dan a la fábrica están en `application.yml`.

@@ -1,0 +1,46 @@
+# --- Backend (Maven, Java) ---
+backend/target/
+*.class
+hs_err_pid*.log
+replay_pid*.log
+
+# --- Frontend (Angular, npm) ---
+node_modules/
+frontend/dist/
+frontend/.angular/
+npm-debug.log*
+.npm/
+
+# --- Tests ---
+# Playwright (API en backend, E2E en frontend)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+# JMeter
+*.jtl
+jmeter.log
+
+# --- Planes y revisiones locales (do-git-flow) ---
+plan_*.md
+review.md
+review.jsonl
+
+# --- Secretos y entorno ---
+.env
+.env.*
+!.env.example
+
+# --- Claude Code: ajustes locales del usuario ---
+.claude/settings.local.json
+
+# --- IDE y sistema ---
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+*.log

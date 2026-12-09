@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Uso: issue_finish.sh <D> <N>
 # /do-git-flow issue-finish N: lleva la rama <slug>-N a develop en un solo commit
-# <feat|fix>(#N):<título>, sube develop, cierra el issue (tarjeta a Done) y borra
+# <feat|fix>(#N): <título>, sube develop, cierra el issue (tarjeta a Done) y borra
 # la rama en GitHub, el worktree y la rama local, en ese orden. Escribe el mensaje fijo.
 # Reconoce un issue-finish cortado antes o después de subir develop y sigue.
 set -uo pipefail
@@ -114,7 +114,7 @@ g merge-base --is-ancestor origin/develop "$rama" || fin "La rama $rama no tiene
 datos=$(issue_datos "$N" 2>&1) || { printf 'Ha fallado: gh issue view %s\n%s\n' "$N" "$datos"; exit 1; }
 IFS=$'\t' read -r _ _ etiquetas titulo <<< "$datos"
 case ",$etiquetas," in *,bug,*) tipo=fix ;; *) tipo=feat ;; esac
-asunto="$tipo(#$N):$titulo"
+asunto="$tipo(#$N): $titulo"
 cuerpo=$(g log --no-merges --reverse --format='- %s' origin/develop.."$rama")
 
 # 4. Acciones

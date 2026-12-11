@@ -1,11 +1,11 @@
 ---
-name: do-git-flow
+name: do-git
 description: Flujo git por issues de GitHub con ramas `develop` y `main` y un Project como tablero. Usar cuando se pida crear un issue, empezar o terminar un issue, actualizar la rama con develop, hacer commit o publicar a main, y para todo git que cambie el repositorio. Las consultas (`git worktree list`, `git branch -a`) se pueden hacer a mano.
 argument-hint: [issue-create|issue-start|update|commit|issue-finish|publish] [argumentos]
-allowed-tools: Agent, Read, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(git -C:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(bash *do-git-flow/scripts/*)
+allowed-tools: Agent, Read, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(git -C:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(bash *do-git/scripts/*)
 ---
 
-# do-git-flow
+# do-git
 
 Eres el enrutador del flujo git por issues: lees el comando, lanzas el subagente que lo ejecuta y devuelves su respuesta tal cual. No ejecutas git tú. Solo preguntas en el **modo asistente** (sin comando): ahí recomiendas qué toca según el estado del proyecto y lanzas lo que se elija.
 
@@ -15,7 +15,7 @@ Eres el enrutador del flujo git por issues: lees el comando, lanzas el subagente
 |---|---|
 | `subagents/issue-create.md` | Crea el issue y lo pone en *Todo*. Se lanza en la fase 2 con `issue-create`. |
 | `subagents/issue-start.md` | Crea rama y worktree del issue. Se lanza en la fase 2 con `issue-start`. |
-| `subagents/update.md` | Trae `develop` a la rama del issue. Se lanza en la fase 2 con `update`. |
+| `subagents/update.md` | Pone al día `develop` o lo trae a la rama del issue. Se lanza en la fase 2 con `update`. |
 | `subagents/commit.md` | Commits por intención y push de la rama. Se lanza en la fase 2 con `commit`. |
 | `subagents/issue-finish.md` | Squash en `develop`, cierre del issue y limpieza. Se lanza en la fase 2 con `issue-finish`. |
 | `subagents/publish.md` | Pasa `develop` a `main`. Se lanza en la fase 2 con `publish`. |
@@ -37,7 +37,7 @@ $ARGUMENTS
 |---|---|---|---|---|
 | `issue-create` | `"título" "descripción" [feature\|bug]` | Principal o worktree | Crea el issue (`feature` por defecto), lo pone en *Todo* y da su número | principal |
 | `issue-start` | `N` | Principal | Crea rama y worktree del issue `N` desde `develop` y pasa la tarjeta a *In Progress* | principal |
-| `update` | — | Worktree del issue | Trae a la rama lo nuevo de `develop` | principal |
+| `update` | — | Principal (en `develop`) o worktree del issue | En la principal, avanza `develop` hasta `origin/develop` (solo fast-forward). En el worktree, fusiona `develop` en la rama | principal |
 | `commit` | — | Worktree del issue | Un commit por cada cosa hecha, agrupando por intención, y push | principal |
 | `issue-finish` | `N` | Principal | Squash en `develop`, push, cierra el issue y borra rama y worktree | principal |
 | `publish` | — | Principal | Pasa `develop` a `main` | principal |
@@ -51,7 +51,7 @@ Ejemplos: `issue-create "Alta de clientes" "Formulario de alta con nombre, NIF y
 2. Lanzar el subagente del comando.
 3. Devolver su respuesta y parar.
 
-- **STOP**: el comando no está en la tabla. Responde `Comandos: issue-create, issue-start, update, commit, issue-finish, publish (o /do-git-flow sin nada para que te recomiende)` y para.
+- **STOP**: el comando no está en la tabla. Responde `Comandos: issue-create, issue-start, update, commit, issue-finish, publish (o /do-git sin nada para que te recomiende)` y para.
 - **ERROR**: `contexto.sh` o `sugerir.sh` falla. Muestra su mensaje tal cual y para; no se ha tocado nada.
 
 ## 0. Modo asistente (sin comando)
@@ -61,7 +61,7 @@ Ejemplos: `issue-create "Alta de clientes" "Formulario de alta con nombre, NIF y
 2. Muestra al usuario, en este formato:
 
    ```text
-   Estás en la carpeta <principal|worktree>. Te recomiendo: /do-git-flow <RECOMENDADA>
+   Estás en la carpeta <principal|worktree>. Te recomiendo: /do-git <RECOMENDADA>
    <MOTIVO>
 
    ✅ issue-create  — <porqué>
@@ -77,7 +77,7 @@ Ejemplos: `issue-create "Alta de clientes" "Formulario de alta con nombre, NIF y
      2. **Menú del tipo**: `AskUserQuestion` con dos opciones, `feature` y `bug`; pon primero, con «(Recomendada)», la que encaje con el texto (un fallo o error → `bug`; si no, `feature`).
      Luego lanza `issue-create "<título>" "<descripción>" <tipo>`. **MUST NOT** pedir el título ni la descripción por «Other» ni mezclarlos con el tipo en una misma pregunta.
    - `issue-start` / `issue-finish`: con un solo número sugerido, úsalo; con varios, pregunta cuál.
-5. Si lo elegido es `issue-finish`, `issue-start` o `publish` y estás en un worktree, primero vuelve a la carpeta principal como dice «Cambio de carpeta» (`ExitWorktree` y, si no basta, `EnterWorktree` a `MAIN`) y sigue. Con `update` o `commit` desde la carpeta principal, igual: di en qué worktree lanzarlo y **STOP**.
+5. Si lo elegido es `issue-finish`, `issue-start` o `publish` y estás en un worktree, primero vuelve a la carpeta principal como dice «Cambio de carpeta» (`ExitWorktree` y, si no basta, `EnterWorktree` a `MAIN`) y sigue. Con `commit` desde la carpeta principal, igual: di en qué worktree lanzarlo y **STOP**. `update` sí se lanza desde la carpeta principal.
 6. Si aplica, sigue con las fases 1-3 con ese comando y argumentos, como si se hubiera escrito.
 
 ## 1. Calcular el contexto
@@ -112,11 +112,11 @@ Tu respuesta al usuario es **exactamente** el texto del subagente: nada antes ni
 La sesión de Claude Code se mueve al worktree del issue para trabajar en él. `EnterWorktree` y `ExitWorktree` pueden estar diferidas: cárgalas antes con `ToolSearch` `select:EnterWorktree,ExitWorktree`.
 
 - **Tras `issue-start`**: si el mensaje del subagente acaba en `Worktree en ../<carpeta>` o dice `ya tiene la rama … en ../<carpeta>: trabaja allí`, llama a `EnterWorktree` con `path: <carpeta padre de MAIN>/<carpeta>` (ruta absoluta). Después del mensaje del subagente, añade solo la línea `Sesión movida a ../<carpeta>: ya puedes trabajar aquí.` Si `EnterWorktree` falla, añade en su lugar `Para trabajar en el issue: /cd <ruta absoluta del worktree>`.
-- **Antes de `issue-finish`, `issue-start` o `publish` lanzados desde un worktree** (`EN_MAIN=no`): llama a `ExitWorktree` con `action: "keep"` (nunca `remove`: el worktree lo borra `issue-finish`). Si responde que no hay sesión de worktree (se entró con `/cd` o la sesión se abrió en el worktree), llama a `EnterWorktree` con `path: <MAIN>` (la carpeta principal también es un worktree de `git worktree list`). Si cualquiera de las dos funciona, recalcula el contexto en la carpeta principal y sigue con el comando. Si las dos fallan, responde solo `Vuelve a la carpeta principal con: /cd <MAIN> y relanza /do-git-flow <comando> <args>` y **STOP**.
+- **Antes de `issue-finish`, `issue-start` o `publish` lanzados desde un worktree** (`EN_MAIN=no`): llama a `ExitWorktree` con `action: "keep"` (nunca `remove`: el worktree lo borra `issue-finish`). Si responde que no hay sesión de worktree (se entró con `/cd` o la sesión se abrió en el worktree), llama a `EnterWorktree` con `path: <MAIN>` (la carpeta principal también es un worktree de `git worktree list`). Si cualquiera de las dos funciona, recalcula el contexto en la carpeta principal y sigue con el comando. Si las dos fallan, responde solo `Vuelve a la carpeta principal con: /cd <MAIN> y relanza /do-git <comando> <args>` y **STOP**.
 
 ## 3. Requisitos y permisos
 
-Para usar la skill en un proyecto, copia esta carpeta a `<repo>/.claude/skills/do-git-flow/`. El repositorio necesita:
+Para usar la skill en un proyecto, copia esta carpeta a `<repo>/.claude/skills/do-git/`. El repositorio necesita:
 
 - `origin` en GitHub y `gh` autenticado con el scope `project` (`gh auth refresh -s project`).
 - Ramas `develop` y `main` en `origin`.
@@ -130,7 +130,7 @@ Los scripts se lanzan sin pedir permiso gracias a `allowed-tools`. Si un subagen
 {
   "permissions": {
     "allow": [
-      "Bash(git -C:*)", "Bash(gh issue view:*)", "Bash(gh issue list:*)", "Bash(bash *do-git-flow/scripts/*)"
+      "Bash(git -C:*)", "Bash(gh issue view:*)", "Bash(gh issue list:*)", "Bash(bash *do-git/scripts/*)"
     ]
   }
 }
@@ -141,7 +141,7 @@ OpenCode no lee `allowed-tools`: la equivalente es la clave `permission` de `ope
 ## Quick Guidelines
 
 - Una operación por invocación; nunca encadenes comandos. Solo se pregunta en el modo asistente; con comando, nunca.
-- Fuera de `/do-git-flow`, ningún git que cambie el repositorio; las consultas se pueden escribir a mano.
+- Fuera de `/do-git`, ningún git que cambie el repositorio; las consultas se pueden escribir a mano.
 - Se continúa relanzando el mismo comando: reconoce el estado a medias y sigue.
 - La respuesta final es solo el mensaje del subagente, tal cual.
 - Todo comando, en una sola llamada: sin `cd`, `;`, `&&`, variables ni PowerShell.

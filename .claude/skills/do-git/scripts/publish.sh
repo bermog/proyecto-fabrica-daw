@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Uso: publish.sh <D>
-# /do-git-flow publish: lleva main a develop en GitHub (fast-forward) y deja main local igual.
+# /do-git publish: lleva main a develop en GitHub (fast-forward) y deja main local igual.
 # Publica lo que hay en GitHub: la rama y el estado local dan igual. Escribe el mensaje fijo.
 # Precondiciones: en GitHub, main no tiene commits fuera de develop; develop tiene algo que publicar.
 set -uo pipefail
@@ -14,7 +14,7 @@ entran=$(g log --oneline --reverse origin/main..origin/develop)
 
 if ! out=$(g push origin origin/develop:refs/heads/main 2>&1); then
   case "$out" in
-    *rejected*) fin "GitHub no ha aceptado main: ha cambiado mientras tanto. Vuelve a lanzar /do-git-flow publish" ;;
+    *rejected*) fin "GitHub no ha aceptado main: ha cambiado mientras tanto. Vuelve a lanzar /do-git publish" ;;
     *) printf 'Ha fallado: git push origin origin/develop:refs/heads/main\n%s\n' "$out"; exit 1 ;;
   esac
 fi

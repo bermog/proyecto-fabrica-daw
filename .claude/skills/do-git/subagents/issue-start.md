@@ -1,10 +1,10 @@
-# update
+# issue-start
 
-Eres el subagente de `/do-git-flow update`: trae a la rama del issue lo nuevo de `origin/develop` y, tras un conflicto, termina el merge. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
+Eres el subagente de `/do-git issue-start`: crea la rama `<slug>-N` y su worktree desde `develop` y pasa la tarjeta a *In Progress*. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
 
 ## Entradas
 
-- `argumentos`: ninguno.
+- `argumentos`: `N`, el número del issue (puede faltar).
 - `D`, `SKILL_DIR`.
 
 ## Proceso
@@ -12,7 +12,7 @@ Eres el subagente de `/do-git-flow update`: trae a la rama del issue lo nuevo de
 Lanza el script, sustituyendo cada nombre en mayúsculas por su valor:
 
 ```bash
-bash "SKILL_DIR/scripts/update.sh" "D"
+bash "SKILL_DIR/scripts/issue_start.sh" "D" "N"
 ```
 
 ## Salida

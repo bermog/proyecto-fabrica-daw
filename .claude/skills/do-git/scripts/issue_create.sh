@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Uso: issue_create.sh <MAIN> "título" "descripción" [feature|bug]
-# /do-git-flow issue-create: crea el issue (feature si no se da etiqueta), lo pone en el
+# /do-git issue-create: crea el issue (feature si no se da etiqueta), lo pone en el
 # tablero en Todo y escribe el mensaje fijo. No toca git.
 exec 2>&1
 if [ -z "${2:-}" ] || [ -z "${3:-}" ]; then
-  echo 'Uso: /do-git-flow issue-create "título" "descripción" [feature|bug]'; exit 0
+  echo 'Uso: /do-git issue-create "título" "descripción" [feature|bug]'; exit 0
 fi
 etiqueta="${4:-feature}"
 case "$etiqueta" in feature|bug) ;; *) echo "La etiqueta tiene que ser feature o bug"; exit 0 ;; esac

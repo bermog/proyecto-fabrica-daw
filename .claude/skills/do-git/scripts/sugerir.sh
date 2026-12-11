@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Uso: sugerir.sh <D>
-# Modo asistente de /do-git-flow (sin comando). Solo lee: no cambia nada del repositorio.
+# Modo asistente de /do-git (sin comando). Solo lee: no cambia nada del repositorio.
 # Mira dónde se ha lanzado y en qué estado está el trabajo, y escribe:
 #   CARPETA=principal|worktree
 #   RECOMENDADA=<comando> [args]
@@ -36,7 +36,7 @@ a_create="si"; a_start="no"; a_update="no"; a_commit="no"; a_finish="no"; a_publ
 x_start=""; x_finish=""
 p_create="Crear un issue nuevo para el siguiente trabajo"
 p_start="Se lanza en la carpeta principal"
-p_update="Se lanza en el worktree de un issue"
+p_update="Se lanza en develop o en el worktree de un issue"
 p_commit="Se lanza en el worktree de un issue"
 p_finish="Se lanza en la carpeta principal"
 p_publish="Se lanza en la carpeta principal"
@@ -61,18 +61,24 @@ elif [ "$EN_MAIN" = no ]; then
     rec="commit"; motivo="Tienes cambios sin commit en $rama: $sucio"
   elif ! g merge-base --is-ancestor origin/develop "$rama"; then
     rec="update"; motivo="develop tiene cambios nuevos que $rama todavía no tiene"
+    [ -z "$(g log --oneline develop..origin/develop)" ] || motivo="$motivo; develop local está atrasado: lanza antes update en la carpeta principal ../$REPO"
   elif [ -n "$N" ] && [ -n "$(g log --oneline origin/develop.."$rama")" ]; then
     rec="issue-finish $N"; x_finish="$N"
     motivo="$rama está limpia, al día y con commits: el issue #$N se puede cerrar desde la carpeta principal ../$REPO"
   else
-    rec="ninguna"; motivo="$rama no tiene cambios ni commits: primero edita los ficheros del issue; cuando tengas algo, lanza /do-git-flow commit"
+    rec="ninguna"; motivo="$rama no tiene cambios ni commits: primero edita los ficheros del issue; cuando tengas algo, lanza /do-git commit"
   fi
 
 else
   CARPETA=principal
   actual=$(git -C "$D" branch --show-current)
   a_start=si; a_finish=si; a_publish=si
-  p_update="Se lanza en el worktree de un issue, no aquí"; p_commit="$p_update"
+  p_commit="Se lanza en el worktree de un issue, no aquí"
+  atrasado=0
+  [ "$actual" != develop ] || atrasado=$(g rev-list --count develop..origin/develop)
+  if [ "$atrasado" -gt 0 ]; then a_update=si; p_update="develop local va $atrasado commit(s) por detrás de origin/develop"
+  else p_update="Aquí solo hace falta si develop está atrasado"
+  fi
 
   # Issues listos para cerrar
   listos=""; abiertos_wt=""
@@ -112,6 +118,8 @@ else
     rec="issue-create"; motivo="La carpeta principal tiene cambios sin commit ($sucio_main): llévalos a un issue o descártalos; mientras tanto issue-start, issue-finish y publish no funcionan"
     a_start=no; a_finish=no; a_publish=no
     p_start="Bloqueado: cambios sin commit en la carpeta principal"; p_finish="$p_start"; p_publish="$p_start"
+  elif [ "$atrasado" -gt 0 ]; then
+    rec="update"; motivo="develop local va $atrasado commit(s) por detrás de origin/develop"
   elif [ -n "$listos" ]; then
     n=${listos%% *}; rec="issue-finish $n"; motivo="El issue #$n tiene su rama limpia, al día y con commits: ya se puede cerrar"
   elif [ -n "$sin_empezar" ]; then

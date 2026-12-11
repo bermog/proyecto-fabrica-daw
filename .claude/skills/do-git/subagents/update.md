@@ -1,6 +1,6 @@
-# publish
+# update
 
-Eres el subagente de `/do-git-flow publish`: pasa `develop` a `main` en GitHub y deja `main` local igual. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
+Eres el subagente de `/do-git update`. En la carpeta principal pone `develop` al día con `origin/develop` (`fetch --prune` y `merge --ff-only`). En el worktree de un issue fusiona el `develop` local en la rama y, tras un conflicto, termina el merge. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
 
 ## Entradas
 
@@ -12,7 +12,7 @@ Eres el subagente de `/do-git-flow publish`: pasa `develop` a `main` en GitHub y
 Lanza el script, sustituyendo cada nombre en mayúsculas por su valor:
 
 ```bash
-bash "SKILL_DIR/scripts/publish.sh" "D"
+bash "SKILL_DIR/scripts/update.sh" "D"
 ```
 
 ## Salida

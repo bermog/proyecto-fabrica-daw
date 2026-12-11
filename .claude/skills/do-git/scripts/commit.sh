@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# /do-git-flow commit, en dos pasos alrededor de los commits que hace el subagente.
+# /do-git commit, en dos pasos alrededor de los commits que hace el subagente.
 # Uso: commit.sh <D> inicio
 #   Comprueba las precondiciones; si una falla, escribe su mensaje y sale con 3.
 #   Si no, escribe una línea por fichero cambiado:
@@ -29,7 +29,7 @@ case "$paso" in
   inicio)
     parar() { printf '%s\n' "$*"; exit 3; }
     [[ "$rama" =~ -[0-9]+$ ]] || parar "commit se lanza en el worktree del issue. En develop no se hace commit: lo hace issue-finish"
-    w rev-parse -q --verify MERGE_HEAD >/dev/null && parar "Hay un update a medias. Termina el conflicto y vuelve a lanzar /do-git-flow update"
+    w rev-parse -q --verify MERGE_HEAD >/dev/null && parar "Hay un update a medias. Termina el conflicto y vuelve a lanzar /do-git update"
     [ -n "$(w status --porcelain)" ] || parar "No hay cambios que commitear"
     cambiados | sed 's/^si\t/fuera\t/; s/^no\t/subir\t/' ;;
   fin)

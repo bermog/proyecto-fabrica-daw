@@ -23,7 +23,7 @@ Para trabajar cada uno por su lado:
 
 - **El contrato es la frontera.** Damian escribe el `<modulo>.yaml` de cada módulo al principio del sprint, antes que su código, y Fernando lo revisa en un PR pequeño. Cuando se aprueba, cada uno programa contra él sin esperar al otro.
 - **Fernando no espera al backend:** programa contra un servidor simulado generado desde el contrato. Las dos partes se juntan al final del sprint, con los tests E2E contra el backend real.
-- **Un issue de GitHub y una rama por trabajo**, con `/do-git-flow`, desde `develop`. Cada PR lo revisa la otra persona.
+- **Un issue de GitHub y una rama por trabajo**, con `/do-git`, desde `develop`. Cada PR lo revisa la otra persona.
 - **Cada uno planifica sus issues** con do-plan. Lo que cambie el contrato se acuerda entre los 2 antes de programarlo.
 - **Cambiar el contrato a mitad de sprint** se avisa y pasa por un PR que revisa el otro, porque rompe el trabajo de los 2.
 - **La demo de cada sprint se hace juntos**, con el flujo completo en el servidor.

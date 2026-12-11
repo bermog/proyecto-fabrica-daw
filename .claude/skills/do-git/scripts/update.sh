@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Uso: update.sh <D>
-# /do-git-flow update: trae origin/develop a la rama del issue (se lanza en su worktree).
+# /do-git update, según dónde se lance:
+#   carpeta principal en develop: pone develop al día con origin/develop (solo fast-forward).
+#   worktree de un issue: fusiona el develop local, ya al día, en la rama del issue.
 # Si hay un merge a medias de un conflicto anterior, lo termina si no quedan marcas.
 # Escribe el mensaje fijo.
 set -uo pipefail
@@ -34,7 +36,7 @@ terminar_merge() {
     if [ "$n" -gt "$n1" ] && [ "$n" -gt "$n2" ]; then con_marcas+="$f"$'\n'; fi
   done <<< "$ficheros"
 
-  [ -z "$con_marcas" ] || fin "Siguen las marcas de conflicto en: $(printf '%s' "$con_marcas" | lista). Quítalas y vuelve a lanzar /do-git-flow update"
+  [ -z "$con_marcas" ] || fin "Siguen las marcas de conflicto en: $(printf '%s' "$con_marcas" | lista). Quítalas y vuelve a lanzar /do-git update"
 
   while IFS= read -r f; do
     [ -n "$f" ] || continue
@@ -47,23 +49,35 @@ terminar_merge() {
 }
 
 rama=$(w branch --show-current)
-[ "$EN_MAIN" = no ] && [[ "$rama" =~ -[0-9]+$ ]] || { wts=$(g worktree list --porcelain | awk -v m="$MAIN" '/^worktree /{w=substr($0,10)} /^branch refs\/heads\/.*-[0-9]+$/{if (w!=m) print "/cd " w}' | lista); fin "update se lanza en el worktree del issue, no en la carpeta principal.${wts:+ Ve con: $wts}"; }
+
+if [ "$EN_MAIN" = si ] && [ "$rama" = develop ]; then
+  hacer w fetch --prune
+  entran=$(w log --oneline --no-merges HEAD..origin/develop)
+  [ -n "$entran" ] || fin "develop ya tiene todo origin/develop"
+  hacer w merge --ff-only origin/develop
+  fin "develop al día con origin/develop:"$'\n'"$entran"
+fi
+
+[ "$EN_MAIN" = no ] && [[ "$rama" =~ -[0-9]+$ ]] || { wts=$(g worktree list --porcelain | awk -v m="$MAIN" '/^worktree /{w=substr($0,10)} /^branch refs\/heads\/.*-[0-9]+$/{if (w!=m) print "/cd " w}' | lista); fin "update se lanza en develop (carpeta principal) o en el worktree del issue.${wts:+ Worktrees: $wts}"; }
 
 w rev-parse -q --verify MERGE_HEAD >/dev/null && terminar_merge
 
 sucio=$(w status --porcelain | cut -c4- | lista)
-[ -z "$sucio" ] || fin "Hay cambios sin commit: $sucio. Haz /do-git-flow commit y vuelve a lanzar update"
+[ -z "$sucio" ] || fin "Hay cambios sin commit: $sucio. Haz /do-git commit y vuelve a lanzar update"
 
-entran=$(w log --oneline --no-merges HEAD..origin/develop)
+hacer w fetch --prune
+[ -z "$(w log --oneline develop..origin/develop)" ] || fin "develop local no está al día. Lanza /do-git update en la carpeta principal ($MAIN) y vuelve aquí"
+
+entran=$(w log --oneline --no-merges HEAD..develop)
 [ -n "$entran" ] || fin "La rama $rama ya tenía todo develop"
 
-if ! out=$(w merge --no-edit origin/develop 2>&1); then
+if ! out=$(w merge --no-edit develop 2>&1); then
   conflicto=$(w diff --name-only --diff-filter=U)
-  [ -n "$conflicto" ] || { printf 'Ha fallado: git merge --no-edit origin/develop\n%s\n' "$out"; exit 1; }
+  [ -n "$conflicto" ] || { printf 'Ha fallado: git merge --no-edit develop\n%s\n' "$out"; exit 1; }
   printf 'Conflicto al traer develop a la rama %s.\nFicheros en conflicto:\n' "$rama"
   printf '%s\n' "$conflicto" | sed 's/^/  /'
   printf 'Resuélvelos en el worktree: deja cada fichero como tiene que quedar y quita las marcas <<<<<<< ======= >>>>>>>.\n'
-  printf 'Después vuelve a lanzar /do-git-flow update: él termina el merge.\n'
+  printf 'Después vuelve a lanzar /do-git update: él termina el merge.\n'
   exit 0
 fi
 hacer w push

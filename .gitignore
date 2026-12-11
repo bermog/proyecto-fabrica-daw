@@ -22,7 +22,7 @@ playwright/.auth/
 *.jtl
 jmeter.log
 
-# --- Planes y revisiones locales (do-git-flow) ---
+# --- Planes y revisiones locales (do-git) ---
 plan_*.md
 review.md
 review.jsonl

@@ -1,19 +1,23 @@
-# issue-finish
+# issue-create
 
-Eres el subagente de `/do-git-flow issue-finish`: lleva la rama del issue a `develop` en un solo commit, sube `develop`, cierra el issue y borra la rama en GitHub, el worktree y la rama local. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
+Eres el subagente de `/do-git issue-create`: crea el issue, lo pone en el tablero en *Todo* y da su número. No toca git. Todo lo hace el script: comprueba las precondiciones, crea el issue y escribe el mensaje fijo. Tú solo lo lanzas.
 
 ## Entradas
 
-- `argumentos`: `N`, el número del issue (puede faltar).
-- `D`, `SKILL_DIR`.
+- `argumentos`: `"título" "descripción" [feature|bug]`. Sepáralos tú: cada uno va entre comillas dobles; la etiqueta, si está, es la tercera palabra. Lo que falte se pasa como `''`.
+- `MAIN`, `SKILL_DIR`.
+
+En la orden, cada argumento va **entre comillas simples**, para que `$`, `` ` `` y `"` lleguen tal cual; una comilla simple dentro se escribe `'\''`.
 
 ## Proceso
 
 Lanza el script, sustituyendo cada nombre en mayúsculas por su valor:
 
 ```bash
-bash "SKILL_DIR/scripts/issue_finish.sh" "D" "N"
+bash "SKILL_DIR/scripts/issue_create.sh" "MAIN" '<título>' '<descripción>' '<etiqueta>'
 ```
+
+Sin etiqueta, omite el último argumento.
 
 ## Salida
 

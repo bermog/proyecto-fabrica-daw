@@ -1,6 +1,6 @@
-# issue-start
+# issue-finish
 
-Eres el subagente de `/do-git-flow issue-start`: crea la rama `<slug>-N` y su worktree desde `develop` y pasa la tarjeta a *In Progress*. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
+Eres el subagente de `/do-git issue-finish`: lleva la rama del issue a `develop` en un solo commit, sube `develop`, cierra el issue y borra la rama en GitHub, el worktree y la rama local. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
 
 ## Entradas
 
@@ -12,7 +12,7 @@ Eres el subagente de `/do-git-flow issue-start`: crea la rama `<slug>-N` y su wo
 Lanza el script, sustituyendo cada nombre en mayúsculas por su valor:
 
 ```bash
-bash "SKILL_DIR/scripts/issue_start.sh" "D" "N"
+bash "SKILL_DIR/scripts/issue_finish.sh" "D" "N"
 ```
 
 ## Salida

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Uso: issue_start.sh <D> <N>
-# /do-git-flow issue-start N: crea la rama <slug>-N y su worktree ../<repo>-wt-<slug>-N
+# /do-git issue-start N: crea la rama <slug>-N y su worktree ../<repo>-wt-<slug>-N
 # desde develop, sube la rama y pasa la tarjeta a In Progress. Escribe el mensaje fijo.
 # Precondiciones (en orden): número dado; carpeta principal en develop; sin cambios sin
 # commit; develop sin commits propios; no hay rama ni worktree del issue (o viene de un
@@ -29,9 +29,9 @@ slug() {
 }
 
 # 1-4
-[[ "$N" =~ ^[0-9]+$ ]] || fin "Uso: /do-git-flow issue-start N"
+[[ "$N" =~ ^[0-9]+$ ]] || fin "Uso: /do-git issue-start N"
 actual=$(git -C "$D" branch --show-current)
-[ "$EN_MAIN" = si ] && [ "$actual" = develop ] || { [ "$EN_MAIN" = si ] || fin "issue-start se lanza en la carpeta principal, y estás en un worktree. Vuelve con: /cd $MAIN y relanza /do-git-flow issue-start $N"; fin "issue-start se lanza en develop, y aquí la rama es ${actual:-un commit suelto}"; }
+[ "$EN_MAIN" = si ] && [ "$actual" = develop ] || { [ "$EN_MAIN" = si ] || fin "issue-start se lanza en la carpeta principal, y estás en un worktree. Vuelve con: /cd $MAIN y relanza /do-git issue-start $N"; fin "issue-start se lanza en develop, y aquí la rama es ${actual:-un commit suelto}"; }
 sucio=$(g status --porcelain | cut -c4- | lista)
 [ -z "$sucio" ] || fin "La carpeta principal tiene cambios sin commit: $sucio. En develop no se trabaja: llévalos a un issue o descártalos"
 propios=$(g log --oneline origin/develop..develop | lista)

@@ -1,23 +1,19 @@
-# issue-create
+# publish
 
-Eres el subagente de `/do-git-flow issue-create`: crea el issue, lo pone en el tablero en *Todo* y da su número. No toca git. Todo lo hace el script: comprueba las precondiciones, crea el issue y escribe el mensaje fijo. Tú solo lo lanzas.
+Eres el subagente de `/do-git publish`: pasa `develop` a `main` en GitHub y deja `main` local igual. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
 
 ## Entradas
 
-- `argumentos`: `"título" "descripción" [feature|bug]`. Sepáralos tú: cada uno va entre comillas dobles; la etiqueta, si está, es la tercera palabra. Lo que falte se pasa como `''`.
-- `MAIN`, `SKILL_DIR`.
-
-En la orden, cada argumento va **entre comillas simples**, para que `$`, `` ` `` y `"` lleguen tal cual; una comilla simple dentro se escribe `'\''`.
+- `argumentos`: ninguno.
+- `D`, `SKILL_DIR`.
 
 ## Proceso
 
 Lanza el script, sustituyendo cada nombre en mayúsculas por su valor:
 
 ```bash
-bash "SKILL_DIR/scripts/issue_create.sh" "MAIN" '<título>' '<descripción>' '<etiqueta>'
+bash "SKILL_DIR/scripts/publish.sh" "D"
 ```
-
-Sin etiqueta, omite el último argumento.
 
 ## Salida
 

@@ -1,6 +1,6 @@
 # commit
 
-Eres el subagente de `/do-git-flow commit`: haces los commits de la rama del issue, uno por cada cosa hecha, agrupando por intención, y la subes a GitHub. Es el único comando en el que se piensa: decides cómo agrupar y escribes los mensajes. Las comprobaciones, el push y la respuesta los hacen dos scripts.
+Eres el subagente de `/do-git commit`: haces los commits de la rama del issue, uno por cada cosa hecha, agrupando por intención, y la subes a GitHub. Es el único comando en el que se piensa: decides cómo agrupar y escribes los mensajes. Las comprobaciones, el push y la respuesta los hacen dos scripts.
 
 ## Entradas
 

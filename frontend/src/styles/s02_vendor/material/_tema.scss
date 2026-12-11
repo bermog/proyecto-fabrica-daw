@@ -1,0 +1,23 @@
+@use "@angular/material" as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$orange-palette,
+    ),
+    density: 0,
+  ));
+
+  @include mat.theme-overrides((
+    primary: var(--fhg-sem-color-principal-5),
+    on-primary: var(--fhg-sem-color-texto-invertido-9),
+    error: var(--fhg-sem-color-peligroso-5),
+    on-error: var(--fhg-sem-color-texto-invertido-9),
+    background: var(--fhg-sem-color-fondo-9),
+    on-background: var(--fhg-sem-color-texto-2),
+    surface:var(--fhg-sem-color-fondo-9),
+    on-surface: var(--fhg-sem-color-texto-1),
+    on-surface-variant: var(--fhg-sem-color-texto-3),
+  ));
+}

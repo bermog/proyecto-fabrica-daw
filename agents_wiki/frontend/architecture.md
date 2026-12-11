@@ -41,13 +41,14 @@ El frontend tiene 2 áreas, según [product.md](/product.md):
 - Carpetas y ficheros en kebab-case, clases en PascalCase. Nombres en español, como los módulos del backend y el [glosario](../domain/glossary.md).
 - Sin sufijo de tipo de Angular como `.component.ts`: un componente toma el nombre de su carpeta, `producto-listado/producto-listado.ts` con su `.html`, `.spec.ts` y, si tiene estilos, `.scss`. Su clase es `ProductoListado`.
 - Un servicio de la API es `<controller>-api.ts` con la clase `<Controller>Api`, y sus métodos devuelven un `httpResource`. Un fichero de modelos acaba en `.model.ts`. El servicio de un diálogo es `<diálogo>-service.ts`, junto a su diálogo.
-- El prefijo de los selectores es `mlt-`. Una página y un diálogo no tienen selector.
+- El prefijo es `fhg-`, de Fábrica Hermanos García, en los selectores y en las variables CSS de los estilos, como `--fhg-sys-*` y `--fhg-sem-*`. Una página y un diálogo no tienen selector.
 - Funcionalidades en singular. URLs en plural y en kebab-case: `/pedidos`, `/pedidos/:id`.
-- Una página no tiene `.scss`. Solo los componentes de negocio de `features/` tienen estilos propios.
+- Una página no tiene `.scss`. Solo tienen estilos propios los componentes de negocio de `features/` y `main-layout`, para ocupar toda la pantalla.
 
 ## Routing
 
 - `app.routes.ts` tiene 1 ruta por funcionalidad, cargada con `loadChildren` desde su `<funcionalidad>.routes.ts`. Las rutas que necesitan login son hijas de `main-layout`, y el login queda fuera.
+- `app.routes.ts` carga `main-layout` con `loadComponent`, porque si va en el bundle inicial se supera su presupuesto de 500 kB de `angular.json` y `ng build` avisa.
 - Una funcionalidad carga cada página con `loadComponent`. Una subfuncionalidad cuelga de una ruta sin página que solo agrupa a sus hijas.
 
 ## Componentes

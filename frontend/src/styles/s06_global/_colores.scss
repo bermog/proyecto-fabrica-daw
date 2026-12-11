@@ -1,0 +1,35 @@
+@use "sass:list";
+@use "sass:map";
+@use "../s01_utilities" as *;
+
+@each $nombre, $tonos in $colores {
+  @for $i from 1 through list.length($tonos) {
+    .g--color-#{$nombre}-#{$i} {
+      color: var(--fhg-sys-color-#{$nombre}-#{$i}) !important;
+    }
+
+    .g--background-color-#{$nombre}-#{$i} {
+      background-color: var(--fhg-sys-color-#{$nombre}-#{$i}) !important;
+    }
+
+    .g--border-color-#{$nombre}-#{$i} {
+      border-color: var(--fhg-sys-color-#{$nombre}-#{$i}) !important;
+    }
+  }
+}
+
+@each $nombre, $gama in $colores-semanticos {
+  @for $i from 1 through list.length(map.get($colores, $gama)) {
+    .g--color-#{$nombre}-#{$i} {
+      color: var(--fhg-sem-color-#{$nombre}-#{$i}) !important;
+    }
+
+    .g--background-color-#{$nombre}-#{$i} {
+      background-color: var(--fhg-sem-color-#{$nombre}-#{$i}) !important;
+    }
+
+    .g--border-color-#{$nombre}-#{$i} {
+      border-color: var(--fhg-sem-color-#{$nombre}-#{$i}) !important;
+    }
+  }
+}

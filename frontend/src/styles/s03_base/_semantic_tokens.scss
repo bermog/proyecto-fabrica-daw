@@ -1,0 +1,13 @@
+@use "sass:list";
+@use "sass:map";
+@use "../s01_utilities" as *;
+
+:root {
+  @each $nombre, $gama in $colores-semanticos {
+    @for $i from 1 through list.length(map.get($colores, $gama)) {
+      --fhg-sem-color-#{$nombre}-#{$i}: var(--fhg-sys-color-#{$gama}-#{$i});
+    }
+  }
+
+  --fhg-sem-font-default: var(--fhg-sys-font-#{$font-default});
+}

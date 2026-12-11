@@ -1,0 +1,10 @@
+// La cabecera arriba y, debajo, el menú y el contenido ocupando el resto de la pantalla.
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+mat-sidenav-container {
+  flex: 1;
+}

@@ -1,0 +1,63 @@
+@use "sass:list";
+@use "sass:meta";
+@use "../s01_utilities" as *;
+
+:root {
+  @each $nombre, $tonos in $colores {
+    @for $i from 1 through list.length($tonos) {
+      --fhg-sys-color-#{$nombre}-#{$i}: #{list.nth($tonos, $i)};
+    }
+  }
+
+  @each $nombre, $fuente in $fuentes {
+    --fhg-sys-font-#{$nombre}: #{meta.inspect($fuente)};
+  }
+
+  @each $nombre, $peso in $font-weights {
+    --fhg-sys-font-weight-#{$nombre}: #{$peso};
+  }
+
+  @for $i from 1 through list.length($font-sizes) {
+    --fhg-sys-font-size-#{$i}: #{list.nth($font-sizes, $i)};
+  }
+
+  @for $i from 1 through list.length($interlineados) {
+    --fhg-sys-interlineado-#{$i}: #{list.nth($interlineados, $i)};
+  }
+
+  @for $i from 1 through list.length($espaciados-letra) {
+    --fhg-sys-espaciado-letra-#{$i}: #{list.nth($espaciados-letra, $i)};
+  }
+
+  @for $i from 0 through list.length($margins) - 1 {
+    --fhg-sys-margin-#{$i}: #{list.nth($margins, $i + 1)};
+  }
+
+  @for $i from 0 through list.length($paddings) - 1 {
+    --fhg-sys-padding-#{$i}: #{list.nth($paddings, $i + 1)};
+  }
+
+  @for $i from 0 through list.length($widths) - 1 {
+    --fhg-sys-width-#{$i}: #{list.nth($widths, $i + 1)};
+  }
+
+  @for $i from 1 through list.length($border-radius) {
+    --fhg-sys-border-radius-#{$i}: #{list.nth($border-radius, $i)};
+  }
+
+  @for $i from 1 through list.length($opacidades) {
+    --fhg-sys-opacidad-#{$i}: #{list.nth($opacidades, $i)};
+  }
+
+  @for $i from 1 through list.length($sombras) {
+    --fhg-sys-sombra-#{$i}: #{list.nth($sombras, $i)};
+  }
+
+  @for $i from 1 through list.length($trazos-svg) {
+    --fhg-sys-trazo-#{$i}: #{list.nth($trazos-svg, $i)};
+  }
+
+  @for $i from 1 through list.length($duraciones) {
+    --fhg-sys-duracion-#{$i}: #{list.nth($duraciones, $i)};
+  }
+}

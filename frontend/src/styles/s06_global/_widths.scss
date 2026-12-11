@@ -1,0 +1,34 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 0 through list.length($widths) - 1 {
+  .g--width-#{$i} {
+    width: var(--fhg-sys-width-#{$i}) !important;
+  }
+
+  .g--min-width-#{$i} {
+    min-width: var(--fhg-sys-width-#{$i}) !important;
+  }
+
+  .g--max-width-#{$i} {
+    max-width: var(--fhg-sys-width-#{$i}) !important;
+  }
+}
+
+@each $nombre, $ancho in $breakpoints {
+  @media (min-width: $ancho) {
+    @for $i from 0 through list.length($widths) - 1 {
+      .g--width-#{$i}\@#{$nombre} {
+        width: var(--fhg-sys-width-#{$i}) !important;
+      }
+
+      .g--min-width-#{$i}\@#{$nombre} {
+        min-width: var(--fhg-sys-width-#{$i}) !important;
+      }
+
+      .g--max-width-#{$i}\@#{$nombre} {
+        max-width: var(--fhg-sys-width-#{$i}) !important;
+      }
+    }
+  }
+}

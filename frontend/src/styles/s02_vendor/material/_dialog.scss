@@ -1,0 +1,14 @@
+@use "@angular/material" as mat;
+
+html {
+  @include mat.dialog-overrides((
+    container-color: var(--fhg-sem-color-fondo-9),
+    container-shape: var(--fhg-sys-border-radius-6),
+    container-elevation-shadow: var(--fhg-sys-sombra-5),
+    container-max-width: 90vw,
+    subhead-color: var(--fhg-sem-color-texto-1),
+    supporting-text-color: var(--fhg-sem-color-texto-3),
+    content-padding: var(--fhg-sys-padding-0),
+    headline-padding: var(--fhg-sys-padding-0),
+  ));
+}

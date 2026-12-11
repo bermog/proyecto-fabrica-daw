@@ -1,0 +1,50 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 0 through list.length($paddings) - 1 {
+  .g--padding-#{$i} {
+    padding: var(--fhg-sys-padding-#{$i}) !important;
+  }
+
+  .g--padding-horizontal-#{$i} {
+    padding-left: var(--fhg-sys-padding-#{$i}) !important;
+    padding-right: var(--fhg-sys-padding-#{$i}) !important;
+  }
+
+  .g--padding-vertical-#{$i} {
+    padding-top: var(--fhg-sys-padding-#{$i}) !important;
+    padding-bottom: var(--fhg-sys-padding-#{$i}) !important;
+  }
+
+  @each $lado in (top, bottom, left, right) {
+    .g--padding-#{$lado}-#{$i} {
+      padding-#{$lado}: var(--fhg-sys-padding-#{$i}) !important;
+    }
+  }
+}
+
+@each $nombre, $ancho in $breakpoints {
+  @media (min-width: $ancho) {
+    @for $i from 0 through list.length($paddings) - 1 {
+      .g--padding-#{$i}\@#{$nombre} {
+        padding: var(--fhg-sys-padding-#{$i}) !important;
+      }
+
+      .g--padding-horizontal-#{$i}\@#{$nombre} {
+        padding-left: var(--fhg-sys-padding-#{$i}) !important;
+        padding-right: var(--fhg-sys-padding-#{$i}) !important;
+      }
+
+      .g--padding-vertical-#{$i}\@#{$nombre} {
+        padding-top: var(--fhg-sys-padding-#{$i}) !important;
+        padding-bottom: var(--fhg-sys-padding-#{$i}) !important;
+      }
+
+      @each $lado in (top, bottom, left, right) {
+        .g--padding-#{$lado}-#{$i}\@#{$nombre} {
+          padding-#{$lado}: var(--fhg-sys-padding-#{$i}) !important;
+        }
+      }
+    }
+  }
+}

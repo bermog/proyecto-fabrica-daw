@@ -1,0 +1,8 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 1 through list.length($border-radius) {
+  .g--border-radius-#{$i} {
+    border-radius: var(--fhg-sys-border-radius-#{$i}) !important;
+  }
+}

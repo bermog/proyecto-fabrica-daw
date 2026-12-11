@@ -1,0 +1,8 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 1 through list.length($opacidades) {
+  .g--opacidad-#{$i} {
+    opacity: var(--fhg-sys-opacidad-#{$i}) !important;
+  }
+}

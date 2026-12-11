@@ -1,0 +1,18 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 1 through list.length($font-sizes) {
+  .g--font-size-#{$i} {
+    font-size: var(--fhg-sys-font-size-#{$i}) !important;
+  }
+}
+
+@each $nombre, $ancho in $breakpoints {
+  @media (min-width: $ancho) {
+    @for $i from 1 through list.length($font-sizes) {
+      .g--font-size-#{$i}\@#{$nombre} {
+        font-size: var(--fhg-sys-font-size-#{$i}) !important;
+      }
+    }
+  }
+}

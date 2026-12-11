@@ -1,0 +1,52 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+.l-flex {
+  display: flex;
+
+  &--direction-row {
+    flex-direction: row;
+  }
+
+  &--direction-column {
+    flex-direction: column;
+  }
+
+  &--justify-content-center {
+    justify-content: center;
+  }
+
+  &--justify-content-space-between {
+    justify-content: space-between;
+  }
+
+  &--align-items-center {
+    align-items: center;
+  }
+
+  &--align-items-baseline {
+    align-items: baseline;
+  }
+
+  &--wrap {
+    flex-wrap: wrap;
+  }
+
+  @for $i from 0 through list.length($margins) - 1 {
+    &--gap-#{$i} {
+      gap: var(--fhg-sys-margin-#{$i});
+    }
+  }
+
+  &__area {
+    min-width: var(--fhg-sys-width-0);
+
+    &--grow1 {
+      flex-grow: 1;
+    }
+
+    &--grow2 {
+      flex-grow: 2;
+    }
+  }
+}

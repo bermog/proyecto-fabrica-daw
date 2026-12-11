@@ -1,0 +1,7 @@
+@use "../s01_utilities" as *;
+
+@each $nombre, $peso in $font-weights {
+  .g--font-weight-#{$nombre} {
+    font-weight: var(--fhg-sys-font-weight-#{$nombre}) !important;
+  }
+}

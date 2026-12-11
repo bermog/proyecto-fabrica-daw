@@ -1,0 +1,8 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 1 through list.length($sombras) {
+  .g--sombra-#{$i} {
+    box-shadow: var(--fhg-sys-sombra-#{$i}) !important;
+  }
+}

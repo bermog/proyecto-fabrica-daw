@@ -1,0 +1,8 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 1 through list.length($interlineados) {
+  .g--interlineado-#{$i} {
+    line-height: var(--fhg-sys-interlineado-#{$i}) !important;
+  }
+}

@@ -1,0 +1,19 @@
+.l-extremo {
+  --extremo-gap: var(--fhg-sys-margin-3);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--extremo-gap);
+
+  &--align-items-center {
+    align-items: center;
+  }
+
+  &__area-izquierda {
+    margin-right: auto;
+  }
+
+  &__area-derecha {
+    margin-left: auto;
+  }
+}

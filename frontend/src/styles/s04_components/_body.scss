@@ -1,0 +1,18 @@
+.c-body {
+  // Tokens de diseño
+  --body-color-fondo: var(--fhg-sem-color-fondo-9);
+  --body-color-texto: var(--fhg-sem-color-texto-2);
+  --body-font-family: var(--fhg-sem-font-default);
+  --body-font-size: var(--fhg-sys-font-size-3);
+  --body-font-weight: var(--fhg-sys-font-weight-normal);
+  --body-interlineado: var(--fhg-sys-interlineado-6);
+
+  background-color: var(--body-color-fondo);
+  color: var(--body-color-texto);
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size);
+  font-weight: var(--body-font-weight);
+  line-height: var(--body-interlineado);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}

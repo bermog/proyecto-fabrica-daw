@@ -37,5 +37,5 @@ Fábrica Hermanos García es la aplicación de gestión de una fábrica de muebl
 
 ## Frontend
 
-- [Tecnología del frontend](frontend/technology.md) — Los frameworks del frontend Angular, TypeScript 6 en modo strict, Angular Material y Sass, su build servido por nginx, y los comandos npm para arrancarlo, pasar el lint, hacer el build y probarlo desde la carpeta frontend. Leer cuando añades una dependencia, ejecutas un comando o eliges una herramienta en el frontend.
+- [Tecnología del frontend](frontend/technology.md) — Los frameworks y librerías del frontend Angular, con TypeScript 6 en modo strict, Angular Material, Sass, la letra Inter y los iconos, su build servido por nginx, y los comandos para arrancarlo, hacer el build y pasar los tests unitarios desde la carpeta frontend. Leer cuando añades una dependencia, ejecutas un comando o eliges una herramienta en el frontend.
 - [Arquitectura del frontend](frontend/architecture.md) — Las carpetas de código del frontend Angular con qué va en cada una y cuál puede importar de cuál, las reglas de nombres de ficheros, clases y selectores, el routing, las 2 áreas tienda web y panel, y las pantallas que combinan datos de varios módulos del backend. Leer cuando añades o cambias una pantalla, un componente, un diálogo o un servicio de la API, o cambias cómo llama el frontend al backend.

@@ -1,0 +1,7 @@
+@use "../s01_utilities" as *;
+
+@each $nombre, $fuente in $fuentes {
+  .g--font-#{$nombre} {
+    font-family: var(--fhg-sys-font-#{$nombre}) !important;
+  }
+}

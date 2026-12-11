@@ -1,0 +1,15 @@
+.l-centro {
+  --centro-padding: var(--fhg-sys-padding-3);
+  --centro-area-max-width: var(--fhg-sys-width-21);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--centro-padding);
+
+  &__area {
+    width: 100%;
+    max-width: var(--centro-area-max-width);
+  }
+}

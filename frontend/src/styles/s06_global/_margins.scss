@@ -1,0 +1,50 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 0 through list.length($margins) - 1 {
+  .g--margin-#{$i} {
+    margin: var(--fhg-sys-margin-#{$i}) !important;
+  }
+
+  .g--margin-horizontal-#{$i} {
+    margin-left: var(--fhg-sys-margin-#{$i}) !important;
+    margin-right: var(--fhg-sys-margin-#{$i}) !important;
+  }
+
+  .g--margin-vertical-#{$i} {
+    margin-top: var(--fhg-sys-margin-#{$i}) !important;
+    margin-bottom: var(--fhg-sys-margin-#{$i}) !important;
+  }
+
+  @each $lado in (top, bottom, left, right) {
+    .g--margin-#{$lado}-#{$i} {
+      margin-#{$lado}: var(--fhg-sys-margin-#{$i}) !important;
+    }
+  }
+}
+
+@each $nombre, $ancho in $breakpoints {
+  @media (min-width: $ancho) {
+    @for $i from 0 through list.length($margins) - 1 {
+      .g--margin-#{$i}\@#{$nombre} {
+        margin: var(--fhg-sys-margin-#{$i}) !important;
+      }
+
+      .g--margin-horizontal-#{$i}\@#{$nombre} {
+        margin-left: var(--fhg-sys-margin-#{$i}) !important;
+        margin-right: var(--fhg-sys-margin-#{$i}) !important;
+      }
+
+      .g--margin-vertical-#{$i}\@#{$nombre} {
+        margin-top: var(--fhg-sys-margin-#{$i}) !important;
+        margin-bottom: var(--fhg-sys-margin-#{$i}) !important;
+      }
+
+      @each $lado in (top, bottom, left, right) {
+        .g--margin-#{$lado}-#{$i}\@#{$nombre} {
+          margin-#{$lado}: var(--fhg-sys-margin-#{$i}) !important;
+        }
+      }
+    }
+  }
+}

@@ -6,6 +6,8 @@ description: Cómo autentica el backend con JWT y con la API key de una Tienda, 
 
 Las fuentes de esta página son [modular-monolith.md](/modular-monolith.md#2-usuarios), [tech.md](/tech.md) y las decisiones ADR-08 y ADR-20 de [las decisiones del backend](ADR.md). Los roles están en [Usuarios](../domain/users.md).
 
+Esta página es el diseño. [backend/pom.xml](/backend/pom.xml) no tiene Spring Security y el código no tiene clases de seguridad, así que el backend no autentica ninguna petición.
+
 ## Dónde vive
 
 - `SecurityConfig`, `JwtFilter`, `JwtService` y `ApiKeyFilter` están en `usuarios.internal.security`. Ningún otro módulo tiene un paquete `security`, porque `SecurityConfig` necesita los usuarios y `shared` no puede depender de un módulo.
@@ -14,7 +16,8 @@ Las fuentes de esta página son [modular-monolith.md](/modular-monolith.md#2-usu
 ## Permisos
 
 - Cada endpoint tiene `@PreAuthorize`, en el método o en su clase. Un endpoint público usa `permitAll()`, así que se declara en `SecurityConfig` y también en el método.
-- `SecurityArchitectureTest` hace fallar el build si un endpoint no tiene `@PreAuthorize`. No comprueba que el rol sea el adecuado.
+- `SecurityArchitectureTest` exige `@PreAuthorize` en cada endpoint. No comprueba que el rol sea el adecuado. El backend no tiene ese test, según [Tests](testing.md#tipos-de-test).
+- `GlobalExceptionHandler` responde 500 a cualquier `Exception` que no reconoce, según [Arquitectura](architecture.md#errores). Una `AccessDeniedException` de `@PreAuthorize` acaba así en 500 si ningún handler la trata antes.
 - El panel es solo para el rol Trabajador. Una Tienda solo opera sobre su carrito, sus pedidos y sus datos: lo comprueba el use case, por ejemplo cuando devuelve una factura.
 
 ## JWT

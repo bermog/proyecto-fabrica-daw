@@ -23,13 +23,15 @@ Las versiones están en [backend/pom.xml](/backend/pom.xml), y el papel de cada 
 - Google Error Prone: comprobaciones de compilación que hacen fallar el build.
 - JUnit 5, Mockito, ArchUnit y Pitest: los tests, según [Tests](testing.md).
 
+La lista es el diseño del backend. [backend/pom.xml](/backend/pom.xml) no tiene Spring Security, Spring AMQP, `openapi-generator-maven-plugin`, OpenPDF, Error Prone ni Pitest, así que el código no los usa.
+
 ## Comandos
 
 Ejecuta cada comando desde `backend/`, con un JDK 25 como `JAVA_HOME`.
 
-- `mvn package`: compila con Error Prone y pasa los tests unitarios y de arquitectura.
+- `mvn package`: compila y empaqueta. El backend no tiene tests, según [Tests](testing.md#tipos-de-test).
 - `SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run`: arranca el backend en local, según [Despliegue](../common/deployment.md#entornos).
-- `mvn org.pitest:pitest-maven:mutationCoverage`: los tests de mutación sobre el dominio y los use cases.
+- `mvn org.pitest:pitest-maven:mutationCoverage`: los tests de mutación sobre el dominio y los use cases. El `pom.xml` no configura Pitest.
 
 Los comandos salen de [tech.md](/tech.md) y [modular-monolith.md](/modular-monolith.md).
 
@@ -42,5 +44,5 @@ Según [tech.md](/tech.md) y [modular-monolith.md](/modular-monolith.md):
 - El dinero es `BigDecimal`. El IVA del 21 % queda guardado en cada factura.
 - Cada campo que valida un formulario se valida también en el backend.
 - Lo que no hace falta guardar no se guarda: el CVV nunca.
-- El nombre, el CIF y el IBAN de la fábrica están en `application.yml` (`fabrica.nombre`, `fabrica.cif`, `fabrica.iban`), y los lee `FabricaProperties` de `shared`. Cambiarlos exige reiniciar (ADR-17 de [las decisiones del backend](ADR.md)).
+- El nombre, el CIF y el IBAN de la fábrica están en `application.yml` (`fabrica.nombre`, `fabrica.cif`, `fabrica.iban`), y los lee `FabricaProperties` de `shared`, una clase que el código no tiene, así que nada los lee. Cambiarlos exige reiniciar (ADR-17 de [las decisiones del backend](ADR.md)).
 - Las claves que los otros sistemas dan a la fábrica están en `application.yml`.

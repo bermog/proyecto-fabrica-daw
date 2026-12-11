@@ -4,11 +4,11 @@ description: Los 8 módulos de negocio del monolito modular más shared, las cap
 
 # Arquitectura del backend
 
-El backend es un monolito modular con arquitectura limpia dentro de cada módulo. Las fuentes de esta página son [modular-monolith.md](/modular-monolith.md) y [module-structure.md](/module-structure.md), las decisiones están en [las decisiones del backend](ADR.md), y los tests de arquitectura de [backend/src/test/java/com/woodam/factory](/backend/src/test/java/com/woodam/factory) hacen cumplir las reglas.
+El backend es un monolito modular con arquitectura limpia dentro de cada módulo. Las fuentes de esta página son [modular-monolith.md](/modular-monolith.md) y [module-structure.md](/module-structure.md), las decisiones están en [las decisiones del backend](ADR.md), y las reglas se comprueban con tests de arquitectura. El backend no tiene esos tests, según [Tests](testing.md#tipos-de-test), así que ninguna regla se comprueba en el build.
 
 ## Carpetas
 
-El backend es el proyecto Maven de [backend](/backend), con su fichero de build [pom.xml](/backend/pom.xml). El paquete base es `com.woodam.factory`, con la clase [FabricaApplication](/backend/src/main/java/com/woodam/factory/FabricaApplication.java) en su raíz y 1 paquete por módulo:
+El backend es el proyecto Maven de [backend](/backend), con su fichero de build [pom.xml](/backend/pom.xml). El paquete base es `com.woodam.factory`, con la clase [FabricaApplication](/backend/src/main/java/com/woodam/factory/FabricaApplication.java) en su raíz y 1 paquete por módulo. La tabla es el diseño: en el código solo existe `shared`, sin `Dinero`, `FabricaProperties`, `RabbitConfig` ni los contadores.
 
 | Módulo | Contenido |
 |--------|-----------|
@@ -24,7 +24,7 @@ El backend es el proyecto Maven de [backend](/backend), con su fichero de build 
 
 La decisión de repartir así el dominio es ADR-02 de [las decisiones del backend](ADR.md). El árbol de cada módulo, con cada clase, está en [modular-monolith.md](/modular-monolith.md#módulos).
 
-Los recursos de [backend/src/main/resources](/backend/src/main/resources) tienen `application.yml`, `application-dev.yml` según [Despliegue](../common/deployment.md), 1 contrato OpenAPI por módulo llamado `<modulo>.yaml` en la carpeta openapi, y 1 migración de Flyway por módulo llamada `V<n>__<modulo>.sql` en la carpeta db/migration.
+Los recursos de [backend/src/main/resources](/backend/src/main/resources) tienen `application.yml`, `application-dev.yml` según [Despliegue](../common/deployment.md), 1 contrato OpenAPI por módulo llamado `<modulo>.yaml` en la carpeta openapi, y 1 migración de Flyway por módulo llamada `V<n>__<modulo>.sql` en la carpeta db/migration. Los contratos y las migraciones son el diseño: el código no tiene la carpeta openapi, y db/migration solo tiene un `.gitkeep`.
 
 ### Paquetes de un módulo
 
@@ -108,6 +108,16 @@ graph TD
 ### Errores
 
 - Cada módulo tiene `<Modulo>ExceptionHandler` en `internal.controller.handler`, un `@RestControllerAdvice(basePackages = "com.woodam.factory.<modulo>")` con `@Order(Ordered.HIGHEST_PRECEDENCE)` (ADR-11).
-- `GlobalExceptionHandler` de `shared` tiene `@Order(Ordered.LOWEST_PRECEDENCE)` y solo trata los errores comunes: validación (400), `NotFoundException` (404), una `BusinessException` que su módulo no trató, y los errores inesperados (500).
+- `BusinessException` de `shared` lleva un mensaje en español para el usuario, y `NotFoundException` la extiende.
+- [GlobalExceptionHandler](/backend/src/main/java/com/woodam/factory/shared/handler/GlobalExceptionHandler.java), en `shared.handler`, tiene `@Order(Ordered.LOWEST_PRECEDENCE)` y trata los errores comunes. Sus respuestas llevan `title` y `detail` en español:
+
+| Error | Estado | Cuerpo |
+|-------|--------|--------|
+| `MethodArgumentNotValidException` | 400 | La propiedad `errores`, una lista de `{campo, mensaje}` con 1 elemento por campo que falla. El `mensaje` es el de Bean Validation. |
+| `NotFoundException` | 404 | El mensaje de la excepción en `detail`. |
+| `BusinessException` que su módulo no trata | 409 | El mensaje de la excepción en `detail`. |
+| Cualquier otra `Exception` | 500 | Un mensaje genérico, sin traza. La traza va al log. |
+
+- El handler extiende `ResponseEntityExceptionHandler`, así que las excepciones de Spring MVC, como una ruta que no existe, un método no admitido o un JSON ilegible, conservan su estado en vez de acabar en el 500. Las de estado 4xx llevan los `title` y `detail` de Spring, en inglés. Las de estado 5xx, como un fallo al escribir la respuesta, llevan el mismo mensaje genérico en español que el 500 y su traza va al log.
 - El panel y la tienda web reciben `ProblemDetail`. La API para las Tiendas tiene su propio formato, según [Integraciones](integrations.md).
 - Un borrado que rechaza una foreign key `RESTRICT` se traduce en un error de negocio.

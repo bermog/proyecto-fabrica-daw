@@ -1,4 +1,4 @@
-# Valores por defecto para trabajar en local, con MariaDB y RabbitMQ en contenedores.
+# Valores por defecto para trabajar en local. Para arrancar basta MariaDB; RabbitMQ aún no se usa.
 spring:
   datasource:
     url: ${DB_URL:jdbc:mariadb://localhost:3306/fabrica}

@@ -31,6 +31,8 @@ Cada integración es opcional: sin ella, un Trabajador hace el paso a mano, seg�
 
 ## Colas de RabbitMQ
 
+[backend/pom.xml](/backend/pom.xml) no tiene Spring AMQP, así que el código no lee ni publica mensajes y el backend arranca sin RabbitMQ. Lo que sigue es el diseño.
+
 | Cola | Sentido | Módulo |
 |------|---------|--------|
 | `comercio.transferencia.recibida.{CIF}` | Lee | `ventas` |

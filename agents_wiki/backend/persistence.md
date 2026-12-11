@@ -6,6 +6,8 @@ description: Cómo guarda los datos el backend con Spring Data JPA, MariaDB y Fl
 
 La fuente de esta página es [modular-monolith.md](/modular-monolith.md#persistencia-con-jpa), con las decisiones ADR-07, ADR-16 y ADR-19 de [las decisiones del backend](ADR.md).
 
+Esta página es el diseño. El código no tiene ninguna entity, repository ni contador, y [db/migration](/backend/src/main/resources/db/migration) no tiene ninguna migración, así que Flyway no crea ninguna tabla y Hibernate valida un esquema vacío.
+
 ## Clases
 
 - Las entities JPA `XxxEntity` están en `internal.persistence.entity`, separadas de los modelos de dominio, o en `shared`. El dominio no usa ninguna anotación JPA.

@@ -4,7 +4,7 @@ description: Las decisiones técnicas del backend con su contexto, alternativas 
 
 # Decisiones del backend
 
-Solo hay decisiones con una alternativa real descartada y un porqué que no se ve en el código. Las reglas que aplican están en [Arquitectura](architecture.md) y en las demás páginas del backend. Cada entrada está en vigor; una decisión nueva se añade al final con el número siguiente, y nunca se reutiliza un número, porque los tests de arquitectura citan las entradas por su número.
+Solo hay decisiones con una alternativa real descartada y un porqué que no se ve en el código. Las reglas que aplican están en [Arquitectura](architecture.md) y en las demás páginas del backend. Cada entrada está en vigor; una decisión nueva se añade al final con el número siguiente, y nunca se reutiliza un número, porque el código y otras páginas citan las entradas por su número.
 
 ## ADR-01 · El backend es un monolito modular
 
@@ -46,7 +46,7 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 **Contexto**: Los requisitos piden tests de arquitectura en `mvn package`.
 **Decisión**: Spring Modulith comprueba las dependencias entre módulos, y ArchUnit, las capas y las convenciones dentro de cada módulo. Las reglas son estrictas: fallan si no encuentran ninguna clase que comprobar. Los tests están en [Tests del backend](testing.md).
 **Alternativas descartadas**: Solo Spring Modulith, porque no comprueba las capas dentro de un módulo. Solo ArchUnit, porque habría que escribir a mano las reglas entre módulos que Modulith ya trae. Reglas que aceptan no encontrar clases, porque un paquete mal escrito dejaría pasar la regla sin comprobar nada.
-**Consecuencias**: Un ciclo, un acceso al paquete `internal` de otro módulo o una capa mal usada hace fallar el build. Hay 2 herramientas que mantener, y la regla de un paquete se añade junto con su primera clase.
+**Consecuencias**: Con los tests en el proyecto, un ciclo, un acceso al paquete `internal` de otro módulo o una capa mal usada hace fallar el build. Hay 2 herramientas que mantener, y la regla de un paquete se añade junto con su primera clase.
 
 ## ADR-07 · La persistencia usa JPA con entities separadas del dominio
 
@@ -60,7 +60,7 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 **Contexto**: La configuración de seguridad necesita Tiendas, trabajadores y API keys, y `shared` no puede depender de ningún módulo.
 **Decisión**: La configuración de seguridad vive en `usuarios`, y cada endpoint declara su permiso con `@PreAuthorize`, también los públicos. Las reglas están en [Seguridad](security.md).
 **Alternativas descartadas**: Todos los permisos por URL en `SecurityConfig`, 1 solo sitio, pero cambiar una ruta de otro módulo obliga a tocar `usuarios`. Un módulo `seguridad` aparte, un noveno módulo sin reglas de negocio propias.
-**Consecuencias**: Los permisos están junto a cada ruta. Un endpoint sin `@PreAuthorize` hace fallar el build, pero el test no comprueba que el rol sea el adecuado. Un endpoint público se declara 2 veces.
+**Consecuencias**: Los permisos están junto a cada ruta. Con `SecurityArchitectureTest` en el proyecto, un endpoint sin `@PreAuthorize` hace fallar el build, pero el test no comprueba que el rol sea el adecuado. Un endpoint público se declara 2 veces.
 
 ## ADR-09 · Las piezas fabricadas y las acabadas son 2 entidades
 

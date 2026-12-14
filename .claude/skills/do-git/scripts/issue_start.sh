@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Uso: issue_start.sh <D> <N>
 # /do-git issue-start N: crea la rama <slug>-N y su worktree ../<repo>-wt-<slug>-N
-# desde develop, sube la rama y pasa la tarjeta a In Progress. Escribe el mensaje fijo.
+# desde develop, sube la rama enlazada al issue y pasa la tarjeta a In Progress.
+# Escribe el mensaje fijo.
 # Precondiciones (en orden): número dado; carpeta principal en develop; sin cambios sin
 # commit; develop sin commits propios; no hay rama ni worktree del issue (o viene de un
 # issue-start cortado); issue abierto; etiqueta feature o bug; issue en el Project.
@@ -75,7 +76,12 @@ if [ "$cortado" = no ]; then
 fi
 hacer g merge --ff-only origin/develop
 [ "$cortado" = si ] || hacer g worktree add -b "$rama" "$WT" develop
-[ -n "$remota" ] || hacer git -C "$WT" push --set-upstream origin "$rama"
+if [ -z "$remota" ]; then
+  # gh crea la rama en GitHub enlazada al issue (apartado Development). Va antes del
+  # push porque GitHub no enlaza una rama que ya existe.
+  hacer gh issue develop "$N" -R "$GH" --name "$rama" --base develop
+  hacer git -C "$WT" push --set-upstream origin "$rama"
+fi
 [ "$estado" = "In Progress" ] || hacer bash "$S/tablero.sh" "$MAIN" en-curso "$N"
 
 fin "Issue #$N: $titulo. Rama $rama creada desde develop. Worktree en ../$(basename "$WT")"

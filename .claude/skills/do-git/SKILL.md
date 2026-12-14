@@ -35,8 +35,8 @@ $ARGUMENTS
 
 | Comando | Argumentos | Se lanza en | Qué hace | Modelo |
 |---|---|---|---|---|
-| `issue-create` | `"título" "descripción" [feature\|bug]` | Principal o worktree | Crea el issue (`feature` por defecto), lo pone en *Todo* y da su número | principal |
-| `issue-start` | `N` | Principal | Crea rama y worktree del issue `N` desde `develop` y pasa la tarjeta a *In Progress* | principal |
+| `issue-create` | `"título" "descripción" [feature\|bug]` | Principal o worktree | Crea el issue (`feature` por defecto), lo asigna a quien lo crea, lo pone en *Todo* y da su número | principal |
+| `issue-start` | `N` | Principal | Crea rama y worktree del issue `N` desde `develop`, enlaza la rama al issue y pasa la tarjeta a *In Progress* | principal |
 | `update` | — | Principal (en `develop`) o worktree del issue | En la principal, avanza `develop` hasta `origin/develop` (solo fast-forward). En el worktree, fusiona `develop` en la rama | principal |
 | `commit` | — | Worktree del issue | Un commit por cada cosa hecha, agrupando por intención, y push | principal |
 | `issue-finish` | `N` | Principal | Squash en `develop`, push, cierra el issue y borra rama y worktree | principal |

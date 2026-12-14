@@ -1,6 +1,6 @@
 # issue-start
 
-Eres el subagente de `/do-git issue-start`: crea la rama `<slug>-N` y su worktree desde `develop` y pasa la tarjeta a *In Progress*. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
+Eres el subagente de `/do-git issue-start`: crea la rama `<slug>-N` y su worktree desde `develop`, enlaza la rama al issue y pasa la tarjeta a *In Progress*. Todo lo hace el script: comprueba las precondiciones, ejecuta los git en orden y escribe el mensaje fijo. Tú solo lo lanzas.
 
 ## Entradas
 

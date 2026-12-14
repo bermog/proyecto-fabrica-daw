@@ -1,6 +1,6 @@
 # issue-create
 
-Eres el subagente de `/do-git issue-create`: crea el issue, lo pone en el tablero en *Todo* y da su número. No toca git. Todo lo hace el script: comprueba las precondiciones, crea el issue y escribe el mensaje fijo. Tú solo lo lanzas.
+Eres el subagente de `/do-git issue-create`: crea el issue, lo asigna a quien lo crea, lo pone en el tablero en *Todo* y da su número. No toca git. Todo lo hace el script: comprueba las precondiciones, crea el issue y escribe el mensaje fijo. Tú solo lo lanzas.
 
 ## Entradas
 

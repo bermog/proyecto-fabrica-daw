@@ -6,7 +6,7 @@ description: Los frameworks y librerías del frontend Angular, con TypeScript 6 
 
 ## Frameworks y librerías
 
-Las versiones están en [tech.md](/tech.md).
+Las versiones están en [Tecnología común](../common/technology.md).
 
 - Angular 22: la aplicación, con la tienda web para las Tiendas y el panel para los Trabajadores.
 - Angular Material: los componentes de las pantallas.
@@ -26,7 +26,7 @@ Ejecuta cada comando desde `frontend/`.
 
 ## Restricciones técnicas
 
-Según [tech.md](/tech.md):
+Según [Tecnología común](../common/technology.md):
 
 - TypeScript se queda en 6.x y no en 7.0, porque el compilador nativo de TypeScript 7 aún no da soporte estable al chequeo de templates de Angular (`strictTemplates`).
 - TypeScript corre en modo `strict`, sin `any` implícito. Los `tsconfig` no lo escriben, porque TypeScript 6 lo activa por defecto.

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:#f6f5f1;--card:#fff;--fg:#1f2328;--soft:#646b74;--line:#e2dfd7;
+  --code-bg:#1e2430;--code-fg:#e6e9ef;
+  --green:#2e7d58;--green-bg:#e4f2ea;--red:#b3433b;--red-bg:#fbe9e7;
+  --amber:#94610a;--amber-bg:#fcf0d9;--blue:#2f62a8;--blue-bg:#e6eefa}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121417;--card:#1b1e23;--fg:#e7e5e0;--soft:#9ba1aa;--line:#2e323a;--code-bg:#0b0d11;
+  --green:#7fd0a6;--green-bg:#17301f;--red:#f0948c;--red-bg:#351b19;
+  --amber:#e8b45f;--amber-bg:#33270f;--blue:#8db8f2;--blue-bg:#17263c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,sans-serif}
+nav{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+nav div{max-width:56rem;margin:auto;display:flex;gap:.25rem;overflow-x:auto;padding:.6rem 1rem}
+nav a{white-space:nowrap;text-decoration:none;color:var(--soft);padding:.35rem .8rem;border-radius:99px;font-size:.92rem;font-weight:500}
+nav a:hover{color:var(--fg);background:var(--bg)}
+nav a.on{background:var(--green);color:var(--card)}
+main{max-width:56rem;margin:auto;padding:2rem 1rem 4rem}
+section,h2[id]{scroll-margin-top:4.5rem}a.card{text-decoration:none;color:inherit}a.card:hover{border-color:var(--green)}a.card b{color:var(--green);font-size:.85rem}section[hidden]{display:none}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 .3rem;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:2rem 0 .6rem}
+.lead{color:var(--soft);margin:0 0 1.5rem;font-size:1.05rem}
+code{font:.86em ui-monospace,Menlo,monospace}
+pre{background:var(--code-bg);color:var(--code-fg);padding:1rem 1.1rem;border-radius:12px;overflow-x:auto;line-height:1.55;margin:.5rem 0}
+pre code{font-size:.82rem}
+.cm{color:#a9b4c7}
+.grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+.card h3{margin:0 0 .3rem;font-size:1rem}
+.card p{margin:.2rem 0;color:var(--soft);font-size:.93rem}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:.5rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.25rem .75rem;margin:.5rem 0}
+.flow.col{flex-direction:column;align-items:center}
+.box{border:2px solid var(--line);border-radius:10px;padding:.55rem .85rem;text-align:center;font-weight:600;font-size:.92rem;display:flex;flex-direction:column;justify-content:center}
+.box small{font-weight:400;color:var(--fg);font-size:.8rem}
+.flow.inner{border:0;padding:0;margin:0}
+a.box{text-decoration:none;color:inherit}
+.arrow{align-self:center;color:var(--soft);font-size:1.3rem}
+.g{border-color:var(--green);background:var(--green-bg)}
+.r{border-color:var(--red);background:var(--red-bg)}
+.a{border-color:var(--amber);background:var(--amber-bg)}
+.b{border-color:var(--blue);background:var(--blue-bg)}
+.gone{border-style:dashed}
+.gone strong{text-decoration:line-through}
+.badge{display:inline-block;border-radius:99px;padding:0 .6rem;font:700 .85rem ui-monospace,Menlo,monospace;border:1.5px solid}
+.note{border-radius:12px;padding:.7rem 1rem;margin:1rem 0;border:1.5px solid var(--amber);background:var(--amber-bg);font-size:.93rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.issue{color:var(--green);font-weight:600}
+.pager{display:flex;justify-content:space-between;margin-top:2.5rem}
+.pager a{text-decoration:none;color:var(--green);font-weight:600;border:1px solid var(--line);background:var(--card);padding:.5rem 1rem;border-radius:10px}
+</style>
+</head>
+<body>
+<nav aria-label="{{NAV_LABEL}}"><div>
+  <!-- 1 link for each <section>, in the same order -->
+  <a href="#overview">Overview</a>
+  <a href="#concepts-{{TOOL_ID}}">{{TOOL}}</a>
+  <a href="#topic">{{TOPIC}}</a>
+  <a href="#try">How to try it</a>
+</div></nav>
+
+<main>
+<!-- Each <section> is 1 page. Copy the blocks that the page needs, delete the rest. -->
+
+<section id="overview">
+  <h1>{{TITLE}}</h1>
+  <p><a class="issue" href="{{ISSUE_URL}}" target="_blank" rel="noopener">Issue #{{N}} on GitHub ↗</a></p>
+  <p class="lead">{{GOAL}}</p>
+
+  <h2>Before</h2>
+  <div class="flow">
+    <div class="box">{{STEP}}</div><div class="arrow">→</div>
+    <div class="box r">{{PROBLEM}}<small>{{DETAIL}}</small></div>
+    <div class="box r">{{PROBLEM}}<small>{{DETAIL}}</small></div>
+  </div>
+  <h2>Now</h2>
+  <div class="flow">
+    <div class="box">{{STEP}}</div><div class="arrow">→</div>
+    <div class="box g">{{RESULT}}<small>{{DETAIL}}</small></div><div class="arrow">→</div>
+    <div class="box g">{{RESULT}}<small>{{DETAIL}}</small></div>
+  </div>
+
+  <h2>Key ideas</h2>
+  <div class="grid">
+    <a class="card" href="#c-example"><h3>{{EMOJI}} {{CONCEPT}}</h3><p>{{DEFINITION}}</p><b>See more →</b></a>
+  </div>
+
+  <h2>Also in this issue</h2>
+  <div class="grid">
+    <div class="card"><h3>{{EMOJI}} {{NAME}}</h3><p>{{DESCRIPTION}}</p></div>
+  </div>
+</section>
+
+<section id="concepts-{{TOOL_ID}}">
+  <h1>{{TOOL}}</h1>
+  <p class="lead">The ones that appear in this issue, with their code.</p>
+  <!-- Chain of the concepts; each box links to its h2 below -->
+  <div class="flow">
+    <a class="box b" href="#c-example">{{CONCEPT}}<small>{{SHORT}}</small></a><div class="arrow">→</div>
+    <div class="box g">{{RESULT}}</div>
+  </div>
+
+  <h2 id="c-example">{{CONCEPT}}</h2>
+  <p>{{DEFINITION}}</p>
+  <!-- Source and its parts: present (g) and removed (r gone) -->
+  <div class="flow col">
+    <div class="box b">{{SOURCE}}<small>{{DETAIL}}</small></div>
+    <div class="arrow">↓ {{LABEL}}</div>
+    <div class="flow inner">
+      <div class="box g">{{PRESENT}} ✓<small>{{DETAIL}}</small></div>
+      <div class="box r gone"><strong>{{REMOVED}}</strong><small>{{DETAIL}}</small></div>
+    </div>
+  </div>
+  <pre><code>{{CODE}}   <span class="cm">// {{COMMENT}}</span></code></pre>
+  <!-- A tool that reads items, for example annotations -->
+  <div class="flow">
+    <div class="box b">{{TOOL}}<small>reads</small></div><div class="arrow">→</div>
+    <div class="box"><code>{{ITEM}}</code><small>{{MEANING}}</small></div>
+  </div>
+  <!-- A decision -->
+  <div class="flow">
+    <div class="box">{{QUESTION}}</div><div class="arrow">→</div>
+    <div class="box g">{{YES}}<small>{{DETAIL}}</small></div>
+    <div class="box a">{{NO}}<small>{{DETAIL}}</small></div>
+  </div>
+</section>
+
+<section id="topic">
+  <!-- 1 section for each topic of the list from Phase 1. Copy it for each topic with its own id. -->
+  <h1>{{TOPIC}}</h1>
+  <p class="lead">{{WHAT_AND_WHY}}</p>
+
+  <!-- Folder tree: plain code block -->
+  <pre><code>{{FOLDER}}/
+├── {{FILE}}
+└── {{FOLDER}}/{{FILE}}</code></pre>
+
+  <h2>{{SUBTITLE}}</h2>
+  <!-- Flow with a step that can be new (g), a warning (a) or a source (b) -->
+  <div class="flow">
+    <div class="box">{{STEP}}</div><div class="arrow">→</div>
+    <div class="box a">{{STEP}}<small>{{DETAIL}}</small></div><div class="arrow">→</div>
+    <div class="box g">{{STEP}}</div>
+  </div>
+  <pre><code>{{CODE}}</code></pre>
+
+  <!-- Cases and values: rows with a badge (a, b, g or r) -->
+  <div class="card">
+    <div class="row"><span>{{CASE}}</span><span class="badge a">{{VALUE}}</span></div>
+    <div class="row"><span>{{CASE}}</span><span class="badge b">{{VALUE}}</span></div>
+  </div>
+
+  <!-- 2 code samples side by side, for example a request and a response -->
+  <div class="grid">
+    <div><pre><code>{{SAMPLE}}</code></pre></div>
+    <div><pre><code>{{SAMPLE}}</code></pre></div>
+  </div>
+  <div class="note">⚠️ {{WARNING}}</div>
+</section>
+
+<section id="try">
+  <h1>How to try it</h1>
+  <p class="lead">{{REQUIREMENTS}}</p>
+  <div class="flow">
+    <div class="box b">1. {{STEP}}</div><div class="arrow">→</div>
+    <div class="box b">2. {{STEP}}</div><div class="arrow">→</div>
+    <div class="box g">{{RESULT}}</div>
+  </div>
+  <h2>1. {{STEP}}</h2>
+  <pre><code>{{COMMAND}}</code></pre>
+</section>
+
+<div class="pager"><a id="prev" href="#">← Previous</a><span></span><a id="next" href="#">Next →</a></div>
+</main>
+
+<script>
+const pages=[...document.querySelectorAll('section')];
+const links=[...document.querySelectorAll('nav a')];
+function show(){
+  const target=document.getElementById(location.hash.slice(1));
+  let i=pages.indexOf(target?.closest('section')); if(i<0)i=0;
+  pages.forEach((p,n)=>p.hidden=n!==i);
+  links.forEach((a,n)=>{a.classList.toggle('on',n===i); a.toggleAttribute('aria-current',n===i);});
+  for(const [id,n] of [['prev',i-1],['next',i+1]]){
+    const a=document.getElementById(id); a.style.visibility=pages[n]?'visible':'hidden';
+    if(pages[n])a.href='#'+pages[n].id;
+  }
+  links[i].scrollIntoView({block:'nearest',inline:'nearest'});
+  if(target && target!==pages[i]) target.scrollIntoView(); else scrollTo(0,0);
+}
+addEventListener('hashchange',show); show();
+</script>
+</body>
+</html>

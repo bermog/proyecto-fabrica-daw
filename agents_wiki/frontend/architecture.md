@@ -31,7 +31,7 @@ El frontend es el proyecto Angular de `frontend/`. Sus carpetas de código sigue
 
 ## Áreas
 
-El frontend tiene 2 áreas, según [product.md](/product.md):
+El frontend tiene 2 áreas, según [Producto](../domain/product.md):
 
 - La tienda web, para las Tiendas: el catálogo público, el registro, el carrito, los pedidos con sus pagos y documentos, y los datos de la Tienda.
 - El panel, solo para los Trabajadores: pedidos, muebles, categorías, materiales, planta, compras, facturas emitidas y recibidas, cuentas, clientes, trabajadores y territorios.
@@ -59,7 +59,7 @@ El frontend tiene 2 áreas, según [product.md](/product.md):
 ## Dependencias
 
 - El frontend llama al backend por HTTP bajo /api, a través de nginx, según [Arquitectura común](../common/architecture.md). Cada módulo del backend tiene su propio contrato OpenAPI, según [Arquitectura del backend](../backend/architecture.md#carpetas).
-- Una pantalla que necesita datos de 2 módulos del backend llama a 1 endpoint de cada uno y combina los datos (ADR-01 de [las decisiones comunes](../common/ADR.md)), según [modular-monolith.md](/modular-monolith.md#pantallas-con-datos-de-varios-módulos):
+- Una pantalla que necesita datos de 2 módulos del backend llama a 1 endpoint de cada uno y combina los datos (ADR-01 de [las decisiones comunes](../common/ADR.md)), según [Monolito modular](../backend/modular-monolith.md#pantallas-con-datos-de-varios-módulos):
 
 | Pantalla | Datos | Endpoint de |
 |----------|-------|-------------|

@@ -1,0 +1,647 @@
+openapi: 3.0.3
+info:
+  title: API de territorios
+  description: CRUD de comunidades autónomas, provincias y municipios del INE.
+  version: 1.0.0
+tags:
+  - name: Comunidades
+    description: Comunidades autónomas
+  - name: Provincias
+    description: Provincias
+  - name: Municipios
+    description: Municipios
+paths:
+  /api/comunidades:
+    get:
+      tags:
+        - Comunidades
+      operationId: listComunidades
+      summary: Lista las comunidades
+      description: Devuelve todas las comunidades ordenadas por código.
+      responses:
+        '200':
+          description: Lista de comunidades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ComunidadResponse'
+    post:
+      tags:
+        - Comunidades
+      operationId: createComunidad
+      summary: Crea una comunidad
+      description: Crea una comunidad nueva. Si no se manda el código, se le da el siguiente al último.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComunidadCreateRequest'
+      responses:
+        '201':
+          description: Comunidad creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComunidadResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '409':
+          $ref: '#/components/responses/409'
+  /api/comunidades/{id}:
+    get:
+      tags:
+        - Comunidades
+      operationId: getComunidad
+      summary: Ve una comunidad
+      description: Devuelve la comunidad con ese id.
+      parameters:
+        - $ref: '#/components/parameters/ComunidadId'
+      responses:
+        '200':
+          description: Comunidad
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComunidadResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+    put:
+      tags:
+        - Comunidades
+      operationId: updateComunidad
+      summary: Actualiza una comunidad
+      description: Cambia el código y el nombre de la comunidad. El código nuevo no puede ser el de otra comunidad.
+      parameters:
+        - $ref: '#/components/parameters/ComunidadId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComunidadUpdateRequest'
+      responses:
+        '200':
+          description: Comunidad actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComunidadResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+    delete:
+      tags:
+        - Comunidades
+      operationId: deleteComunidad
+      summary: Borra una comunidad
+      description: Borra la comunidad si no tiene provincias.
+      parameters:
+        - $ref: '#/components/parameters/ComunidadId'
+      responses:
+        '204':
+          description: Comunidad borrada
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+  /api/comunidades/{id}/provincias:
+    get:
+      tags:
+        - Provincias
+      operationId: listProvinciasByComunidad
+      summary: Lista las provincias de una comunidad
+      description: Devuelve las provincias de la comunidad ordenadas por código.
+      parameters:
+        - $ref: '#/components/parameters/ComunidadId'
+      responses:
+        '200':
+          description: Lista de provincias
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProvinciaResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+  /api/provincias:
+    get:
+      tags:
+        - Provincias
+      operationId: listProvincias
+      summary: Lista las provincias
+      description: Devuelve todas las provincias ordenadas por código.
+      responses:
+        '200':
+          description: Lista de provincias
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProvinciaResponse'
+    post:
+      tags:
+        - Provincias
+      operationId: createProvincia
+      summary: Crea una provincia
+      description: Crea una provincia nueva dentro de una comunidad existente. Si no se manda el código, se le da el siguiente al último.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProvinciaCreateRequest'
+      responses:
+        '201':
+          description: Provincia creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvinciaResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+  /api/provincias/{id}:
+    get:
+      tags:
+        - Provincias
+      operationId: getProvincia
+      summary: Ve una provincia
+      description: Devuelve la provincia con ese id.
+      parameters:
+        - $ref: '#/components/parameters/ProvinciaId'
+      responses:
+        '200':
+          description: Provincia
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvinciaResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+    put:
+      tags:
+        - Provincias
+      operationId: updateProvincia
+      summary: Actualiza una provincia
+      description: Cambia el código, el nombre y la comunidad de la provincia. El código nuevo no puede ser el de otra provincia.
+      parameters:
+        - $ref: '#/components/parameters/ProvinciaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProvinciaUpdateRequest'
+      responses:
+        '200':
+          description: Provincia actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvinciaResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+    delete:
+      tags:
+        - Provincias
+      operationId: deleteProvincia
+      summary: Borra una provincia
+      description: Borra la provincia si no tiene municipios.
+      parameters:
+        - $ref: '#/components/parameters/ProvinciaId'
+      responses:
+        '204':
+          description: Provincia borrada
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+  /api/provincias/{id}/municipios:
+    get:
+      tags:
+        - Municipios
+      operationId: listMunicipiosByProvincia
+      summary: Lista los municipios de una provincia
+      description: Devuelve una página de municipios de la provincia ordenados por código.
+      parameters:
+        - $ref: '#/components/parameters/ProvinciaId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de municipios
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MunicipioPaginaResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+  /api/municipios:
+    get:
+      tags:
+        - Municipios
+      operationId: listMunicipios
+      summary: Lista los municipios
+      description: Devuelve una página de municipios ordenados por código.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de municipios
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MunicipioPaginaResponse'
+        '400':
+          $ref: '#/components/responses/400'
+    post:
+      tags:
+        - Municipios
+      operationId: createMunicipio
+      summary: Crea un municipio
+      description: Crea un municipio nuevo dentro de una provincia existente. Si no se manda el código, se le da el siguiente al último código de los municipios de la provincia, o el código de la provincia seguido de 001 si no tiene ninguno.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MunicipioCreateRequest'
+      responses:
+        '201':
+          description: Municipio creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MunicipioResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+  /api/municipios/{id}:
+    get:
+      tags:
+        - Municipios
+      operationId: getMunicipio
+      summary: Ve un municipio
+      description: Devuelve el municipio con ese id.
+      parameters:
+        - $ref: '#/components/parameters/MunicipioId'
+      responses:
+        '200':
+          description: Municipio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MunicipioResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+    put:
+      tags:
+        - Municipios
+      operationId: updateMunicipio
+      summary: Actualiza un municipio
+      description: Cambia el código, el nombre y la provincia del municipio. El código nuevo no puede ser el de otro municipio.
+      parameters:
+        - $ref: '#/components/parameters/MunicipioId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MunicipioUpdateRequest'
+      responses:
+        '200':
+          description: Municipio actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MunicipioResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+    delete:
+      tags:
+        - Municipios
+      operationId: deleteMunicipio
+      summary: Borra un municipio
+      description: Borra el municipio.
+      parameters:
+        - $ref: '#/components/parameters/MunicipioId'
+      responses:
+        '204':
+          description: Municipio borrado
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+components:
+  parameters:
+    ComunidadId:
+      name: id
+      in: path
+      required: true
+      description: Id de la comunidad
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    ProvinciaId:
+      name: id
+      in: path
+      required: true
+      description: Id de la provincia
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    MunicipioId:
+      name: id
+      in: path
+      required: true
+      description: Id del municipio
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Número de página, desde 0
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Tamaño de página
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+  responses:
+    '400':
+      description: Datos no válidos
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemResponse'
+    '404':
+      description: No encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemResponse'
+    '409':
+      description: Operación no permitida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemResponse'
+  schemas:
+    ComunidadCreateRequest:
+      type: object
+      required:
+        - nombre
+      properties:
+        codigo:
+          type: string
+          pattern: '^\d{2}$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '^.*\S.*$'
+    ComunidadUpdateRequest:
+      type: object
+      required:
+        - codigo
+        - nombre
+      properties:
+        codigo:
+          type: string
+          pattern: '^\d{2}$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '^.*\S.*$'
+    ProvinciaCreateRequest:
+      type: object
+      required:
+        - nombre
+        - comunidadId
+      properties:
+        codigo:
+          type: string
+          pattern: '^\d{2}$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '^.*\S.*$'
+        comunidadId:
+          type: integer
+          format: int64
+          minimum: 1
+    ProvinciaUpdateRequest:
+      type: object
+      required:
+        - codigo
+        - nombre
+        - comunidadId
+      properties:
+        codigo:
+          type: string
+          pattern: '^\d{2}$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '^.*\S.*$'
+        comunidadId:
+          type: integer
+          format: int64
+          minimum: 1
+    MunicipioCreateRequest:
+      type: object
+      required:
+        - nombre
+        - provinciaId
+      properties:
+        codigo:
+          type: string
+          pattern: '^\d{5}$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '^.*\S.*$'
+        provinciaId:
+          type: integer
+          format: int64
+          minimum: 1
+    MunicipioUpdateRequest:
+      type: object
+      required:
+        - codigo
+        - nombre
+        - provinciaId
+      properties:
+        codigo:
+          type: string
+          pattern: '^\d{5}$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '^.*\S.*$'
+        provinciaId:
+          type: integer
+          format: int64
+          minimum: 1
+    ComunidadResponse:
+      type: object
+      required:
+        - id
+        - codigo
+        - nombre
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        nombre:
+          type: string
+    ProvinciaResponse:
+      type: object
+      required:
+        - id
+        - codigo
+        - nombre
+        - comunidadId
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        nombre:
+          type: string
+        comunidadId:
+          type: integer
+          format: int64
+    MunicipioResponse:
+      type: object
+      required:
+        - id
+        - codigo
+        - nombre
+        - provinciaId
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        nombre:
+          type: string
+        provinciaId:
+          type: integer
+          format: int64
+    MunicipioPaginaResponse:
+      type: object
+      required:
+        - content
+        - page
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/MunicipioResponse'
+        page:
+          $ref: '#/components/schemas/PaginaMetadataResponse'
+    PaginaMetadataResponse:
+      type: object
+      required:
+        - size
+        - number
+        - totalElements
+        - totalPages
+      properties:
+        size:
+          type: integer
+          format: int32
+        number:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    ProblemResponse:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+        errores:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldErrorResponse'
+    FieldErrorResponse:
+      type: object
+      properties:
+        campo:
+          type: string
+        mensaje:
+          type: string

@@ -12,3 +12,10 @@ Cada entrada está en vigor. Una decisión nueva se añade al final con el núme
 **Decisión**: Cada módulo del backend ofrece un endpoint con sus propios datos, y el frontend los combina en la pantalla.
 **Alternativas descartadas**: El endpoint en el módulo que ya depende del otro (`compras` para los materiales, `ventas` para los clientes), 1 sola llamada, pero la pantalla queda repartida en módulos a los que no pertenece. Que `inventario` y `usuarios` reciban esos datos por eventos y guarden una copia, sin llamadas extra, pero con datos duplicados que mantener al día.
 **Consecuencias**: Sin dependencias nuevas entre módulos del backend. Esas pantallas hacen 2 llamadas desde el navegador. Las pantallas que lo hacen están en [Arquitectura del frontend](../frontend/architecture.md#dependencias).
+
+## ADR-02 · La aplicación se levanta con el compose.yaml de este repositorio en todas las máquinas
+
+**Contexto**: Producción y desarrollo necesitan levantar los mismos contenedores, y la máquina de producción despliega la rama `main` de este repositorio.
+**Decisión**: El [compose.yaml](/compose.yaml) de la raíz y el Dockerfile del backend son la única definición de cómo arranca la aplicación, en producción y en desarrollo. Lo que cambia entre máquinas está en un `.env` que no se sube a git, y IntelliJ arranca ese mismo `compose.yaml`. Las reglas están en [Despliegue](deployment.md).
+**Alternativas descartadas**: Un repositorio de despliegue aparte, porque los contenedores cambiarían en otro repositorio que el código que arrancan. Un `compose.override.yaml` para desarrollo, porque Docker lo carga solo y producción tendría que usar siempre `docker compose -f compose.yaml`. Arrancar el backend en local con `mvn spring-boot:run` o la clase `FabricaApplication` de IntelliJ, porque habría una segunda forma de arrancar fuera de los ficheros de Docker.
+**Consecuencias**: Cada máquina necesita un `.env`, creado desde `.env.example`. Un ajuste nuevo entre entornos se añade a `compose.yaml` y a `.env.example`. Depurar el backend desde IntelliJ exige conectar el depurador al contenedor.

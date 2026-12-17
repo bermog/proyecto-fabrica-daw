@@ -1,5 +1,3 @@
-# Los valores de cada entorno llegan por variables de entorno.
-# En el servidor, las fija el .env del repositorio de despliegue; en local, el perfil dev da los valores por defecto.
 spring:
   application:
     name: fabrica
@@ -18,6 +16,10 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME}
     password: ${RABBITMQ_PASSWORD}
+
+logging:
+  level:
+    org.springframework.web: ${LOG_LEVEL_WEB}
 
 fabrica:
   nombre: ${FABRICA_NOMBRE}

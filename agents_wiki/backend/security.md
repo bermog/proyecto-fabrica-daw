@@ -4,7 +4,7 @@ description: Cómo autentica el backend con JWT y con la API key de una Tienda, 
 
 # Seguridad del backend
 
-Las fuentes de esta página son [modular-monolith.md](/modular-monolith.md#2-usuarios), [tech.md](/tech.md) y las decisiones ADR-08 y ADR-20 de [las decisiones del backend](ADR.md). Los roles están en [Usuarios](../domain/users.md).
+Las clases del módulo `usuarios` están en [Monolito modular](modular-monolith.md#2-usuarios), y las decisiones de esta página son ADR-08 y ADR-20 de [las decisiones del backend](ADR.md). Los roles están en [Usuarios](../domain/users.md).
 
 Esta página es el diseño. [backend/pom.xml](/backend/pom.xml) no tiene Spring Security y el código no tiene clases de seguridad, así que el backend no autentica ninguna petición.
 

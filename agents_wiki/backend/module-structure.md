@@ -1,0 +1,59 @@
+---
+description: La plantilla de carpetas y clases de un módulo del backend, con un módulo de ejemplo, su API pública, su dto público y las capas application, controller, domain y persistence de internal. Leer cuando creas un módulo o añades una clase y necesitas saber en qué paquete va.
+---
+
+# Plantilla de un módulo
+
+- src/
+	- catalog/
+		- CatalogModule.java
+		- package-info.java
+		- dto/
+			- package-info.java
+			- BookSummary.java
+		- internal/
+			- application/
+				- CatalogModuleImpl.java
+				- usecase/
+					- BookUseCase.java
+					- impl/
+						- BookUseCaseImpl.java
+					- dto/
+						- BookCreateCommand.java
+						- BookResult.java
+				- mapper/
+					- BookUseCaseMapper.java
+			- controller/
+				- CatalogController.java
+				- api/ (interfaces generadas desde OpenAPI en target/generated-sources)
+				- dto/ (generado desde OpenAPI en target/generated-sources)
+				- handler/
+					- CatalogExceptionHandler.java
+				- mapper/
+					- BookMapper.java
+			- domain/
+				- exception/
+					- BookNotFoundException.java
+				- model/
+					- Book.java
+					- Author.java
+				- service/
+					- BookService.java
+					- impl/
+						- BookServiceImpl.java
+				- repository/
+					- BookRepository.java
+			- persistence/
+				- entity/
+					- BookEntity.java
+				- dto/
+					- BookProjection.java
+				- repository/
+					- impl/
+						- BookRepositoryImpl.java
+					- dao/
+						- BookDao.java
+						- impl/
+							- BookDaoImpl.java
+				- mapper/
+					- BookEntityMapper.java

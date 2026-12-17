@@ -4,15 +4,15 @@ description: Los 8 módulos de negocio del monolito modular más shared, las cap
 
 # Arquitectura del backend
 
-El backend es un monolito modular con arquitectura limpia dentro de cada módulo. Las fuentes de esta página son [modular-monolith.md](/modular-monolith.md) y [module-structure.md](/module-structure.md), las decisiones están en [las decisiones del backend](ADR.md), y las reglas se comprueban con tests de arquitectura. El backend no tiene esos tests, según [Tests](testing.md#tipos-de-test), así que ninguna regla se comprueba en el build.
+El backend es un monolito modular con arquitectura limpia dentro de cada módulo. El detalle de cada módulo está en [Monolito modular](modular-monolith.md), la plantilla de paquetes en [Plantilla de un módulo](module-structure.md), las decisiones están en [las decisiones del backend](ADR.md), y las reglas se comprueban con tests de arquitectura. El backend no tiene esos tests, según [Tests](testing.md#tipos-de-test), así que ninguna regla se comprueba en el build.
 
 ## Carpetas
 
-El backend es el proyecto Maven de [backend](/backend), con su fichero de build [pom.xml](/backend/pom.xml). El paquete base es `com.woodam.factory`, con la clase [FabricaApplication](/backend/src/main/java/com/woodam/factory/FabricaApplication.java) en su raíz y 1 paquete por módulo. La tabla es el diseño: en el código solo existe `shared`, sin `Dinero`, `FabricaProperties`, `RabbitConfig` ni los contadores.
+El backend es el proyecto Maven de [backend](/backend), con su fichero de build [pom.xml](/backend/pom.xml). El paquete base es `com.hg.factory`, con la clase [FabricaApplication](/backend/src/main/java/com/hg/factory/FabricaApplication.java) en su raíz y 1 paquete por módulo. La tabla es el diseño: en el código solo existen `shared` y `territorios`, y `shared` solo tiene los subpaquetes `domain`, `exception`, `mapper` y `handler`, sin `Dinero`, `config` ni `contador`.
 
 | Módulo | Contenido |
 |--------|-----------|
-| `shared` | Código técnico sin lógica de negocio: `Dinero`, `BusinessException`, `NotFoundException`, `FabricaProperties`, `GlobalExceptionHandler`, `MapStructConfig`, `RabbitConfig` y los contadores de documentos. |
+| `shared` | Código técnico sin lógica de negocio, en subpaquetes según quién los usa: `domain` (`ValueObject`, `Dinero`, `Pagina`), `exception`, `mapper` (`MapStructConfig`, `ValueObjectMapper`), `config` (`FabricaProperties`, `RabbitConfig`), `contador` y `handler` (`GlobalExceptionHandler`). El detalle está en [Monolito modular](modular-monolith.md#0-shared). |
 | `territorios` | Comunidades autónomas, provincias y municipios del INE. |
 | `usuarios` | Tiendas (clientes), trabajadores, el login con JWT, las API keys y toda la configuración de seguridad. |
 | `catalogo` | Muebles, fotos y categorías. |
@@ -22,39 +22,40 @@ El backend es el proyecto Maven de [backend](/backend), con su fichero de build 
 | `compras` | Compras al Proveedor y al Transporte, facturas recibidas y pagos realizados. |
 | `contabilidad` | IVA trimestral y dinero esperado en el banco. Solo lectura, sin tablas. |
 
-La decisión de repartir así el dominio es ADR-02 de [las decisiones del backend](ADR.md). El árbol de cada módulo, con cada clase, está en [modular-monolith.md](/modular-monolith.md#módulos).
+La decisión de repartir así el dominio es ADR-02 de [las decisiones del backend](ADR.md). El árbol de cada módulo, con cada clase, está en [Monolito modular](modular-monolith.md#módulos).
 
-Los recursos de [backend/src/main/resources](/backend/src/main/resources) tienen `application.yml`, `application-dev.yml` según [Despliegue](../common/deployment.md), 1 contrato OpenAPI por módulo llamado `<modulo>.yaml` en la carpeta openapi, y 1 migración de Flyway por módulo llamada `V<n>__<modulo>.sql` en la carpeta db/migration. Los contratos y las migraciones son el diseño: el código no tiene la carpeta openapi, y db/migration solo tiene un `.gitkeep`.
+Los recursos de [backend/src/main/resources](/backend/src/main/resources) tienen `application.yml`, sin un fichero por perfil, según [Despliegue](../common/deployment.md), 1 contrato OpenAPI por módulo llamado `<modulo>.yaml` en la carpeta openapi, y 1 migración de Flyway por módulo llamada `V<n>__<modulo>.sql` en la carpeta db/migration. Hoy el código tiene `openapi/territorios.yaml` y `db/migration/V1__territorios.sql`, y los demás contratos y migraciones son el diseño.
 
 ### Paquetes de un módulo
 
-Cada módulo sigue la plantilla de [module-structure.md](/module-structure.md):
+Cada módulo sigue la [plantilla de un módulo](module-structure.md):
 
 - La raíz del módulo: solo la interfaz `XxxModule`, los eventos y `package-info.java`.
 - `dto`: los DTOs públicos del módulo, expuestos con `@NamedInterface("dto")`.
-- `internal.application`: `XxxModuleImpl`, los use cases en `usecase` con sus implementaciones en `usecase.impl`, y `mapper`. Cuando el módulo los necesita, también `client` (interfaces de sistemas externos), `event` (eventos internos), `listener` (reacciones a eventos de otros módulos) y `storage` (solo `catalogo`).
-- `internal.controller`: los controllers REST, `dto` con las clases generadas desde OpenAPI en target/generated-sources, `handler`, `mapper` y `pdf` (solo `ventas`). En `pdf`, `FacturaPdfRenderer` y `AlbaranPdfRenderer` construyen el PDF con OpenPDF, con párrafos y tablas desde Java, a partir de `FacturaView` y `AlbaranView`: solo dan formato y no consultan nada. El controller responde con el content type application/pdf y `Content-Disposition: attachment`.
-- `internal.domain`: solo `model`, `dto`, `mapper`, `service` y `repository`.
+- `internal.application`: `XxxModuleImpl`, los use cases en `usecase` con sus implementaciones en `usecase.impl` y sus DTOs en `usecase.dto`, y `mapper` con los `XxxUseCaseMapper` y, solo para un resumen público sin `XxxUseCaseMapper` del mismo nombre, los `XxxSummaryMapper`. Cuando el módulo los necesita, también `client` (interfaces de sistemas externos), `event` (eventos internos), `listener` (reacciones a eventos de otros módulos) y `storage` (solo `catalogo`).
+- `internal.controller`: los controllers REST, `api` con las interfaces y `dto` con los DTOs, ambos generados desde OpenAPI en target/generated-sources, `handler`, `mapper` y `pdf` (solo `ventas`). En `pdf`, `FacturaPdfRenderer` y `AlbaranPdfRenderer` construyen el PDF con OpenPDF, con párrafos y tablas desde Java, a partir de `FacturaResult` y `AlbaranResult`: solo dan formato y no consultan nada. El controller responde con el content type application/pdf y `Content-Disposition: attachment`.
+- `internal.domain`: solo `model`, `service` y `repository`. Los value objects van en `model.vo`. No tiene DTOs ni mappers, y no depende de `application` ni de MapStruct (ADR-12).
 - `internal.persistence`: `entity`, `dto` para las projections, `repository.impl`, `repository.dao` y `mapper`.
 - Solo donde hacen falta: `internal.client` (llamadas HTTP al Transporte, al Banco y al Proveedor), `internal.messaging` (RabbitMQ), `internal.storage` (fotos en disco, solo `catalogo`) e `internal.security` (solo `usuarios`).
 
 ## Convenciones de nombres
 
-- Los módulos y las entidades van en español sin tildes, como en el enunciado: `ventas`, `Pedido`, `Despiece`. Las capas y los sufijos técnicos van en inglés: `application`, `PedidoRepository`. `shared` va en inglés porque es técnico (ADR-03).
+- Los sustantivos del dominio van en español sin tildes, como en el enunciado: módulos, entidades, campos y value objects (`ventas`, `Pedido`, `Despiece`, `codigo`, `TerritorioNombre`). Los verbos y los términos técnicos van en inglés: capas, prefijos, sufijos y métodos (`application`, `PedidoRepository`, `PedidoCreateCommand`, `listByComunidad`, `pedido.registerPago(pago)`). Las preposiciones de un nombre también van en inglés (`existsInProvincia`, `listByComunidad`). `shared` va en inglés porque es técnico (ADR-03).
+- Los `operationId` del contrato OpenAPI siguen la misma regla: `listComunidades`, `getProvincia`, `createMunicipio`, `updateProvincia`, `deleteComunidad`.
 - Sufijos de cada capa:
 
 | Capa | Paquete | Nombres |
 |------|---------|---------|
-| API pública | `<modulo>.dto` | `XxxDto`, un record |
-| Controller | `internal.controller.dto` | `XxxRequest`, `XxxResponse`, generados desde OpenAPI |
-| Dominio | `internal.domain.dto` | `NuevoXxxDto` para una creación, acción + `Dto` para otra operación (`RegistrarPagoDto`), `XxxView` para una salida |
+| API pública | `<modulo>.dto` | `XxxSummary` para lo que el módulo devuelve, `XxxDto` para lo que recibe (`LineaAFabricarDto`), un record |
+| Controller | `internal.controller.dto` | `XxxCreateRequest`, `XxxUpdateRequest` (entidad + acción + `Request`) y `XxxResponse`, generados desde OpenAPI. Las interfaces `XxxApi` van en `internal.controller.api` |
+| Use case | `internal.application.usecase.dto` | `XxxCreateCommand` para una creación, `XxxUpdateCommand` para una edición, entidad + acción + `Command` para otra operación que cambia datos (`PagoRegisterCommand`), entidad + acción + `Query` para los filtros de una consulta (`MuebleSearchQuery`), `XxxResult` para una salida (`ProvinciaResult`, `XxxPaginaResult`). El mapper del controller pasa de `Request` a `Command` con `toCommand` |
 | Persistencia | `internal.persistence.dto` | `XxxProjection` |
 | Client | `internal.client.dto` | sistema + `Request` o `Response` (`PedidoTransporteRequest`) |
 | Messaging | `internal.messaging.dto` | `XxxMessage` |
 
 - Los demás DTOs también son records, salvo las entities JPA. Cada clase cuyo nombre acaba en `Dto` está en un paquete `dto`.
-- Use cases: `XxxUseCase` y `XxxUseCaseImpl`. Repositories: `XxxRepository` en el dominio, `XxxRepositoryImpl` sobre la interfaz de Spring Data `XxxDaoJpa`. Entities: `XxxEntity`.
-- Mappers, todos interfaces de MapStruct con `config = MapStructConfig.class`, que fija `componentModel = "spring"` y `unmappedTargetPolicy = ReportingPolicy.ERROR`: `XxxApiMapper` (controller), `XxxDtoMapper` (de la view al DTO público), `XxxDomainMapper` (del DTO de entrada al modelo, y del modelo a la view), `XxxEntityMapper` (entity y modelo). Los mappers de messaging se llaman como su listener (`CompraEstadoMessageMapper`), porque `ventas` y `compras` reciben mensajes con el mismo nombre.
+- Use cases: `XxxUseCase` y `XxxUseCaseImpl`. Repositories: `XxxRepository` en el dominio, `XxxRepositoryImpl` sobre el DAO `XxxDao`, que `XxxDaoImpl` implementa con `EntityManager`. Entities: `XxxEntity`.
+- Mappers, todos interfaces de MapStruct con `config = MapStructConfig.class`, que fija `componentModel = "spring"`, `unmappedTargetPolicy = ReportingPolicy.ERROR` y `uses = ValueObjectMapper.class`: `XxxMapper` (controller), `XxxUseCaseMapper` (en `application.mapper`, del DTO de entrada al modelo cuando el use case crea un modelo entero, del modelo o de una `Pagina` de modelos al `XxxResult`, y del `XxxResult` al resumen público con `toSummary`), `XxxSummaryMapper` (del `XxxResult` al resumen público, solo cuando no hay un `XxxUseCaseMapper` del mismo nombre), `XxxEntityMapper` (entity y modelo). Los mappers de messaging se llaman como su listener (`CompraEstadoMessageMapper`), porque `ventas` y `compras` reciben mensajes con el mismo nombre.
 - Handlers de errores: `<Modulo>ExceptionHandler`. Configuración de colas: `<Modulo>RabbitConfig`.
 
 ## Dependencias
@@ -79,26 +80,27 @@ graph TD
     contabilidad --> compras
 ```
 
-- El `package-info.java` de cada módulo declara sus dependencias permitidas con `@ApplicationModule(allowedDependencies = ...)`, como `"modulo :: **"`, porque un `"modulo"` a secas rechaza el uso de sus DTOs. `shared` tiene `{}`.
+- El `package-info.java` de cada módulo declara sus dependencias permitidas con `@ApplicationModule(allowedDependencies = ...)`, como `"modulo :: **"`, porque un `"modulo"` a secas rechaza el uso de sus DTOs. `shared` tiene `{}`, y los demás módulos permiten `"shared :: **"`, porque `shared` expone cada subpaquete como named interface y su raíz no tiene clases.
 - Un módulo solo usa la API pública de otro: `XxxModule`, los eventos de su raíz y los DTOs de su paquete `dto`. Nunca su paquete `internal` (ADR-04).
 - Para avisar a un módulo del que no depende, un módulo publica un evento: `fabricacion` publica `FabricacionTerminada`, y `ventas` lo trata con un `@EventListener` síncrono en la misma transacción.
-- Un módulo nunca lee las tablas de otro. Guarda la clave (`muebleId`, `municipioCodigo`), según [Persistencia](persistence.md).
+- Un módulo nunca lee las tablas de otro. Guarda la clave (`muebleId`, `municipioId`), según [Persistencia](persistence.md).
 - Una pantalla que necesita datos de 2 módulos que no pueden depender entre sí recibe 1 endpoint de cada módulo, y el frontend los combina (ADR-01 de [las decisiones comunes](../common/ADR.md)).
 
 ### Entre capas
 
 - El controller solo llama a los use cases. Nunca usa `internal.domain.model` salvo sus enums, ni `internal.domain.repository`, `internal.domain.service` o `internal.persistence`. Toma el id del usuario con `@AuthenticationPrincipal(expression = "id") Long usuarioId`, no con el DTO de `usuarios`.
 - `internal.application` e `internal.domain` nunca usan los adaptadores: controller, persistence, client, messaging, storage.
-- `internal.domain` no usa ninguna otra capa, ni JPA, Spring Data o Hibernate.
-- Solo `application.usecase` y `application.mapper` usan los DTOs públicos de otros módulos. El use case pasa al dominio valores o DTOs propios. `XxxModuleImpl` y los listeners delegan en los use cases (ADR-05). Un DTO público nunca contiene un DTO de otro módulo: `PedidoDto` guarda `municipioCodigo`, no un `MunicipioDto`.
-- Las interfaces de `application.client` reciben y devuelven DTOs de `domain.dto`. `client.impl` y `client.mapper` los traducen, así que `application` no depende de `client`.
+- `internal.domain` no usa ninguna otra capa, ni JPA, Spring Data o Hibernate. De `shared` solo usa `shared.domain` y `shared.exception`.
+- Solo `application.usecase` y `application.mapper` usan los DTOs públicos de otros módulos. El use case pasa al dominio valores, value objects o modelos. `XxxModuleImpl` y los listeners delegan en los use cases (ADR-05). Un DTO público nunca contiene un DTO de otro módulo: `PedidoSummary` guarda `municipioId`, no un `MunicipioSummary`.
+- Las interfaces de `application.client` reciben y devuelven DTOs de `application.usecase.dto`. `client.impl` y `client.mapper` los traducen, así que `application` no depende de `client`.
 
 ### Modelos y use cases
 
-- Los modelos de dominio son ricos (ADR-13): protegen sus reglas con métodos de negocio, como `pedido.registrarPago(pago)` o `material.consumir(cantidad)`, y no tienen setters públicos.
-- Un modelo se crea con `Xxx.crear(...)` y se carga con `Xxx.reconstruir(...)`, que no repite las comprobaciones de creación ni emite eventos. Los mappers los llaman con `@ObjectFactory`, e ignoran las colecciones con `@Mapping(target = "lineas", ignore = true)` para que las cargue el método de factoría.
-- `domain.service` solo tiene reglas que cruzan varios modelos o necesitan un repository, como la comprobación de stock de la planta. No hay un service por entidad.
-- Los use cases orquestan: cargan, llaman al modelo, guardan, publican eventos y devuelven una view, nunca un modelo. Reciben y devuelven DTOs de `domain.dto`.
+- Los modelos de dominio son ricos (ADR-13): protegen sus reglas con métodos de negocio, como `pedido.registerPago(pago)` o `material.consume(cantidad)`, y no tienen setters públicos.
+- Un modelo se crea con `Xxx.create(...)` y se carga con `Xxx.reconstitute(...)`, que no repite las comprobaciones de creación ni emite eventos. Los mappers los llaman con `@ObjectFactory`, e ignoran las colecciones con `@Mapping(target = "lineas", ignore = true)` para que las cargue el método de factoría.
+- Los códigos y nombres con un formato fijo son value objects: records de `domain.model.vo` con un único componente `valor` que implementan `ValueObject` de `shared.domain`, llamados con la entidad primero (`ComunidadCodigo`, `TerritorioNombre`), que comprueban el formato en el constructor y lanzan `DomainValidationException` (ADR-21). Solo los usan los modelos, los repositories del dominio y los use cases. `application.usecase.dto`, el controller y la persistencia usan `String`, y los mappers convierten un value object en `String` con el método estático `toText(ValueObject)` de [ValueObjectMapper](/backend/src/main/java/com/hg/factory/shared/mapper/ValueObjectMapper.java), que `MapStructConfig` añade a todos. De `String` a value object convierte el use case con `new` cuando pasa valores sueltos al service, como `new TerritorioNombre(command.nombre())` en `ComunidadUseCaseImpl`. Los métodos `@ObjectFactory` lo hacen al llamar a `Xxx.create(...)` desde un `XxxUseCaseMapper`, o a `Xxx.reconstitute(...)` desde un `XxxEntityMapper` al cargar de la base de datos. Un formato inválido que llega al dominio da 400. Las reglas que dependen solo del formato, como el siguiente código de un territorio, son métodos del value object, que devuelven `Optional` en lugar de lanzar cuando el resultado no cabe en el formato, para que el service elija la excepción de negocio.
+- Cada modelo con repository tiene su `XxxService` en `domain.service`, una interfaz con su implementación `XxxServiceImpl` en `domain.service.impl`, como los use cases (ADR-23). El service es el único que llama a los repositories: carga, comprueba las reglas que necesitan datos guardados (un padre que no existe, un padre con hijos), llama a los métodos del modelo y guarda. Un valor repetido no lo comprueba el service: lo frena la clave `UNIQUE` y el repository lo traduce a la excepción de negocio (ADR-25). Recibe y devuelve modelos y value objects. Puede usar el repository de otro modelo de su módulo, como `ProvinciaServiceImpl` con `ComunidadRepository`, pero no otro service.
+- Los use cases nunca llaman a un repository: convierten los datos de entrada en value objects y modelos, llaman a los services del dominio, publican eventos y devuelven un `XxxResult`, nunca un modelo. Llevan la transacción (`@Transactional`). Reciben y devuelven DTOs de `application.usecase.dto`, y pasan al dominio modelos y value objects, nunca DTOs.
 
 ### Transacciones
 
@@ -107,17 +109,21 @@ graph TD
 
 ### Errores
 
-- Cada módulo tiene `<Modulo>ExceptionHandler` en `internal.controller.handler`, un `@RestControllerAdvice(basePackages = "com.woodam.factory.<modulo>")` con `@Order(Ordered.HIGHEST_PRECEDENCE)` (ADR-11).
-- `BusinessException` de `shared` lleva un mensaje en español para el usuario, y `NotFoundException` la extiende.
-- [GlobalExceptionHandler](/backend/src/main/java/com/woodam/factory/shared/handler/GlobalExceptionHandler.java), en `shared.handler`, tiene `@Order(Ordered.LOWEST_PRECEDENCE)` y trata los errores comunes. Sus respuestas llevan `title` y `detail` en español:
+- Cada módulo tiene `<Modulo>ExceptionHandler` en `internal.controller.handler`, un `@RestControllerAdvice(basePackages = "com.hg.factory.<modulo>")` con `@Order(Ordered.HIGHEST_PRECEDENCE)` (ADR-11).
+- `BusinessException` de `shared.exception` lleva un mensaje en español para el usuario, y `NotFoundException` y `DomainValidationException` la extienden. `DomainValidationException` es un dato que incumple una regla del dominio por sí mismo, que fallaría igual con cualquier estado guardado. `BusinessException` es una operación que choca con el estado guardado, como un código repetido o un borrado con hijos.
+- Cada error de negocio de un módulo es una excepción propia en `internal.domain.exception`, como `ProvinciaNotFoundException` o `CodigoAlreadyExistsException` en territorios, que arma su mensaje en el constructor a partir de los datos, así que el service solo escribe `throw new ProvinciaNotFoundException(id)`. Extiende `NotFoundException` o `BusinessException`, nunca `RuntimeException`. El `<Modulo>ExceptionHandler` del módulo trata cada una con su estado y su `title` propio, y es la única clase del controller que usa `internal.domain.exception`. Extienden las de `shared` porque el advice del módulo solo atiende a sus propios controllers: si la excepción llega a un controller de otro módulo, por ejemplo por `TerritoriosModule`, la trata `GlobalExceptionHandler` por su clase padre con el 404 o el 409 genérico, y no con el 500.
+- [GlobalExceptionHandler](/backend/src/main/java/com/hg/factory/shared/handler/GlobalExceptionHandler.java), en `shared.handler`, tiene `@Order(Ordered.LOWEST_PRECEDENCE)` y trata los errores comunes. Sus respuestas llevan `title` y `detail` en español:
 
 | Error | Estado | Cuerpo |
 |-------|--------|--------|
 | `MethodArgumentNotValidException` | 400 | La propiedad `errores`, una lista de `{campo, mensaje}` con 1 elemento por campo que falla. El `mensaje` es el de Bean Validation. |
+| `ConstraintViolationException` | 400 | El mismo cuerpo, con 1 elemento de `errores` por parámetro de ruta o query que falla, con su nombre como `campo`. |
+| `DomainValidationException` | 400 | El mensaje de la excepción en `detail`, sin `errores`. |
 | `NotFoundException` | 404 | El mensaje de la excepción en `detail`. |
 | `BusinessException` que su módulo no trata | 409 | El mensaje de la excepción en `detail`. |
 | Cualquier otra `Exception` | 500 | Un mensaje genérico, sin traza. La traza va al log. |
 
-- El handler extiende `ResponseEntityExceptionHandler`, así que las excepciones de Spring MVC, como una ruta que no existe, un método no admitido o un JSON ilegible, conservan su estado en vez de acabar en el 500. Las de estado 4xx llevan los `title` y `detail` de Spring, en inglés. Las de estado 5xx, como un fallo al escribir la respuesta, llevan el mismo mensaje genérico en español que el 500 y su traza va al log.
+- Las interfaces `XxxApi` que genera OpenAPI llevan `@Validated` de clase, así que Spring valida los parámetros de ruta y query con un proxy AOP, que lanza `ConstraintViolationException`, y no con la validación propia de Spring MVC, que lanzaría `HandlerMethodValidationException`. Por eso el handler no trata `HandlerMethodValidationException`.
+- El handler extiende `ResponseEntityExceptionHandler`, así que las excepciones de Spring MVC, como una ruta que no existe, un método no admitido o un JSON ilegible, conservan su estado en vez de acabar en el 500. Las de estado 4xx que no están en la tabla llevan los `title` y `detail` de Spring, en inglés. Las de estado 5xx, como un fallo al escribir la respuesta, llevan el mismo mensaje genérico en español que el 500 y su traza va al log.
 - El panel y la tienda web reciben `ProblemDetail`. La API para las Tiendas tiene su propio formato, según [Integraciones](integrations.md).
 - Un borrado que rechaza una foreign key `RESTRICT` se traduce en un error de negocio.

@@ -25,7 +25,7 @@ jmeter.log
 # --- Planes y revisiones locales (do-git) ---
 plan_*.md
 review.md
-review.jsonl
+review*.jsonl
 
 # --- Secretos y entorno ---
 .env

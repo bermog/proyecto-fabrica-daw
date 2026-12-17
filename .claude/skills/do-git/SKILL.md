@@ -17,7 +17,7 @@ Eres el enrutador del flujo git por issues: lees el comando, lanzas el subagente
 | `subagents/issue-start.md` | Crea rama y worktree del issue. Se lanza en la fase 2 con `issue-start`. |
 | `subagents/update.md` | Pone al día `develop` o lo trae a la rama del issue. Se lanza en la fase 2 con `update`. |
 | `subagents/commit.md` | Commits por intención y push de la rama. Se lanza en la fase 2 con `commit`. |
-| `subagents/issue-finish.md` | Squash en `develop`, cierre del issue y limpieza. Se lanza en la fase 2 con `issue-finish`. |
+| `subagents/issue-finish.md` | Propone el mensaje del squash en `develop`, con un cuerpo de 1 a 5 viñetas sacadas del diff. El commit, el cierre del issue y la limpieza se lanzan tras la confirmación de la fase 2. Se lanza en la fase 2 con `issue-finish`. |
 | `subagents/publish.md` | Pasa `develop` a `main`. Se lanza en la fase 2 con `publish`. |
 | `scripts/issue_create.sh`, `issue_start.sh`, `update.sh`, `commit.sh`, `issue_finish.sh`, `publish.sh` | Uno por comando: comprueban, hacen los git y escriben el mensaje fijo. Los lanzan los subagentes. |
 | `scripts/sugerir.sh` | Solo lectura: mira la carpeta y el estado (cambios, ramas, issues, develop/main) y recomienda comando. Se usa en la fase 0. |
@@ -39,7 +39,7 @@ $ARGUMENTS
 | `issue-start` | `N` | Principal | Crea rama y worktree del issue `N` desde `develop`, enlaza la rama al issue y pasa la tarjeta a *In Progress* | principal |
 | `update` | — | Principal (en `develop`) o worktree del issue | En la principal, avanza `develop` hasta `origin/develop` (solo fast-forward). En el worktree, fusiona `develop` en la rama | principal |
 | `commit` | — | Worktree del issue | Un commit por cada cosa hecha, agrupando por intención, y push | principal |
-| `issue-finish` | `N` | Principal | Squash en `develop`, push, cierra el issue y borra rama y worktree | principal |
+| `issue-finish` | `N` | Principal | Squash en `develop` con 1 a 5 viñetas de los cambios más significativos, tras confirmar el mensaje, push, cierra el issue y borra rama y worktree | principal |
 | `publish` | — | Principal | Pasa `develop` a `main` | principal |
 
 Ejemplos: `issue-create "Alta de clientes" "Formulario de alta con nombre, NIF y email."`, `issue-start 12`, `update`, `commit`, `issue-finish 12`, `publish`.
@@ -48,7 +48,7 @@ Ejemplos: `issue-create "Alta de clientes" "Formulario de alta con nombre, NIF y
 
 0. Sin comando: modo asistente con `scripts/sugerir.sh`; se elige comando y argumentos.
 1. Calcular el contexto con `scripts/contexto.sh`.
-2. Lanzar el subagente del comando.
+2. Lanzar el subagente del comando (con `issue-finish`, confirmar el mensaje y lanzar el commit).
 3. Devolver su respuesta y parar.
 
 - **STOP**: el comando no está en la tabla. Responde `Comandos: issue-create, issue-start, update, commit, issue-finish, publish (o /do-git sin nada para que te recomiende)` y para.
@@ -105,7 +105,24 @@ Entradas:
 - SKILL_DIR: <carpeta de esta skill>
 ```
 
-Tu respuesta al usuario es **exactamente** el texto del subagente: nada antes ni después, sin resumirlo, comentarlo ni traducirlo. **STOP**: no lances otro comando ni compruebes nada. Única excepción: el cambio de carpeta tras `issue-start`.
+Tu respuesta al usuario es **exactamente** el texto del subagente: nada antes ni después, sin resumirlo, comentarlo ni traducirlo. **STOP**: no lances otro comando ni compruebes nada. Únicas excepciones: el cambio de carpeta tras `issue-start` y la confirmación del mensaje de `issue-finish`.
+
+### Confirmación de issue-finish
+
+Si la respuesta del subagente de `issue-finish` empieza por la línea `PROPUESTA`, aún no se ha tocado nada: el resto es el mensaje del commit propuesto (la primera línea y, tras una línea en blanco, de 1 a 5 viñetas).
+
+1. Enseña solo `Mensaje del commit en develop:` y, debajo, el mensaje en un bloque `text`, sin la línea `PROPUESTA`.
+2. **MUST** llamar a `AskUserQuestion` (si está diferida, cárgala antes con `ToolSearch` `select:AskUserQuestion`) con dos opciones: `Confirmar (Recomendada)`, que hace el commit con este mensaje, y `Cancelar`, que no toca nada. Por «Other» el usuario puede pedir cambios.
+3. Según la respuesta:
+   - **Confirmar**: lanza el script con cada viñeta, sin el guion, como un argumento entre comillas dobles, en una sola llamada:
+
+     ```bash
+     bash "<SKILL_DIR>/scripts/issue_finish.sh" "<D>" "<N>" "<viñeta 1>" "<viñeta 2>" ...
+     ```
+
+     Tu respuesta al usuario es **exactamente** su salida, como la de un subagente, y **STOP**.
+   - **Cambios por «Other»**: aplícalos a las viñetas, nunca más de 5, sin tocar la primera línea, que sale del issue. Vuelve al paso 1 con el mensaje nuevo.
+   - **Cancelar**: responde solo `issue-finish cancelado: no se ha tocado nada` y **STOP**.
 
 ### Cambio de carpeta
 
@@ -140,7 +157,7 @@ OpenCode no lee `allowed-tools`: la equivalente es la clave `permission` de `ope
 
 ## Quick Guidelines
 
-- Una operación por invocación; nunca encadenes comandos. Solo se pregunta en el modo asistente; con comando, nunca.
+- Una operación por invocación; nunca encadenes comandos. Solo se pregunta en el modo asistente y para confirmar el mensaje de `issue-finish`; en lo demás, con comando, nunca.
 - Fuera de `/do-git`, ningún git que cambie el repositorio; las consultas se pueden escribir a mano.
 - Se continúa relanzando el mismo comando: reconoce el estado a medias y sigue.
 - La respuesta final es solo el mensaje del subagente, tal cual.

@@ -16,7 +16,7 @@ Cada integración se hace en el mismo sprint que el módulo al que pertenece, no
 
 Somos 2 personas, y cada una lleva una capa en todos los sprints:
 
-- **Damian, backend:** el proyecto Maven, los módulos, las migraciones, los contratos OpenAPI, la seguridad, las integraciones, los tests unitarios, de arquitectura, de API y de carga, y el despliegue (`<proyecto>-devops`, `compose.yaml` y el servidor).
+- **Damian, backend:** el proyecto Maven, los módulos, las migraciones, los contratos OpenAPI, la seguridad, las integraciones, los tests unitarios, de arquitectura, de API y de carga, y el despliegue (`compose.yaml` de este repositorio y el servidor).
 - **Fernando, frontend:** el proyecto Angular, las pantallas de la tienda y del panel, los formularios con su validación, y los tests E2E.
 
 Para trabajar cada uno por su lado:
@@ -98,7 +98,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 **Objetivo:** lo hecho en el sprint 1 está desplegado, el login funciona, con JWT y roles, las tiendas se registran y el trabajador les da su API key.
 
 **Despliegue (`despliegue`), lo primero del sprint (Damian):**
-- Repositorio `<proyecto>-devops` con `compose.yaml`: nginx con el frontend y `/api` hacia Java, servidor Java y MariaDB.
+- Añadir a `compose.yaml` nginx con el frontend y `/api` hacia Java (el servidor Java y MariaDB ya están).
 - Desplegado en el servidor del instituto, con `territorios` del sprint 1. Desde aquí, cada sprint se despliega al terminar.
 
 **Backend (Damian):**

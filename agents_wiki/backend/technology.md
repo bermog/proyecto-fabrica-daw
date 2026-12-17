@@ -6,38 +6,38 @@ description: Los frameworks y librerías del backend Spring Boot con el papel de
 
 ## Frameworks y librerías
 
-Las versiones están en [backend/pom.xml](/backend/pom.xml), y el papel de cada herramienta, en [tech.md](/tech.md).
+Las versiones están en [backend/pom.xml](/backend/pom.xml), y el papel de cada herramienta, en [Tecnología común](../common/technology.md).
 
 - Java 25 sobre JDK 25.
 - Spring Boot 4.2 con Spring Framework 7.1: la aplicación y toda la lógica de negocio.
 - Spring Modulith 2.2: los límites entre los módulos y su test de arquitectura.
-- Spring Data JPA, JPA 3.2 con Hibernate 7.4: la persistencia, según [Persistencia](persistence.md).
+- JPA 3.2 con Hibernate 7.4 y `EntityManager`, con el starter de Spring Data JPA: la persistencia, según [Persistencia](persistence.md).
 - MariaDB: la base de datos. Flyway: las migraciones, que crean el esquema y cargan las tablas del INE y el primer usuario.
 - Spring Security: login con JWT y acceso por rol, más un filtro para la API key de la cabecera `X-API-Key`, según [Seguridad](security.md).
 - Spring AMQP con RabbitMQ: lee y publica mensajes, según [Integraciones](integrations.md).
-- `RestClient` de Spring: las llamadas HTTP a otros sistemas. `RestTemplate` está deprecated en Spring Boot 4.2, según [modular-monolith.md](/modular-monolith.md).
-- `openapi-generator-maven-plugin`: las interfaces y los DTOs de los controllers, desde 1 contrato OpenAPI por módulo.
+- `RestClient` de Spring: las llamadas HTTP a otros sistemas. `RestTemplate` está deprecated en Spring Boot 4.2.
+- `openapi-generator-maven-plugin` 7.28.0: las interfaces y los DTOs de los controllers, desde 1 contrato OpenAPI por módulo. Hoy solo está el de `territorios`.
 - Bean Validation: la validación de la entrada.
 - MapStruct: las conversiones entre las capas, según [Arquitectura](architecture.md).
 - OpenPDF: la factura y el albarán en PDF.
 - Google Error Prone: comprobaciones de compilación que hacen fallar el build.
 - JUnit 5, Mockito, ArchUnit y Pitest: los tests, según [Tests](testing.md).
 
-La lista es el diseño del backend. [backend/pom.xml](/backend/pom.xml) no tiene Spring Security, Spring AMQP, `openapi-generator-maven-plugin`, OpenPDF, Error Prone ni Pitest, así que el código no los usa.
+La lista es el diseño del backend. [backend/pom.xml](/backend/pom.xml) no tiene Spring Security, Spring AMQP, OpenPDF, Error Prone ni Pitest, así que el código no los usa.
 
 ## Comandos
 
 Ejecuta cada comando desde `backend/`, con un JDK 25 como `JAVA_HOME`.
 
 - `mvn package`: compila y empaqueta. El backend no tiene tests, según [Tests](testing.md#tipos-de-test).
-- `SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run`: arranca el backend en local, según [Despliegue](../common/deployment.md#entornos).
+- `docker compose up -d --build`, desde la raíz del repositorio: arranca el backend con MariaDB, según [Despliegue](../common/deployment.md#arrancar-en-local).
 - `mvn org.pitest:pitest-maven:mutationCoverage`: los tests de mutación sobre el dominio y los use cases. El `pom.xml` no configura Pitest.
 
-Los comandos salen de [tech.md](/tech.md) y [modular-monolith.md](/modular-monolith.md).
+Los comandos de toda la aplicación están en [Tecnología común](../common/technology.md).
 
 ## Restricciones técnicas
 
-Según [tech.md](/tech.md) y [modular-monolith.md](/modular-monolith.md):
+Según [Tecnología común](../common/technology.md):
 
 - Flyway crea el esquema en cada entorno. Hibernate solo lo valida (`spring.jpa.hibernate.ddl-auto=validate`), y nunca se usa `ddl-auto: update`.
 - `spring.jpa.open-in-view=false`.

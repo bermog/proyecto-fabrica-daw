@@ -4,18 +4,18 @@ description: Los 3 contenedores de la aplicación, nginx con el build de Angular
 
 # Arquitectura común
 
-La fuente de esta página es [tech.md](/tech.md).
+La fuente de esta página es [Tecnología común](technology.md).
 
 ## Carpetas
 
 - [backend](/backend): el servidor Spring Boot, un proyecto Maven, según [Arquitectura del backend](../backend/architecture.md). Sus tests de API y de carga también están en él, según [Tests comunes](testing.md).
 - `frontend/`: la aplicación Angular, un proyecto npm, según [Arquitectura del frontend](../frontend/architecture.md). Sus tests end-to-end también están en él.
-- Los documentos de diseño del proyecto están en la raíz del repositorio: [product.md](/product.md), [tech.md](/tech.md), [module-structure.md](/module-structure.md) y [modular-monolith.md](/modular-monolith.md). Las decisiones están en el `ADR.md` de cada carpeta del wiki: [dominio](../domain/ADR.md), [común](ADR.md) y [backend](../backend/ADR.md).
-- El `compose.yaml` que levanta los contenedores está en un repositorio de despliegue aparte, según [Despliegue](deployment.md).
+- Los documentos de diseño del proyecto están en este wiki: [Producto](../domain/product.md), [Tecnología común](technology.md), [Plantilla de un módulo](../backend/module-structure.md) y [Monolito modular](../backend/modular-monolith.md). Las decisiones están en el `ADR.md` de cada carpeta del wiki: [dominio](../domain/ADR.md), [común](ADR.md) y [backend](../backend/ADR.md).
+- [compose.yaml](/compose.yaml), en la raíz, levanta los contenedores en producción y en desarrollo, y `.env.example` tiene las variables de cada máquina, según [Despliegue](deployment.md).
 
 ## Convenciones de nombres
 
-- Los módulos y las entidades del dominio van en español sin tildes, y las capas técnicas en inglés (ADR-03 de [las decisiones del backend](../backend/ADR.md)). Las palabras del dominio están en el [glosario](../domain/glossary.md).
+- Los sustantivos del dominio van en español sin tildes, y los verbos y los términos técnicos en inglés (ADR-03 de [las decisiones del backend](../backend/ADR.md)). Las palabras del dominio están en el [glosario](../domain/glossary.md).
 
 ## Dependencias
 

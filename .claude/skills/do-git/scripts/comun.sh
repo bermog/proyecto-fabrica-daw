@@ -52,6 +52,7 @@ excluido() {
   local b
   b=$(basename "$1" | tr 'A-Z' 'a-z')
   case "$b" in
+    .env.example) return 1 ;;
     .env|.env.*|plan_*.md|review.md|*.pem|*.key|*.p12|*.pfx|*.keystore|*.jks|id_rsa*|id_ed25519*|*credencial*|*credential*|*secret*|*password*) return 0 ;;
   esac
   return 1

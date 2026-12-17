@@ -4,7 +4,7 @@ description: Las integraciones opcionales del backend, la API que la fábrica of
 
 # Integraciones del backend
 
-Cada integración es opcional: sin ella, un Trabajador hace el paso a mano, según [Ciclo del pedido](../domain/ciclo-del-pedido.md). La fuente de esta página es [modular-monolith.md](/modular-monolith.md#integraciones), con [product.md](/product.md).
+Cada integración es opcional: sin ella, un Trabajador hace el paso a mano, según [Ciclo del pedido](../domain/ciclo-del-pedido.md). Lo que hace la Tienda con la integración está en [Producto](../domain/product.md), y 2 detalles más de las llamadas, en [Monolito modular](modular-monolith.md#integraciones).
 
 ## API para las Tiendas
 
@@ -43,7 +43,7 @@ Cada integración es opcional: sin ella, un Trabajador hace el paso a mano, seg�
 
 - `{CIF}` es el CIF de la fábrica, de `fabrica.cif`, siempre en mayúsculas. Quien lee declara la cola, y quien publica no.
 - `RabbitConfig` de `shared` solo tiene la parte técnica, como el converter JSON y el template. Cada módulo declara las colas que lee en su `<Modulo>RabbitConfig` de `internal.messaging`.
-- Los listeners de `internal.messaging` convierten el mensaje en un DTO de `domain.dto` y llaman al use case.
+- Los listeners de `internal.messaging` convierten el mensaje en un DTO de `application.usecase.dto` y llaman al use case.
 - `PedidoEstadoMessage` se publica siempre con `subestado: null`.
 - Los mensajes se publican después del commit, con `@TransactionalEventListener(phase = AFTER_COMMIT)`, y sin outbox. Si RabbitMQ falla justo después del commit, la Tienda pierde ese aviso (ADR-10 de [las decisiones del backend](ADR.md)).
 - `spring.rabbitmq.listener.simple.default-requeue-rejected=false`: un mensaje que falla se descarta.

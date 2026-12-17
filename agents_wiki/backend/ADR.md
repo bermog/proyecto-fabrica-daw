@@ -1,5 +1,5 @@
 ---
-description: Las decisiones técnicas del backend con su contexto, alternativas descartadas y consecuencias, desde el monolito modular y sus 8 módulos hasta los DTOs, los mappers, los mensajes, los PDF, la numeración, las fotos y la API key. Leer cuando propones un cambio en el backend.
+description: Las decisiones técnicas del backend con su contexto, alternativas descartadas y consecuencias, desde el monolito modular y sus 8 módulos hasta los DTOs, los mappers, los mensajes, los PDF, la numeración, las fotos, la API key, los value objects, los listados paginados y las claves de las tablas. Leer cuando propones un cambio en el backend.
 ---
 
 # Decisiones del backend
@@ -20,12 +20,12 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 **Alternativas descartadas**: El despiece en `catalogo`, porque `catalogo` tendría que conocer los materiales y `fabricacion` dependería de su interior. Un módulo `facturacion` con las facturas emitidas y recibidas, porque dependería de `ventas` y de `compras`, y estos de él para registrar las facturas, con un ciclo.
 **Consecuencias**: El grafo de dependencias no tiene ciclos. `ventas` es el módulo más grande, y `compras` depende de él para contratar el transporte.
 
-## ADR-03 · Módulos y entidades en español, capas en inglés
+## ADR-03 · Sustantivos del dominio en español, verbos y términos técnicos en inglés
 
 **Contexto**: El enunciado está en español, y las convenciones de Spring y de la plantilla, en inglés.
-**Decisión**: Los módulos y las entidades se nombran en español sin tildes, como el enunciado; las capas y los sufijos técnicos, en inglés. Las reglas están en [Arquitectura](architecture.md#convenciones-de-nombres).
-**Alternativas descartadas**: Todo en inglés, porque obliga a traducir el vocabulario del enunciado (despiece, albarán) y a mantener esa traducción. Todo en español, porque choca con los nombres de Spring y de la plantilla (`Controller`, `Repository`).
-**Consecuencias**: El código usa las palabras del enunciado. Conviven 2 idiomas en un mismo nombre.
+**Decisión**: Los sustantivos del dominio (módulos, entidades, campos y value objects) se nombran en español sin tildes, como el enunciado; los verbos y los términos técnicos (capas, prefijos, sufijos y métodos), en inglés. Las reglas están en [Arquitectura](architecture.md#convenciones-de-nombres).
+**Alternativas descartadas**: Todo en inglés, porque obliga a traducir el vocabulario del enunciado (despiece, albarán) y a mantener esa traducción. Todo en español, porque choca con los nombres de Spring y de la plantilla (`Controller`, `Repository`). Los verbos en español (`crear`, `listar`), porque mezclan idiomas dentro de la misma convención técnica (`create`, `findById`) sin aportar vocabulario del enunciado.
+**Consecuencias**: El código usa los sustantivos del enunciado. Conviven 2 idiomas en un mismo nombre (`listByComunidad`, `ProvinciaCreateCommand`).
 
 ## ADR-04 · Los módulos se comunican por su API pública y por eventos
 
@@ -37,7 +37,7 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 ## ADR-05 · Solo los use cases y sus mappers usan DTOs de otros módulos
 
 **Contexto**: Los DTOs públicos de un módulo cambian según las necesidades de todos sus consumidores.
-**Decisión**: Dentro de un módulo, solo `application.usecase` y `application.mapper` usan los DTOs públicos de otros módulos, y pasan al dominio valores o DTOs propios. Las reglas están en [Arquitectura](architecture.md#entre-capas).
+**Decisión**: Dentro de un módulo, solo `application.usecase` y `application.mapper` usan los DTOs públicos de otros módulos, y pasan al dominio valores, value objects o modelos. Las reglas están en [Arquitectura](architecture.md#entre-capas).
 **Alternativas descartadas**: Que el dominio reciba DTOs de otros módulos, menos código, pero un cambio en `catalogo` obligaría a cambiar los modelos de `ventas` y sus tests. Permitirlos en todo `application`, porque los listeners y `XxxModuleImpl` acabarían coordinando módulos, que es trabajo del use case.
 **Consecuencias**: Un cambio en el DTO de otro módulo solo afecta a los use cases y mappers que lo usan. Para saber de qué módulos depende una operación basta con leer su use case.
 
@@ -51,9 +51,9 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 ## ADR-07 · La persistencia usa JPA con entities separadas del dominio
 
 **Contexto**: Los requisitos fijan MariaDB y Flyway, pero no la tecnología de acceso a datos.
-**Decisión**: Spring Data JPA, con las entities JPA separadas de los modelos de dominio, según [Persistencia](persistence.md#clases).
-**Alternativas descartadas**: JDBC, más control del SQL, pero mucho más código repetitivo, sobre todo en entidades con líneas como `Pedido`. Anotar los modelos de dominio con JPA, menos clases, pero los modelos ricos necesitarían constructor vacío y campos modificables (ADR-13).
-**Consecuencias**: Menos SQL a mano. Hay que convertir entre entity y modelo, y vigilar las consultas N+1 y la carga lazy.
+**Decisión**: JPA con `EntityManager`, en DAOs con interfaz e implementación que escriben sus consultas en JPQL, y con las entities JPA separadas de los modelos de dominio, según [Persistencia](persistence.md#clases).
+**Alternativas descartadas**: JDBC, más control del SQL, pero mucho más código repetitivo, sobre todo en entidades con líneas como `Pedido`. Interfaces de Spring Data JPA como DAOs, con menos código, porque las consultas salen del nombre del método o de anotaciones, y cada consulta se tiene que poder leer y defender en el propio DAO. Anotar los modelos de dominio con JPA, menos clases, pero los modelos ricos necesitarían constructor vacío y campos modificables (ADR-13).
+**Consecuencias**: Cada consulta, incluida la del total de una página, se escribe en JPQL, y un error en ella solo salta al ejecutarla. Hay que convertir entre entity y modelo, y vigilar las consultas N+1 y la carga lazy.
 
 ## ADR-08 · Cada endpoint declara su permiso con PreAuthorize
 
@@ -83,18 +83,18 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 **Alternativas descartadas**: Un solo handler global, porque `shared` dependería de las excepciones de todos los módulos.
 **Consecuencias**: Las excepciones de un módulo no salen de él. Hay que mantener el orden con `@Order`, porque Spring usa el primer advice que sabe tratar la excepción.
 
-## ADR-12 · Cada capa tiene sus propios DTOs
+## ADR-12 · Cada capa tiene sus propios DTOs, y el dominio no tiene ninguno
 
 **Contexto**: Con modelos ricos (ADR-13), un modelo que llega al controller puede recibir llamadas a métodos de negocio fuera de la transacción. Además, un mismo use case se usa desde el panel, la API para las Tiendas y RabbitMQ.
-**Decisión**: Cada capa tiene sus propios DTOs, y los use cases reciben y devuelven DTOs del dominio, nunca modelos. Los DTOs del controller se generan desde 1 contrato OpenAPI por módulo. Los paquetes y nombres están en [Arquitectura](architecture.md#convenciones-de-nombres).
-**Alternativas descartadas**: Devolver modelos al controller, menos clases, pero expone los métodos de negocio fuera de la transacción. Commands en `application.command` como entrada, porque el dominio no podría recibirlos, ya que no depende de `application`. Recibir en los use cases los DTOs generados desde OpenAPI, porque `application` dependería del contrato HTTP. Un solo contrato OpenAPI para toda la aplicación, porque el generador dejaría todos los DTOs en un paquete común que Modulith trataría como un módulo más.
-**Consecuencias**: Un cambio en el contrato HTTP no llega a los use cases. `Pedido` tiene 5 representaciones: request y response, DTO de dominio, view, modelo y entity.
+**Decisión**: Cada capa tiene sus propios DTOs. Los use cases reciben y devuelven los suyos, en `application.usecase.dto` (`XxxResult` como salida), nunca modelos, y pasan al dominio modelos y value objects. El dominio no tiene DTOs ni mappers. Los DTOs del controller se generan desde 1 contrato OpenAPI por módulo. Los paquetes y nombres están en [Arquitectura](architecture.md#convenciones-de-nombres).
+**Alternativas descartadas**: Devolver modelos al controller, menos clases, pero expone los métodos de negocio fuera de la transacción. DTOs y mappers en `domain.dto` y `domain.mapper`, porque el dominio dependería de MapStruct y de la forma de los datos de cada operación, y los repositories devolverían DTOs en vez de modelos. Recibir en los use cases los DTOs generados desde OpenAPI, porque `application` dependería del contrato HTTP. Un solo contrato OpenAPI para toda la aplicación, porque el generador dejaría todos los DTOs en un paquete común que Modulith trataría como un módulo más.
+**Consecuencias**: Un cambio en el contrato HTTP no llega a los use cases. `Pedido` tiene 5 representaciones: request y response, DTO de entrada, `PedidoResult`, modelo y entity. Los services y repositories del dominio solo trabajan con modelos y value objects.
 
 ## ADR-13 · Los modelos de dominio son ricos
 
 **Contexto**: Casi todas las reglas pertenecen a una sola entidad: los estados y pagos de `Pedido` y `Compra`, o el stock de `Material`.
-**Decisión**: Los modelos protegen sus reglas con métodos de negocio, sin setters públicos, y los use cases solo orquestan. Las reglas están en [Arquitectura](architecture.md#modelos-y-use-cases).
-**Alternativas descartadas**: Modelos anémicos con un service por entidad, porque las reglas quedan repartidas y un modelo puede quedar en un estado inválido si alguien usa sus setters.
+**Decisión**: Los modelos protegen sus reglas con métodos de negocio, sin setters públicos. Los services del dominio (ADR-23) cargan y guardan los modelos y llaman a esos métodos, pero no cambian su estado por su cuenta. Las reglas están en [Arquitectura](architecture.md#modelos-y-use-cases).
+**Alternativas descartadas**: Modelos anémicos, con las reglas en los services y setters públicos, porque las reglas quedan repartidas y un modelo puede quedar en un estado inválido si alguien usa sus setters.
 **Consecuencias**: Un modelo no puede quedar en un estado inválido, venga el cambio del panel, de la API o de RabbitMQ. Los módulos casi CRUD, como `territorios`, tienen modelos finos.
 
 ## ADR-14 · Todas las conversiones se hacen con MapStruct
@@ -102,7 +102,7 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 **Contexto**: Con DTOs en cada capa (ADR-12), cada modelo tiene varias conversiones.
 **Decisión**: Todas las conversiones, también entre entity y modelo, se hacen con MapStruct, con una configuración común que hace fallar la compilación ante un campo sin mapear. Los modelos ricos se crean desde los mappers con su método de creación o de reconstrucción, nunca con setters. Las reglas están en [Arquitectura](architecture.md#convenciones-de-nombres).
 **Alternativas descartadas**: Conversiones a mano, control total, pero mucho código repetitivo. MapStruct solo para DTO a DTO, y a mano de entity a modelo, más claro en la reconstrucción, pero con 2 criterios distintos.
-**Consecuencias**: Sin conversiones escritas a mano, y un campo sin mapear hace fallar la compilación. `domain` depende de las anotaciones de MapStruct. Las conversiones de modelos con listas internas quedan en métodos `@ObjectFactory` que hay que probar.
+**Consecuencias**: Sin conversiones escritas a mano, y un campo sin mapear hace fallar la compilación. MapStruct solo se usa en `application`, `controller` y `persistence`, nunca en `domain`. Las conversiones de modelos con listas internas quedan en métodos `@ObjectFactory` que hay que probar.
 
 ## ADR-15 · Los PDF se generan con OpenPDF
 
@@ -145,3 +145,45 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 **Decisión**: Solo esas 2 rutas aceptan la API key, y la tienda web y el panel usan rutas propias solo con JWT, según [Seguridad](security.md#api-key).
 **Alternativas descartadas**: Las mismas rutas para la API key y el JWT, con una precedencia entre filtros, menos rutas, pero cada petición puede llegar autenticada de 2 formas y la respuesta de error depende de cuál se use.
 **Consecuencias**: Cada ruta tiene 1 solo mecanismo de autenticación y 1 solo formato de error. Hay más rutas para la misma operación.
+
+## ADR-21 · Los códigos y nombres del dominio son value objects solo dentro del dominio
+
+**Contexto**: Los códigos del INE tienen un formato fijo (2 o 5 dígitos). Bean Validation los comprueba en el contrato, pero el dominio puede usarse sin pasar por el controller, y el controller no puede usar `internal.domain.model` (ADR-12).
+**Decisión**: Los códigos y nombres con reglas son records de `domain.model.vo` con la entidad primero en el nombre, que comprueban su formato en el constructor y lanzan `DomainValidationException`. Solo los usan los modelos, los repositories del dominio y los use cases, y el resto de capas usan `String`, según [Arquitectura](architecture.md#modelos-y-use-cases).
+**Alternativas descartadas**: Solo Bean Validation en el contrato, porque el dominio aceptaría códigos inválidos que no vinieran del controller. Value objects también en los DTOs de `application.usecase.dto`, porque el controller dependería de `domain.model` y habría que abrir una excepción en la regla de capas.
+**Consecuencias**: Un modelo no puede tener un código o un nombre inválido. Cada value object implementa `ValueObject` de `shared.domain`, y un único `ValueObjectMapper`, que `MapStructConfig` añade a todos los mappers, lo convierte en `String`. Un formato inválido que llegue al dominio da 400, como el que rechaza Bean Validation, pero sin la lista `errores`, porque el value object no sabe qué campo del contrato lo trae.
+
+## ADR-22 · Los listados paginados tienen la forma JSON de PagedModel con schemas propios
+
+**Contexto**: Los municipios son 8.132 y hay que paginarlos. El controller devuelve los tipos generados desde OpenAPI, y el dominio no puede usar Spring Data.
+**Decisión**: Cada listado paginado declara en su contrato un `XxxPaginaResponse` con `content` y `page` (`size`, `number`, `totalElements`, `totalPages`), la forma JSON de `PagedModel`. El use case recibe `page` y `size` como `int`, el DAO lee la página y el total, el `RepositoryImpl` devuelve una `Pagina<Modelo>` de `shared`, y el use case la convierte en su `XxxPaginaResult`, según [Persistencia](persistence.md#clases).
+**Alternativas descartadas**: Devolver `PagedModel` de Spring con `schemaMappings` y `x-spring-paginated`, porque el generador maneja mal los genéricos y `Pageable` llegaría a capas que no deben conocer Spring Data. Un formato de página con otra forma, porque la de `PagedModel` es la que conoce quien usa Spring.
+**Consecuencias**: El JSON coincide con el de Spring Data, y el dominio no depende de Spring Data. Cada listado paginado tiene su propio `XxxPaginaResult` y su propio response de página; `Pagina` es la misma para todos.
+
+## ADR-23 · Los use cases solo llaman a services, y solo los services llaman a los repositories
+
+**Contexto**: La guía del curso ([Monolito modular](https://cesguiro.es/doku.php/clase/daw/dws/modulith)) recorre una petición como controller → use case → service → repository. Con los use cases llamando a los repositories, cada uno repetía las mismas comprobaciones de existencia y de hijos.
+**Decisión**: Cada modelo con repository tiene un `XxxService` en `domain.service`, y es el único que llama a los repositories. Los use cases convierten los datos, llevan la transacción y llaman a los services, según [Arquitectura](architecture.md#modelos-y-use-cases).
+**Alternativas descartadas**: Que los use cases llamen a los repositories y haya services solo para las reglas entre varios modelos, porque una petición tendría 2 caminos distintos hasta la base de datos y las comprobaciones de un modelo quedarían repartidas entre use cases. Que un service llame a otro service, porque crearía dependencias entre services del mismo módulo; un service usa el repository del otro modelo.
+**Consecuencias**: Un use case no importa nada de `domain.repository`. Las reglas que necesitan datos guardados de un modelo están en un solo sitio, su service, que también usan los use cases de otros flujos. Un módulo casi CRUD, como `territorios`, tiene services finos que delegan en el repository.
+
+## ADR-24 · Las tablas tienen un id autoincremental como primary key y el código como clave única
+
+**Contexto**: Los territorios usaban su código INE como primary key, y los hijos apuntaban a ese código. Cambiar un código obligaba a borrar la fila y volver a insertarla, y solo era posible sin hijos. Las direcciones de otros módulos también guardarían ese código.
+**Decisión**: Cada tabla tiene `id BIGINT AUTO_INCREMENT` como primary key, `Long` con `GenerationType.IDENTITY` en la entity, y su código de negocio es una clave `UNIQUE` aparte. Las foreign keys, y las claves que guardan otros módulos, apuntan al id. Las rutas de la API y la API pública de un módulo identifican un recurso por su id, según [Persistencia](persistence.md#claves-y-relaciones).
+**Alternativas descartadas**: El código como primary key, porque un cambio de código rompe las relaciones. Mantener el código en las rutas, porque la URL de un recurso cambiaría al editarlo. `INT`, porque cada módulo podría acabar con un tipo distinto. Un value object para el id, porque no tiene reglas.
+**Consecuencias**: El código se edita como cualquier otro campo, y la clave `UNIQUE` impide que se repita (ADR-25). Las respuestas llevan `id` y el id del padre. Cambiar `V1__territorios.sql` obligó a recrear la base de datos.
+
+## ADR-25 · Un código repetido lo frena la clave UNIQUE y no una consulta previa del service
+
+**Contexto**: Cada service de territorios consultaba `existsByCodigo` antes de crear o de cambiar el código, con el mismo método repetido en los 3 services y en las 3 capas de cada repository. La consulta no evitaba la carrera de 2 altas a la vez, que acababa en el 409 genérico.
+**Decisión**: El service no comprueba si el código existe. La clave `UNIQUE` de la tabla lo frena, y el repository convierte esa violación en la excepción de negocio del módulo, según [Persistencia](persistence.md#claves-y-relaciones).
+**Alternativas descartadas**: La consulta previa en el service, porque repite código en cada territorio y no cubre la carrera. Leer el nombre de la constraint, porque depende del formato del mensaje de MariaDB; basta el tipo `UNIQUE` de Hibernate, porque cada tabla tiene una sola clave `UNIQUE`.
+**Consecuencias**: Crear o cambiar un código repetido da siempre «Código repetido» con el código en el mensaje, también en una carrera. Una tabla con una segunda clave `UNIQUE` tendría que distinguir cuál ha fallado.
+
+## ADR-26 · Dentro de un módulo, el modelo de dominio guarda su padre entero y la entity lo enlaza con @ManyToOne
+
+**Contexto**: Una `Provincia` necesita su `Comunidad`, y un `Municipio` su `Provincia`, por ejemplo para dar el primer código de un municipio con el código de su provincia. Con solo el id del padre, el service tenía que cargar el padre aparte.
+**Decisión**: `Provincia` guarda su `Comunidad` y `Municipio` su `Provincia`, y sus entities enlazan al padre con `@ManyToOne` lazy, según [Persistencia](persistence.md#claves-y-relaciones). Las respuestas y los `XxxSummary` llevan solo el id del padre.
+**Alternativas descartadas**: Guardar el id en la entity y que el `XxxRepositoryImpl` cargue el padre con su DAO para montar el modelo, porque es más código y hace 1 consulta más por fila en los listados.
+**Consecuencias**: El service carga el padre al crear o al mover un hijo, y esa carga da el 404 de un padre que no existe. Los listados leen el padre con `join fetch` para evitar las consultas N+1.

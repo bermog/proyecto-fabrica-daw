@@ -1,12 +1,26 @@
 #!/usr/bin/env bash
-# Uso: issue_finish.sh <D> <N>
-# /do-git issue-finish N: lleva la rama <slug>-N a develop en un solo commit
-# <feat|fix>(#N): <título>, sube develop, cierra el issue (tarjeta a Done) y borra
-# la rama en GitHub, el worktree y la rama local, en ese orden. Escribe el mensaje fijo.
-# Reconoce un issue-finish cortado antes o después de subir develop y sigue.
+# /do-git issue-finish N, en dos pasos alrededor de las viñetas que escribe el subagente.
+# Uso: issue_finish.sh <D> <N> cambios
+#   Solo lee. Si el issue-finish viene cortado, escribe «reanudar». Si una precondición
+#   falla, escribe su mensaje y sale con 3. Si no, escribe «RAMA<TAB><rama>»,
+#   «ASUNTO<TAB><primera línea del commit>», los commits de la rama y el --stat de su
+#   diff con origin/develop.
+# Uso: issue_finish.sh <D> <N> [<viñeta>...]
+#   Lleva la rama <slug>-N a develop en un solo commit <feat|fix>(#N): <título>, con
+#   1 a 5 viñetas en el cuerpo, sube develop, cierra el issue (tarjeta a Done) y borra
+#   la rama en GitHub, el worktree y la rama local, en ese orden. Escribe el mensaje fijo.
+#   Reconoce un issue-finish cortado antes o después de subir develop y sigue; entonces
+#   las viñetas sobran.
 set -uo pipefail
 source "$(dirname "$0")/comun.sh" "$1"
 N="${2:-}"
+modo=commit
+[ "${3:-}" = cambios ] && modo=cambios
+vinetas=()
+[ "$modo" = commit ] && vinetas=("${@:3}")
+if [ "$modo" = cambios ]; then
+  fin() { printf '%s\n' "$*"; exit 3; }
+fi
 
 [[ "$N" =~ ^[0-9]+$ ]] || fin "Uso: /do-git issue-finish N"
 
@@ -81,6 +95,14 @@ subir() {
 
 # 1. ¿Viene de un issue-finish cortado?
 subido=$(g log --format=%s -E --grep="^(feat|fix)\(#$N\):" origin/develop | head -1)
+propios=$(g log --format=%s origin/develop..develop)
+cortado=no
+if [ -n "$propios" ] && [ "$(printf '%s\n' "$propios" | wc -l)" -eq 1 ] && printf '%s' "$propios" | grep -qE "^(feat|fix)\(#$N\):"; then
+  cortado=si
+fi
+if [ "$modo" = cambios ] && { [ -n "$subido" ] || [ "$cortado" = si ]; }; then
+  echo reanudar; exit 0
+fi
 if [ -n "$subido" ]; then
   pendiente=no
   [ -n "$rama$remota$WT" ] && pendiente=si
@@ -95,8 +117,7 @@ if [ -n "$subido" ]; then
   hacer g merge --ff-only origin/develop
   limpiar "$subido"
 fi
-propios=$(g log --format=%s origin/develop..develop)
-if [ -n "$propios" ] && [ "$(printf '%s\n' "$propios" | wc -l)" -eq 1 ] && printf '%s' "$propios" | grep -qE "^(feat|fix)\(#$N\):"; then
+if [ "$cortado" = si ]; then
   pre_develop
   pre_worktree
   subir "$propios"
@@ -115,7 +136,16 @@ datos=$(issue_datos "$N" 2>&1) || { printf 'Ha fallado: gh issue view %s\n%s\n' 
 IFS=$'\t' read -r _ _ etiquetas titulo <<< "$datos"
 case ",$etiquetas," in *,bug,*) tipo=fix ;; *) tipo=feat ;; esac
 asunto="$tipo(#$N): $titulo"
-cuerpo=$(g log --no-merges --reverse --format='- %s' origin/develop.."$rama")
+if [ "$modo" = cambios ]; then
+  printf 'RAMA\t%s\nASUNTO\t%s\n\nCommits:\n' "$rama" "$asunto"
+  g log --no-merges --reverse --format='- %s' origin/develop.."$rama"
+  printf '\nFicheros:\n'
+  g diff --stat=200 origin/develop..."$rama"
+  exit 0
+fi
+[ "${#vinetas[@]}" -ge 1 ] && [ "${#vinetas[@]}" -le 5 ] || fin "issue-finish necesita de 1 a 5 viñetas para el cuerpo del commit, y tiene ${#vinetas[@]}"
+cuerpo=$(for v in "${vinetas[@]}"; do v=$(printf '%s' "$v" | tr '\n' ' ' | sed -E 's/^[[:space:]]*[-*][[:space:]]*//; s/[[:space:]]+$//'); printf -- '- %s\n' "$v"; done)
+printf '%s\n' "$cuerpo" | grep -qxE -- '-[[:space:]]*' && fin "issue-finish tiene una viñeta vacía para el cuerpo del commit"
 
 # 4. Acciones
 hacer g merge --ff-only origin/develop

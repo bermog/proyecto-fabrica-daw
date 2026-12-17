@@ -1,0 +1,10 @@
+package com.hg.factory.territorios.internal.domain.exception;
+
+import com.hg.factory.shared.exception.NotFoundException;
+
+public class ComunidadNotFoundException extends NotFoundException {
+
+    public ComunidadNotFoundException(Long id) {
+        super("No existe la comunidad con id " + id);
+    }
+}

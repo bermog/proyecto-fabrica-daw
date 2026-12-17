@@ -4,7 +4,7 @@ description: Los tests que cubren toda la aplicación, los de API y end-to-end c
 
 # Tests comunes
 
-Los tests unitarios y de arquitectura del backend están en [Tests del backend](../backend/testing.md). La fuente es [tech.md](/tech.md) y [modular-monolith.md](/modular-monolith.md#pruebas).
+Los tests unitarios y de arquitectura del backend están en [Tests del backend](../backend/testing.md). Las herramientas de toda la aplicación están en [Tecnología común](technology.md).
 
 ## Tipos de test
 

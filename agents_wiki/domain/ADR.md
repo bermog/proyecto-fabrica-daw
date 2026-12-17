@@ -1,5 +1,5 @@
 ---
-description: Las 4 decisiones de negocio en las que la fábrica se aparta del enunciado o lo completa, sobre cuándo baja el stock, qué compra y paga la fábrica, cuántas veces se contrata el transporte de un pedido y cuándo se puede borrar un material, con sus alternativas descartadas. Leer cuando propones un cambio en una regla de negocio de la fábrica.
+description: Las 5 decisiones de negocio en las que la fábrica se aparta del enunciado o lo completa, sobre cuándo baja el stock, qué compra y paga la fábrica, cuántas veces se contrata el transporte de un pedido, cuándo se puede borrar un material y cómo se cambia y se genera el código de un territorio, con sus alternativas descartadas. Leer cuando propones un cambio en una regla de negocio de la fábrica.
 ---
 
 # Decisiones del dominio
@@ -33,3 +33,10 @@ Cada entrada está en vigor. Una decisión nueva se añade al final con el núme
 **Decisión**: Un material solo se borra si no lo usa ningún despiece ni ninguna compra.
 **Alternativas descartadas**: Borrarlo aunque tenga compras, como dice el enunciado, porque las compras antiguas perderían el material, o cada línea de compra necesitaría una copia del código y el nombre del material.
 **Consecuencias**: El historial de compras queda completo. Un material que se compró alguna vez no se puede borrar, y en eso se aparta del enunciado.
+
+## ADR-05 · El código de un territorio se puede cambiar, y al crearlo se puede generar
+
+**Contexto**: El enunciado identifica cada comunidad, provincia y municipio por su código INE, y no permite cambiarlo al editar. La fábrica quiere corregir un código sin perder la relación de un territorio con su padre y sus hijos, y dar de alta un territorio sin buscar un código libre.
+**Decisión**: Un territorio se identifica por sí mismo, no por su código. El código es único y se puede cambiar al editar, tenga hijos o no. Al crear es opcional: sin código, recibe el siguiente al último, y un municipio, el siguiente al último código de los municipios de su provincia, o el primero con el código de la provincia si no tiene ninguno. Las reglas están en [Territorios](territorios.md).
+**Alternativas descartadas**: Un código que no cambia, porque no se podría corregir. Cambiarlo solo sin hijos, porque casi todos los territorios tienen hijos. Exigir que el código de un municipio empiece por el de su provincia, porque un cambio de código de la provincia lo rompería. Generar el siguiente de toda la tabla para los municipios, porque se perdería el prefijo de la provincia. Buscar entre los municipios cuyo código empieza por el código actual de la provincia, porque es una regla más difícil de explicar y solo cambia el resultado cuando el código de la provincia ha cambiado o un municipio se ha movido. Buscar el primer hueco libre cuando se acaban los códigos, porque ya no sería el siguiente al último.
+**Consecuencias**: El código de un municipio puede no empezar por el de su provincia. Si la provincia cambia de código, sus municipios nuevos siguen la numeración de los que ya tiene, con el prefijo anterior, hasta que se indique un código. Cuando no queda un código siguiente con el formato, el alta se rechaza y hay que indicar uno libre.

@@ -1,0 +1,42 @@
+name: fabrica
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:?}
+      MARIADB_USER: ${DB_USERNAME:?}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:?}
+      DB_URL: jdbc:mariadb://mariadb:3306/${DB_NAME:?}
+      DB_USERNAME: ${DB_USERNAME:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      FABRICA_NOMBRE: ${FABRICA_NOMBRE:?}
+      FABRICA_CIF: ${FABRICA_CIF:?}
+      FABRICA_IBAN: ${FABRICA_IBAN:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      LOG_LEVEL_WEB: ${LOG_LEVEL_WEB:?}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+volumes:
+  mariadb-data:

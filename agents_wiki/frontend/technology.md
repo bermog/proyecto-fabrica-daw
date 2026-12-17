@@ -49,5 +49,5 @@ Según [Tecnología común](../common/technology.md):
 - TypeScript corre en modo `strict`, sin `any` implícito. Los `tsconfig` no lo escriben, porque TypeScript 6 lo activa por defecto.
 - Cada campo que valida un formulario lo valida también el backend.
 - json-server se queda en 0.17.4 y no en la 1.0, porque la 1.0 está en beta.
-- `ng build` avisa si el bundle inicial pasa de 550 kB (`budgets` de [angular.json](/frontend/angular.json)). El arranque pesa unos 525 kB porque Material entra en él: `app.config.ts` y los servicios en root lo importan. El límite se subió de 500 kB por eso.
+- `ng build` avisa si el bundle inicial pasa de 550 kB (`budgets` de [angular.json](/frontend/angular.json)). El arranque pesa unos 514 kB porque Material entra en él: `app.config.ts` y los servicios en root lo importan. El límite se subió de 500 kB por eso.
 - Un `.spec.ts` no espera a `fixture.whenStable()` mientras una petición de `httpResource` está pendiente, porque no termina.

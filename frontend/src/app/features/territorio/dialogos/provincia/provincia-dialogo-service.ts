@@ -12,6 +12,6 @@ export class ProvinciaDialogoService {
   // Con altura mínima y pegado arriba, para que no encoja ni se mueva cuando llegan los municipios.
   abrir(provincia: Provincia): Observable<boolean | undefined> {
     // 640px de ancho y 540px de alto mínimo, con los tokens de sistema.
-    return this.dialog.open<ProvinciaDialogo, Provincia, boolean>(ProvinciaDialogo, { data: provincia, width: 'var(--hg-sys-width-23)', minHeight: 'var(--hg-sys-width-22)', position: { top: '5vh' } }).afterClosed();
+    return this.dialog.open<ProvinciaDialogo, Provincia, boolean>(ProvinciaDialogo, { data: provincia, width: 'var(--hg-sys-width-21)', minHeight: 'var(--hg-sys-width-20)', position: { top: '5vh' } }).afterClosed();
   }
 }

@@ -2,6 +2,8 @@
 @use "../s01_utilities" as *;
 
 .l-flex {
+  --flex-width-0: var(--hg-sys-width-0); // 0px
+
   display: flex;
 
   // En línea: mide lo que miden sus hijos en vez de ocupar todo el ancho
@@ -32,7 +34,7 @@
   }
 
   &__area {
-    min-width: var(--hg-sys-width-0);
+    min-width: var(--flex-width-0);
 
     // No se encoge cuando falta sitio
     &--fijo {

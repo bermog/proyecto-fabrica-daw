@@ -8,7 +8,6 @@
   --dialogo-padding-0: var(--hg-sys-padding-0); // 0px
   --dialogo-padding-1: var(--hg-sys-padding-1); // 4px
   --dialogo-width-1: var(--hg-sys-width-1); // 1px
-  --dialogo-border-radius: var(--hg-sys-border-radius-5);
   --dialogo-color-borde: var(--hg-sem-color-texto-8);
   --dialogo-color-foco: var(--hg-sem-color-principal-6);
   --dialogo-color-subtitulo: var(--hg-sem-color-texto-4);
@@ -58,7 +57,7 @@
     overflow: hidden;
     max-width: 100%;
     padding: var(--dialogo-padding-1) var(--dialogo-padding-0);
-    border: 0;
+    border: none;
     background: transparent;
     font: inherit;
     font-size: var(--dialogo-titulo-font-size);

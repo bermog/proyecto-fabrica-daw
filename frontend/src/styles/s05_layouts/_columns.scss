@@ -2,6 +2,8 @@
 @use "../s01_utilities" as *;
 
 .l-columns {
+  --columns-width-0: var(--hg-sys-width-0); // 0px
+
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
 
@@ -32,7 +34,7 @@
   }
 
   &__area {
-    min-width: var(--hg-sys-width-0);
+    min-width: var(--columns-width-0);
 
     // Las áreas se pintan en orden; con order pasan detrás de las que no lo llevan, primero las de 1
     &--order-1 {

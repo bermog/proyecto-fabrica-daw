@@ -1,5 +1,5 @@
 ---
-description: Las carpetas de código del frontend Angular con qué va en cada una y cuál puede importar de cuál, las reglas de nombres de ficheros, clases y selectores, el routing, las 2 áreas tienda web y panel, que los layouts colocan y los componentes solo se ven, los diálogos abiertos con MatDialog con los que se avisa al usuario y se le pide confirmación, los diálogos de formulario para el alta, los diálogos de edición apilados con los que se mantiene una entidad y que preguntan al cerrar con cambios, cómo se muestran la carga y los errores de la API, cómo se hace un listado por páginas, y las pantallas que combinan datos de varios módulos del backend. Leer cuando añades o cambias una pantalla, un listado, un componente, un formulario, un diálogo, un mensaje al usuario o un servicio de la API, o cambias cómo llama el frontend al backend.
+description: Las carpetas de código del frontend Angular con qué va en cada una y cuál puede importar de cuál, las reglas de nombres de ficheros, clases y selectores, el routing, las 2 áreas tienda web y panel, que los layouts colocan y los componentes solo se ven, la identidad visual con sus colores, logo y favicon, los diálogos abiertos con MatDialog con los que se avisa al usuario y se le pide confirmación, los diálogos de formulario para el alta, los diálogos de edición apilados con los que se mantiene una entidad y que preguntan al cerrar con cambios, cómo se muestran la carga y los errores de la API, cómo se hace un listado por páginas, y las pantallas que combinan datos de varios módulos del backend. Leer cuando añades o cambias una pantalla, un listado, un componente, un formulario, un diálogo, un mensaje al usuario o un servicio de la API, cambias un color, el logo o el favicon, o cambias cómo llama el frontend al backend.
 ---
 
 # Arquitectura del frontend
@@ -48,7 +48,7 @@ El frontend tiene 2 áreas, según [Producto](../domain/product.md):
 ## Routing
 
 - `app.routes.ts` tiene 1 ruta por funcionalidad, cargada con `loadChildren` desde su `<funcionalidad>.routes.ts`. Las rutas que necesitan login son hijas de `main-layout`, y el login queda fuera.
-- `app.routes.ts` carga `main-layout` con `loadComponent`, para que el bundle inicial no crezca. Aun así, el arranque pesa unos 525 kB, porque Material entra en él (ADR-08 de [las decisiones](ADR.md)), y el aviso de `angular.json` está en 550 kB.
+- `app.routes.ts` carga `main-layout` con `loadComponent`, para que el bundle inicial no crezca. Aun así, el arranque pesa unos 514 kB, porque Material entra en él (ADR-08 de [las decisiones](ADR.md)), y el aviso de `angular.json` está en 550 kB.
 - La última ruta de `app.routes.ts` es `**`: una dirección que no existe redirige a `territorios`, para que la pantalla no se quede vacía.
 - Una funcionalidad carga cada página con `loadComponent`. Una subfuncionalidad cuelga de una ruta sin página que solo agrupa a sus hijas.
 
@@ -62,9 +62,22 @@ El frontend tiene 2 áreas, según [Producto](../domain/product.md):
 - Los componentes se dibujan con HTML propio y clases BEM globales: bloques `c-*` en `s04_components/`, layouts `l-*` en `s05_layouts/` y modificadores globales `g--*` en `s06_global/`. Un bloque se nombra por su forma, no por el negocio.
 - Hay 2 clases de bloques (ADR-09 de [las decisiones](ADR.md)). Los layouts `l-*` solo colocan, sin colores, bordes ni fuentes, y los componentes `c-*` solo se ven y no colocan nada, ni sus elementos BEM ni otros bloques. La colocación se escribe en el HTML con `l-flex` (fila o columna, huecos, alineación), `l-columns` (rejilla, con áreas que ocupan varias columnas), `l-extremo` (una cosa a cada extremo) `l-contents` (sin caja propia) y `l-sangrado` (hasta los bordes de su contenedor), y si falta una disposición se añade a `s05_layouts/`. Un `c-*` solo conserva `position`, `z-index` y `overflow` de la barra lateral, el `display` que muestra u oculta según el ancho, y `text-align`.
 - Un valor de diseño (color, medida, letra) solo existe en `s01_utilities/`. Los demás ficheros usan las variables `--hg-*`. Los tokens de sistema `--hg-sys-*` se generan en `s03_base/_system-tokens.scss` y los semánticos `--hg-sem-*` en `s03_base/_semantic_tokens.scss`, un fichero propio separado de `_system-tokens.scss` por decisión del proyecto (en `s01_utilities/` están los catálogos: `_system_tokens.scss` y `_semantic_tokens.scss`). El test [medidas-con-token.spec.ts](/frontend/src/styles/medidas-con-token.spec.ts) falla si un fichero de `src/app` o `src/styles` fuera de `s01_utilities/` escribe una medida en `px`, `rem` o `em`. No comprueba los colores ni la letra. Los comentarios y las medidas de la pantalla (`vw`, `vh`) sí se permiten.
+- Las listas de valores de `s01_utilities/` van de menor a mayor. Al insertar un valor cambian las posiciones de los siguientes, así que se actualizan todos los `var(--hg-sys-*-N)` que las usan. `$font-weights` lleva nombres en vez de posiciones, porque se leen mejor.
 - Un componente de Angular envuelve un bloque BEM, como `hg-tabla` con `c-tabla`. El aspecto se cambia con clases BEM, y en el botón se escriben en el propio `<button hgBoton>` (ADR-07 de [las decisiones](ADR.md)).
 - La aplicación es un panel de escritorio: `l-app` deja el menú lateral siempre fijo, sin versión para móvil (ADR-11 de [las decisiones](ADR.md)).
 - El código de los estilos está en [frontend/src/styles](/frontend/src/styles).
+
+## Identidad visual
+
+La aplicación tiene una identidad propia de la fábrica, con un verde apagado, grises y blancos con un matiz verdoso, su logo y su favicon (ADR-12 de [las decisiones](ADR.md)).
+
+- Las gamas de [_system_tokens.scss](/frontend/src/styles/s01_utilities/_system_tokens.scss) se llaman por un color básico, como `verde`, `gris` o `marron`. Para qué sirve cada una lo dicen los nombres semánticos de [_semantic_tokens.scss](/frontend/src/styles/s01_utilities/_semantic_tokens.scss), como `principal`, `texto` o `fondo`, y esos son los que usan los componentes.
+- `principal` y `exito` apuntan a la misma gama, `verde`. La acción y los enlaces usan el tono 5 de `principal`. Un mensaje de éxito usa el tono 8 de `exito` de fondo, el 6 en el borde y el 5 en el texto. Hoy la aplicación no muestra ninguno.
+- El fondo de la aplicación es gris verdoso. La cabecera, el menú y las tarjetas son blancos y se separan con bordes finos, sin sombra en las tarjetas. La cabecera de una tabla es clara, con el texto gris en mayúsculas y la misma línea fina que las filas.
+- Los enlaces `c-enlace` van en verde y en seminegrita, que los distingue del texto sin depender del color, y solo se subrayan al pasar el ratón y con el foco del teclado (`:focus-visible`).
+- La opción activa del menú tiene el mismo fondo que la que tiene el ratón encima: la distinguen el texto verde y la seminegrita.
+- El logo es un SVG escrito en [cabecera.html](/frontend/src/app/shared/common/cabecera/cabecera.html), con la letra de la aplicación y el color de un token. El favicon es [favicon.svg](/frontend/public/favicon.svg).
+- 2 excepciones a que un valor de diseño solo existe en `s01_utilities/`: el SVG del logo lleva `font-size`, `font-weight` y `stroke-width` escritos en el HTML, que son unidades del dibujo, y el favicon lleva sus colores escritos, porque un fichero suelto no lee las variables.
 
 ## Diálogos
 
@@ -99,7 +112,7 @@ La edición y el borrado de una entidad no son una página ni el diálogo del al
 - Lo que se abre desde su tabla sale en otro diálogo encima: la comunidad abre la provincia y la provincia abre el municipio. Solo el primero oscurece y desenfoca el fondo. Los diálogos se cierran de uno en uno.
 - Al cerrarse el de encima, se haya borrado o editado algo, la tabla del de debajo se vuelve a pedir, no al guardar.
 - El diálogo de la comunidad enseña el número de sus municipios, que es la suma de los de cada provincia: un `effect` pide con `subscribe` el total de cada provincia cuando llega la lista, suma las respuestas, deja el campo vacío hasta que han llegado todas y cancela las peticiones anteriores con `onCleanup` si llega otra lista. Si una petición falla, queda la suma de las demás.
-- Los 3 diálogos de edición miden 640 px y van en 1 columna, según [Componentes genéricos](componentes-genericos.md#distribución). Los de la comunidad y la provincia se abren además a `5vh` del borde de arriba y con 540 px de alto mínimo, para que no se muevan ni encojan mientras llegan los datos. El municipio no tiene tabla. Un ancho o un alto fijo se pasa a `MatDialog` con su token, como `width: 'var(--hg-sys-width-23)'`, no en píxeles.
+- Los 3 diálogos de edición miden 640 px y van en 1 columna, según [Componentes genéricos](componentes-genericos.md#distribución). Los de la comunidad y la provincia se abren además a `5vh` del borde de arriba y con 540 px de alto mínimo, para que no se muevan ni encojan mientras llegan los datos. El municipio no tiene tabla. Un ancho o un alto fijo se pasa a `MatDialog` con su token, como `width: 'var(--hg-sys-width-21)'`, no en píxeles.
 - Para «Nuevo …» se abre el formulario de alta, y al guardar se recarga la tabla.
 
 ### Cerrar con cambios sin guardar

@@ -11,18 +11,21 @@
   --boton-color-secundaria-borde: var(--hg-sem-color-principal-5);
   --boton-color-secundaria-texto: var(--hg-sem-color-principal-5);
   --boton-color-secundaria-fondo: transparent;
+  --boton-color-hover-fondo: var(--hg-sem-color-principal-9);
+  --boton-subrayado-width: var(--hg-sys-width-2);
   --boton-font-family: var(--hg-sem-font-default);
   --boton-font-weight: var(--hg-sys-font-weight-medium);
   --boton-font-size-m: var(--hg-sys-font-size-3);
   --boton-padding-vertical-m: var(--hg-sys-padding-2);
   --boton-padding-horizontal-m: var(--hg-sys-padding-3);
-  --boton-min-height-m: var(--hg-sys-width-10);
+  --boton-min-height-m: var(--hg-sys-width-11);
+  --boton-padding-0: var(--hg-sys-padding-0); // 0px
   --boton-border-width: var(--hg-sys-width-1);
   --boton-border-radius: var(--hg-sys-border-radius-5);
-  --boton-outline-width: var(--hg-sys-width-12);
+  --boton-outline-width: var(--hg-sys-width-2);
   --boton-sombra-primaria: var(--hg-sys-sombra-1);
-  --boton-opacidad: var(--hg-sys-opacidad-1);
-  --boton-opacidad-disabled: var(--hg-sys-opacidad-2);
+  --boton-opacidad: var(--hg-sys-opacidad-2);
+  --boton-opacidad-disabled: var(--hg-sys-opacidad-1);
   --boton-interlineado: var(--hg-sys-interlineado-4);
   --boton-duracion: var(--hg-sys-duracion-1);
 
@@ -36,15 +39,16 @@
   --boton-privateState-font-size: var(--boton-font-size-m);
   --boton-privateState-padding-vertical: var(--boton-padding-vertical-m);
   --boton-privateState-padding-horizontal: var(--boton-padding-horizontal-m);
+  --boton-privateState-padding-left: var(--boton-privateState-padding-horizontal);
   --boton-privateState-min-height: var(--boton-min-height-m);
   --boton-privateState-opacity: var(--boton-opacidad);
   --boton-privateState-pointer-events: auto;
-  --boton-privateState-color-foco: var(--boton-color-foco);
   --boton-privateState-secundaria-borde: var(--boton-color-secundaria-borde);
   --boton-privateState-secundaria-texto: var(--boton-color-secundaria-texto);
+  --boton-privateState-text-decoration-line: none;
 
   min-height: var(--boton-privateState-min-height);
-  padding: var(--boton-privateState-padding-vertical) var(--boton-privateState-padding-horizontal);
+  padding: var(--boton-privateState-padding-vertical) var(--boton-privateState-padding-horizontal) var(--boton-privateState-padding-vertical) var(--boton-privateState-padding-left);
   border: var(--boton-border-width) solid var(--boton-privateState-border-color);
   border-radius: var(--boton-border-radius);
   background-color: var(--boton-privateState-background-color);
@@ -55,6 +59,8 @@
   font-weight: var(--boton-font-weight);
   line-height: var(--boton-interlineado);
   white-space: nowrap;
+  text-decoration-line: var(--boton-privateState-text-decoration-line);
+  text-decoration-thickness: var(--boton-subrayado-width);
   opacity: var(--boton-privateState-opacity);
   pointer-events: var(--boton-privateState-pointer-events);
   cursor: pointer;
@@ -65,7 +71,7 @@
   }
 
   &:focus-visible {
-    outline: var(--boton-outline-width) solid var(--boton-privateState-color-foco);
+    outline: var(--boton-outline-width) solid var(--boton-color-foco);
     outline-offset: var(--boton-outline-width);
   }
 
@@ -103,6 +109,10 @@
     --boton-privateState-border-color: var(--boton-privateState-secundaria-borde);
     --boton-privateState-text-color: var(--boton-privateState-secundaria-texto);
     --boton-privateState-box-shadow: none;
+
+    &:hover {
+      --boton-privateState-background-color: var(--boton-color-hover-fondo);
+    }
   }
 
   &--importancia-terciaria {
@@ -110,11 +120,15 @@
     --boton-privateState-border-color: transparent;
     --boton-privateState-text-color: var(--boton-privateState-color);
     --boton-privateState-box-shadow: none;
+
+    &:hover {
+      --boton-privateState-text-decoration-line: underline;
+    }
   }
 
-  // Sin borde ni fondo el relleno no se ve: sale hacia la izquierda para que el texto quede en el margen
+  // Sin relleno a la izquierda, para que el texto quede en el margen (el botón terciario no tiene borde ni fondo)
   &--ras-izquierda {
-    margin-left: calc(-1 * var(--boton-privateState-padding-horizontal));
+    --boton-privateState-padding-left: var(--boton-padding-0);
   }
 
   &--size-m {

@@ -12,6 +12,6 @@ export class ComunidadDialogoService {
   // Con altura mínima y pegado arriba, para que no encoja ni se mueva cuando llegan las provincias.
   abrir(comunidad: Comunidad): Observable<boolean | undefined> {
     // 640px de ancho y 540px de alto mínimo, con los tokens de sistema.
-    return this.dialog.open<ComunidadDialogo, Comunidad, boolean>(ComunidadDialogo, { data: comunidad, width: 'var(--hg-sys-width-23)', minHeight: 'var(--hg-sys-width-22)', position: { top: '5vh' } }).afterClosed();
+    return this.dialog.open<ComunidadDialogo, Comunidad, boolean>(ComunidadDialogo, { data: comunidad, width: 'var(--hg-sys-width-21)', minHeight: 'var(--hg-sys-width-20)', position: { top: '5vh' } }).afterClosed();
   }
 }

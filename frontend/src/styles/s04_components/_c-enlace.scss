@@ -1,12 +1,15 @@
 // Un botón con aspecto de enlace, para los nombres de las tablas que abren sus detalles.
 .c-enlace {
   // Tokens de diseño
-  --enlace-color-normal: var(--hg-sem-color-principal-3);
-  --enlace-color-hover: var(--hg-sem-color-principal-1);
+  --enlace-color-normal: var(--hg-sem-color-principal-5);
+  --enlace-color-hover: var(--hg-sem-color-principal-2);
+  --enlace-color-foco: var(--hg-sem-color-principal-6);
   --enlace-padding-0: var(--hg-sys-padding-0); // 0px
-  --enlace-width-12: var(--hg-sys-width-12); // 2px
+  --enlace-width-1: var(--hg-sys-width-1); // 1px
+  --enlace-width-2: var(--hg-sys-width-2); // 2px
   --enlace-border-radius-3: var(--hg-sys-border-radius-3); // 4px
-  --enlace-font-weight-medium: var(--hg-sys-font-weight-medium);
+  --enlace-font-weight-semibold: var(--hg-sys-font-weight-semibold);
+  --enlace-duracion: var(--hg-sys-duracion-1);
 
   // Estado privado: cambia al pasar el ratón por encima
   --enlace-privateState-color: var(--enlace-color-normal);
@@ -17,10 +20,14 @@
   background: none;
   color: var(--enlace-privateState-color);
   font: inherit;
-  font-weight: var(--enlace-font-weight-medium);
+  font-weight: var(--enlace-font-weight-semibold);
   text-align: left;
   white-space: normal; // un nombre largo pasa de línea, aunque la celda de la tabla no lo permita
   cursor: pointer;
+  text-decoration-line: none;
+  text-decoration-thickness: var(--enlace-width-2);
+  text-decoration-skip-ink: none;
+  transition: color var(--enlace-duracion);
 
   &:hover {
     --enlace-privateState-color: var(--enlace-color-hover);
@@ -29,8 +36,9 @@
   }
 
   &:focus-visible {
-    outline: var(--enlace-width-12) solid var(--enlace-color-normal);
-    outline-offset: var(--enlace-width-12);
+    text-decoration-line: underline;
+    outline: var(--enlace-width-2) solid var(--enlace-color-foco);
+    outline-offset: var(--enlace-width-1);
     border-radius: var(--enlace-border-radius-3);
   }
 }

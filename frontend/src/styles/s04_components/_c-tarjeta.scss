@@ -5,14 +5,15 @@
   // Tokens de diseño
   --tarjeta-color-fondo: var(--hg-sem-color-fondo-9);
   --tarjeta-border-radius: var(--hg-sys-border-radius-6); // 12px, como la ventana
-  --tarjeta-sombra: var(--hg-sys-sombra-1);
+  --tarjeta-color-borde: var(--hg-sem-color-texto-8);
+  --tarjeta-border-width: var(--hg-sys-width-1);
   --tarjeta-padding: var(--hg-sys-padding-4);
-  --tarjeta-max-width: var(--hg-sys-width-19); // 720px
+  --tarjeta-max-width: var(--hg-sys-width-22); // 720px
 
   width: 100%;
   max-width: var(--tarjeta-max-width);
   padding: var(--tarjeta-padding);
   border-radius: var(--tarjeta-border-radius);
   background-color: var(--tarjeta-color-fondo);
-  box-shadow: var(--tarjeta-sombra);
+  border: var(--tarjeta-border-width) solid var(--tarjeta-color-borde);
 }

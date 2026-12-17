@@ -25,7 +25,7 @@ export const appConfig: ApplicationConfig = {
       provide: MAT_DIALOG_DEFAULT_OPTIONS,
       useValue: {
         ...new MatDialogConfig(),
-        width: 'var(--hg-sys-width-18)', // 480px
+        width: 'var(--hg-sys-width-19)', // 480px
         maxWidth: '90vw',
         autoFocus: 'dialog',
         panelClass: 'c-ventana',

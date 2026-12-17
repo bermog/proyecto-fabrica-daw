@@ -3,7 +3,7 @@
 .cdk-overlay-backdrop.c-cortina {
   // Tokens de diseño
   --cortina-color: var(--hg-sem-color-texto-1);
-  --cortina-desenfoque: var(--hg-sys-width-2); // 4px
+  --cortina-desenfoque: var(--hg-sys-width-3); // 4px
 
   background-color: color-mix(in srgb, var(--cortina-color) 30%, transparent);
   backdrop-filter: blur(var(--cortina-desenfoque));

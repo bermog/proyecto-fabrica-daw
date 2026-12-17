@@ -3,17 +3,21 @@
 
 .l-columns {
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+
+  &--align-items-end {
+    align-items: end;
+  }
 
   @for $i from 0 through list.length($margins) - 1 {
     &--gap-#{$i} {
-      gap: var(--fhg-sys-margin-#{$i});
+      gap: var(--hg-sys-margin-#{$i});
     }
   }
 
   @for $i from 1 through 12 {
     &--#{$i} {
-      grid-template-columns: repeat($i, 1fr);
+      grid-template-columns: repeat($i, minmax(0, 1fr));
     }
   }
 
@@ -21,14 +25,23 @@
     @media (min-width: $ancho) {
       @for $i from 1 through 12 {
         &--#{$i}\@#{$nombre} {
-          grid-template-columns: repeat($i, 1fr);
+          grid-template-columns: repeat($i, minmax(0, 1fr));
         }
       }
     }
   }
 
   &__area {
-    min-width: var(--fhg-sys-width-0);
+    min-width: var(--hg-sys-width-0);
+
+    // Las áreas se pintan en orden; con order pasan detrás de las que no lo llevan, primero las de 1
+    &--order-1 {
+      order: 1;
+    }
+
+    &--order-2 {
+      order: 2;
+    }
 
     @for $i from 1 through 12 {
       &--span#{$i} {

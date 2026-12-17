@@ -1,14 +1,8 @@
 ---
 name: do-plan
-description: Modo de planificación y reflexión en solo lectura. No supone nada, pregunta todo lo que el usuario no ha dicho (preferentemente con AskUserQuestion y la respuesta recomendada), investiga leyendo código, ficheros, la documentación del proyecto o internet y lanzando subagentes de exploración, pero no modifica nada. Al empezar pregunta si el plan continúa el último proyecto de la carpeta de planes (entrada planes de agents.config.json, por defecto agents_plans) (un plan que parte de otro, como especificación → análisis → diseño → tareas) o es uno nuevo. Solo cuando cree que se ha terminado pregunta, en texto, si guarda el plan en <planes>/AAAAMMDD-HHMMSS-n-slug/ (n, el número del issue si se está en su rama, o 0), con cabecera YAML y sources hacia el plan del que parte (si las tareas son muchas propone, o hace si se le pide, repartirlas en fases numeradas), y únicamente lo guarda con un sí explícito o si el usuario se lo pide. El plan puede ser de cualquier tipo, técnico o no, y siempre recoge la intención, lo descartado y lo que queda fuera de alcance. Usar cuando se pida hacer un plan o un documento de análisis o diseño, planificar algo o simplemente pensar o razonar sobre un tema.
+description: Modo de planificación y reflexión que no toca el proyecto (solo puede escribir el plan y hacer pruebas en una carpeta temporal fuera del repositorio). No supone nada, pregunta todo lo que el usuario no ha dicho (preferentemente con AskUserQuestion y la respuesta recomendada), investiga leyendo código, ficheros, la documentación del proyecto o internet y lanzando subagentes de exploración, pero no modifica el proyecto. Al empezar pregunta si el plan continúa el último proyecto de la carpeta de planes (entrada planes de agents.config.json, por defecto agents_plans) (un plan que parte de otro, como especificación → análisis → diseño → tareas) o es uno nuevo. Solo cuando cree que se ha terminado pregunta, en texto, si guarda el plan en <planes>/AAAAMMDD-HHMMSS-n-slug/ (n, el número del issue si se está en su rama, o 0), con cabecera YAML y sources hacia el plan del que parte (si las tareas son muchas propone, o hace si se le pide, repartirlas en fases numeradas), y únicamente lo guarda con un sí explícito o si el usuario se lo pide. El plan puede ser de cualquier tipo, técnico o no, y siempre recoge la intención, lo descartado y lo que queda fuera de alcance. Usar cuando se pida hacer un plan o un documento de análisis o diseño, planificar algo o simplemente pensar o razonar sobre un tema.
 argument-hint: "[qué se quiere planificar o pensar]"
 disable-model-invocation: true
-hooks:
-  PreToolUse:
-    - matcher: "Edit|Write|NotebookEdit|Bash"
-      hooks:
-        - type: command
-          command: "python3 \"$HOME/.claude/skills/do-plan/guardia.py\""
 ---
 
 # /do-plan [tema]
@@ -17,6 +11,8 @@ Sirve para dos cosas: **hacer un plan** (preparar algo que se hará después) o
 **simplemente pensar** (razonar sobre un tema, comparar opciones, entender un
 problema). El tema es lo que venga tras la orden; si no viene nada, preguntar
 qué se quiere planificar o pensar.
+
+Las órdenes de este skill son de bash: en Windows, lánzalas con la herramienta Bash (Git Bash), no con PowerShell.
 
 ## Antes de nada: comprobar el modelo
 
@@ -42,15 +38,43 @@ Los planes y la documentación del proyecto están en dos carpetas, que salen de
 defecto `agents_wiki`). Para saber cuáles son:
 
 ```bash
-python3 "$HOME/.claude/skills/do-plan/planes.py" carpetas
+py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
+"$py" "$HOME/.claude/skills/do-plan/planes.py" carpetas
 ```
 
-## Regla de oro: solo lectura
+La primera línea de ese bloque elige el python: el primero de `python3`,
+`python` y `py` que arranque (en Windows `python3` puede no existir o ser el
+falso de la Store). Cada llamada a Bash es un shell nuevo y no recuerda `$py`,
+así que **cada orden con `planes.py` lleva delante esa línea `py=...`, en la
+misma llamada**, tal cual está en los bloques de este skill. Las órdenes
+siguientes solo cambian lo que va detrás de `"$py"`.
 
-**No se modifica nada en ningún sitio hasta que el usuario lo diga**: ni el
-código, ni la documentación, ni ningún otro fichero, ni los servicios externos
-del proyecto, ni git, ni la configuración. Lo único que se puede escribir es el plan, sus partes y sus anexos (ver
-«Guardar el plan»), y solo cuando toca.
+## Regla de oro: no tocar el proyecto
+
+**No se modifica el proyecto hasta que el usuario lo diga**: ni el
+código, ni la documentación, ni ningún otro fichero del repositorio, ni git, ni
+la configuración. Lo único que se puede escribir en el proyecto es el plan, sus
+partes y sus anexos (ver «Guardar el plan»), y solo cuando toca.
+
+**Investigar no tiene más límite que ese**: para saber cómo se haría algo se
+puede probar de verdad (escribir un script, hacer una prueba de concepto,
+levantar servicios, crear máquinas virtuales o contenedores, instalar lo que
+haga falta...). No hay lista de lo permitido; vale todo lo que cumpla estas
+tres reglas:
+
+- **No deja huella en el proyecto.** Se trabaja fuera del repositorio (en una
+  carpeta temporal, `mktemp -d`; si hace falta su código, se copia allí) y lo
+  que se lance no monta ni toca el repositorio real. Cuidado con las
+  herramientas que lo hacen solas: por ejemplo, `sbx` monta el proyecto en
+  vivo por defecto, así que se le dice que monte la copia.
+- **Es desechable.** Lo que se crea para probar (carpetas, servicios,
+  máquinas, contenedores) se borra al acabar.
+- **No tiene efectos fuera del ordenador.** Nada de APIs que escriben, bases
+  de datos reales, repositorios remotos ni servicios de terceros con efectos.
+
+Lo que se aprende probando se cuenta en el plan (Contexto o Decisiones); lo
+probado no es parte del plan. En cuanto algo de lo probado se quiera conservar
+en el proyecto, ya no es investigar: eso es aplicar el plan.
 
 Sí se puede, y se debe, **investigar** todo lo que haga falta:
 
@@ -78,14 +102,10 @@ En el prompt se le dice qué tiene que averiguar, que no modifique nada y que
 devuelva los ficheros y líneas en los que se basa. Si son varias cuestiones
 independientes, un subagente por cada una, lanzados a la vez.
 
-Un hook (`guardia.py`) deniega `Edit`, `Write` y `NotebookEdit` fuera de los
-planes de `<planes>/AAAAMMDD-HHMMSS-n-slug/` (y sus partes y anexos) y las órdenes de
-`Bash` que modifican ficheros o git, además de las que prohíba el proyecto en
-`.claude/do-plan-prohibido.txt` (una expresión regular por línea, por ejemplo
-los métodos de una API que escriben). El hook es una red, no el límite: aunque
-algo no lo pare, si modifica algo, no se hace. Si el usuario pide ejecutar o
-cambiar algo durante la planificación, recordarle que estamos en `/do-plan` y
-que eso se hará cuando salga del modo plan; no se hace.
+La intención de este modo es **solo crear el plan**: nada vigila que se cumpla,
+así que la regla depende de respetarla. Si el usuario pide ejecutar o cambiar
+algo del proyecto durante la planificación, recordarle que estamos en
+`/do-plan` y que eso se hará al aplicar el plan; no se hace.
 
 **La documentación del proyecto (`<wiki>/`, si la tiene) tampoco se toca**, aunque el plan
 tome decisiones que acabarán en ella: la wiki cuenta cómo es el proyecto ahora,
@@ -97,11 +117,9 @@ actualizar (ver «Decisiones» y «Documentación» en «Guardar el plan»). Si 
 investigar se ve que una página de la wiki contradice al código actual, se
 anota en el Contexto y se le dice al usuario; no se corrige aquí.
 
-**El hook sigue activo el resto de la sesión**, también cuando ya se ha
-terminado de planificar: Claude Code no lo quita al acabar la skill. Para
-aplicar el plan o modificar cualquier otra cosa hay que **abrir una sesión
-nueva** y lanzar allí `/do-plan-aplicar`. Decírselo al usuario
-al guardar el plan.
+Para aplicar el plan o modificar el proyecto hay que **abrir una sesión
+nueva** y lanzar allí `/do-plan-aplicar`. Decírselo al usuario al guardar el
+plan.
 
 ## Al empezar: ¿proyecto nuevo o continuación?
 
@@ -113,13 +131,16 @@ proyecto viven en la misma carpeta (ver «Guardar el plan»).
   arrancó Claude:
 
   ```bash
-  python3 "$HOME/.claude/skills/do-plan/planes.py" hojas
+  py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
+  "$py" "$HOME/.claude/skills/do-plan/planes.py" hojas
   ```
 
   Da las **hojas** (los planes que ningún otro nombra en su `sources`), de la
   modificada más recientemente a la más antigua: ruta, fecha, título (el
   primer `# ` del plan o, si no tiene, el nombre del fichero) y `description`,
-  separados por tabuladores.
+  separados por tabuladores. No da los planes ya aplicados (los que tienen
+  su `X.aplicado.json`, que deja `/do-plan-aplicar`), así que nunca se
+  propone continuar uno ya hecho.
 - Si hay alguna, preguntar con **`AskUserQuestion`** si el plan nuevo
   **continúa el último proyecto**, nombrando su hoja (ruta y título), o si es
   un **proyecto nuevo**. Si el proyecto tiene varias hojas, se ofrecen como
@@ -132,7 +153,8 @@ proyecto viven en la misma carpeta (ver «Guardar el plan»).
 - **Leer entera la cadena por encima** antes de nada, con sus anexos:
 
   ```bash
-  python3 "$HOME/.claude/skills/do-plan/planes.py" cadena <planes>/20261122-174512-0-slug/analisis.md
+  py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
+  "$py" "$HOME/.claude/skills/do-plan/planes.py" cadena <planes>/20261122-174512-0-slug/analisis.md
   ```
 
   lista el plan y todos sus antecesores, del primero al pedido. Si un
@@ -160,7 +182,7 @@ proyecto viven en la misma carpeta (ver «Guardar el plan»).
   hace como siempre».
 - Solo se deja de preguntar lo que es un **hecho comprobable** mirando (el
   código, la documentación): eso se mira, y si está en el código, con el
-  subagente Sonnet (ver «Regla de oro: solo lectura»). Lo que es una **decisión** se
+  subagente Sonnet (ver «Regla de oro: no tocar el proyecto»). Lo que es una **decisión** se
   pregunta siempre, aunque el código sugiera una respuesta: la elige el
   usuario.
 - **Se pregunta preferentemente con `AskUserQuestion`** (hasta 4 preguntas por
@@ -216,7 +238,8 @@ está**: no quedan dudas y el plan o el razonamiento está completo.
   nombre de un proyecto nuevo lo da el script, que mira la hora y la rama:
 
   ```bash
-  python3 "$HOME/.claude/skills/do-plan/planes.py" nueva <slug>
+  py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
+  "$py" "$HOME/.claude/skills/do-plan/planes.py" nueva <slug>
   ```
 
   Se lanza al preguntar si se guarda (para decir la ruta exacta) y se usa esa
@@ -260,7 +283,10 @@ está**: no quedan dudas y el plan o el razonamiento está completo.
 - **Plan, parte o anexo** lo decide solo dónde está el fichero y cómo se
   llama: un `.md` directamente en la carpeta del proyecto es un plan, salvo que
   se llame como otro plan seguido de un guion y tres cifras, que es una parte de ese plan;
-  uno en una subcarpeta es un anexo. La cabecera no dice nada de eso.
+  uno en una subcarpeta es un anexo. La cabecera no dice nada de eso. Los
+  `.json` no cuentan: `X.aplicado.json` y `.X.aplicado.json` los escribe
+  `/do-plan-aplicar` para marcar que el plan `X.md` se ha aplicado y el tiempo
+  que costó. No son planes, ni partes, ni anexos, y `/do-plan` no los toca.
 - **Tareas con check**, opcionales: si el plan se va a aplicar por pasos, cada
   paso puede ser una línea `- [ ] ...`. `/do-plan-aplicar` hace cada check en
   un subagente, así que cada una tiene que poder hacerse leyendo solo su
@@ -268,6 +294,8 @@ está**: no quedan dudas y el plan o el razonamiento está completo.
   hacer, sobre qué y cómo se sabe que está hecho. Si necesita más detalle que
   una línea, se pone debajo, sangrado, o en un anexo enlazado. Los checks se
   escriben siempre sin marcar.
+- **La wiki es una tarea más** (si el proyecto tiene `<wiki>/`): la última
+  tarea con check del plan, o de cada fase, es siempre actualizar la wiki.
 - **Fases**, si las tareas son muchas: las partes de un plan con checks (ver
   «Fases»).
 - **Cabecera YAML**: todo plan y todo anexo empieza por esta cabecera, con el
@@ -293,11 +321,11 @@ está**: no quedan dudas y el plan o el razonamiento está completo.
     del repositorio.
 - **Especificación de human-markdown**: si el plan es una especificación que
   una persona va a revisar en human-markdown (con entidades, casos de uso,
-  pantallas...), se carga antes el skill `human-markdown` y se escribe en su
+  pantallas...), se carga antes el skill `k-human-markdown` y se escribe en su
   formato, siguiendo «La especificación como plan de `/do-plan`» de su
   `references/formato.md`: se llama `spec.md`, su cabecera lleva además
   `proyecto` y `modulo`, y lleva sus secciones y, además, las del esqueleto
-  de abajo. Se comprueba con `human-markdown build`, que solo escribe el
+  de abajo. Se comprueba con `human-markdown.sh build`, que solo escribe el
   `spec.json` junto al plan.
 - **Contenido**, en Markdown, tras la cabecera. Tiene un esqueleto fijo y un
   cuerpo que depende del tipo de documento (ver «El cuerpo depende de lo que
@@ -367,14 +395,14 @@ Una fase es una parte de un plan que tiene tareas con check: `tareas.md` →
   tareas se agrupan de otra forma. Una fase solo depende de las anteriores.
 - **El fichero de cada fase**: su cabecera YAML (solo `description`), el título
   `# Fase n · nombre`, una o dos frases con lo que deja hecho y sus tareas con
-  check, en orden. Su **última tarea** es comprobar que todo funciona, diciendo
-  cómo (las órdenes de compilar y probar, lo que haya que mirar).
+  check, en orden. Su **penúltima tarea** es comprobar que todo funciona, diciendo
+  cómo (las órdenes de compilar y probar, lo que haya que mirar), y la
+  última, actualizar la wiki.
 - **El plan original** se queda con el esqueleto y, en el cuerpo, la lista
   numerada de fases, cada una con su enlace y lo que deja hecho. No tiene
   checks: están todos en las fases y no se repiten.
 - **Documentación**: la sección del plan original dice qué hay que actualizar
-  al acabar cada fase. No es una tarea con check: de la wiki se encarga
-  `/do-plan-aplicar`.
+  al acabar cada fase.
 - **Repartir un plan ya guardado**: si se pide, sus checks se mueven a las
   fases tal como estén (los marcados siguen marcados) y el original queda como
   se acaba de decir.

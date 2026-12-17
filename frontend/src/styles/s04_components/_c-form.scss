@@ -1,0 +1,29 @@
+.c-form {
+  // Tokens de diseño
+  --form-color-etiqueta: var(--hg-sem-color-texto-2);
+  --form-color-error: var(--hg-sem-color-peligroso-4);
+  --form-max-width: var(--hg-sys-width-18);
+  --form-etiqueta-font-size: var(--hg-sys-font-size-3);
+  --form-etiqueta-font-weight: var(--hg-sys-font-weight-medium);
+  --form-error-font-size: var(--hg-sys-font-size-2);
+
+  // Estado privado
+  --form-privateState-max-width: var(--form-max-width);
+
+  max-width: var(--form-privateState-max-width);
+
+  &--ancho-completo {
+    --form-privateState-max-width: none;
+  }
+
+  &__etiqueta {
+    font-size: var(--form-etiqueta-font-size);
+    font-weight: var(--form-etiqueta-font-weight);
+    color: var(--form-color-etiqueta);
+  }
+
+  &__error {
+    font-size: var(--form-error-font-size);
+    color: var(--form-color-error);
+  }
+}

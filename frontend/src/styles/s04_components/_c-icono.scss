@@ -1,0 +1,30 @@
+.c-icono {
+  // Tokens de diseño
+  --icono-size-s: var(--hg-sys-width-5);
+  --icono-size-m: var(--hg-sys-width-6);
+  --icono-size-l: var(--hg-sys-width-9);
+  --icono-trazo-4: var(--hg-sys-trazo-4); // 1.75
+
+  // Estado privado
+  --icono-privateState-size: var(--icono-size-m);
+
+  width: var(--icono-privateState-size);
+  height: var(--icono-privateState-size);
+
+  // El grosor del trazo lo marca el catálogo, no la plantilla del icono
+  svg {
+    stroke-width: var(--icono-trazo-4);
+  }
+
+  &--size-s {
+    --icono-privateState-size: var(--icono-size-s);
+  }
+
+  &--size-m {
+    --icono-privateState-size: var(--icono-size-m);
+  }
+
+  &--size-l {
+    --icono-privateState-size: var(--icono-size-l);
+  }
+}

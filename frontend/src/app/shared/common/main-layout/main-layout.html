@@ -1,11 +1,13 @@
-<fhg-cabecera />
+<div class="l-app">
+  <div class="l-app__area-cabecera">
+    <hg-cabecera />
+  </div>
 
-<mat-sidenav-container>
-  <mat-sidenav mode="side" opened disableClose>
-    <fhg-menu-lateral />
-  </mat-sidenav>
+  <nav class="l-app__area-lateral" aria-label="Principal">
+    <hg-menu-lateral />
+  </nav>
 
-  <mat-sidenav-content>
+  <main class="l-app__area-cuerpo">
     <router-outlet />
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </main>
+</div>

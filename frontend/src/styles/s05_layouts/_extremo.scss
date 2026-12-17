@@ -1,5 +1,5 @@
 .l-extremo {
-  --extremo-gap: var(--fhg-sys-margin-3);
+  --extremo-gap: var(--hg-sys-margin-3);
 
   display: flex;
   align-items: flex-start;
@@ -11,6 +11,11 @@
 
   &__area-izquierda {
     margin-right: auto;
+  }
+
+  // Un área que se encoge si falta sitio, en vez de empujar a las demás (por ejemplo, un título largo)
+  &__area-izquierda--encogible {
+    min-width: var(--hg-sys-width-0);
   }
 
   &__area-derecha {

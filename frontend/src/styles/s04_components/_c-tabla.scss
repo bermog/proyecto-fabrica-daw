@@ -1,0 +1,76 @@
+.c-tabla {
+  // Tokens de diseño
+  --tabla-color-texto: var(--hg-sem-color-texto-2);
+  --tabla-color-cabecera: var(--hg-sem-color-texto-4);
+  --tabla-color-separador: var(--hg-sem-color-texto-8);
+  --tabla-color-fila-hover: var(--hg-sem-color-fondo-4);
+  --tabla-font-size: var(--hg-sys-font-size-3);
+  --tabla-cabecera-font-size: var(--hg-sys-font-size-2);
+  --tabla-cabecera-font-weight: var(--hg-sys-font-weight-medium);
+  --tabla-celda-font-weight: var(--hg-sys-font-weight-normal);
+  --tabla-celda-padding-vertical: var(--hg-sys-padding-2);
+  --tabla-celda-padding-horizontal: var(--hg-sys-padding-3);
+  --tabla-primera-columna-width: var(--hg-sys-width-15);
+  --tabla-border-width: var(--hg-sys-width-1);
+  --tabla-duracion: var(--hg-sys-duracion-1);
+  --tabla-cursor-fila: pointer;
+
+  // Estado privado
+  --tabla-privateState-celda-padding-vertical: var(--tabla-celda-padding-vertical);
+  --tabla-privateState-celda-padding-horizontal: var(--tabla-celda-padding-horizontal);
+  --tabla-privateState-font-size: var(--tabla-font-size);
+
+  width: 100%;
+  font-size: var(--tabla-privateState-font-size);
+  line-height: inherit;
+  color: var(--tabla-color-texto);
+
+  &__fila {
+    // Estado privado
+    --tabla-privateState-fila-background-color: transparent;
+
+    background-color: var(--tabla-privateState-fila-background-color);
+    transition: background-color var(--tabla-duracion);
+
+    // Ocupa su sitio pero no se ve
+    &--relleno {
+      visibility: hidden;
+    }
+
+    &--cuerpo {
+      cursor: var(--tabla-cursor-fila);
+    }
+
+    &--cuerpo:hover {
+      --tabla-privateState-fila-background-color: var(--tabla-color-fila-hover);
+    }
+  }
+
+  &__celda {
+    // Estado privado
+    --tabla-privateState-celda-color: var(--tabla-color-texto);
+    --tabla-privateState-celda-font-size: var(--tabla-privateState-font-size);
+    --tabla-privateState-celda-font-weight: var(--tabla-celda-font-weight);
+    --tabla-privateState-celda-background-color: transparent;
+
+    padding: var(--tabla-privateState-celda-padding-vertical) var(--tabla-privateState-celda-padding-horizontal);
+    border-bottom: var(--tabla-border-width) solid var(--tabla-color-separador);
+    text-align: left;
+    font-size: var(--tabla-privateState-celda-font-size);
+    font-weight: var(--tabla-privateState-celda-font-weight);
+    color: var(--tabla-privateState-celda-color);
+    background-color: var(--tabla-privateState-celda-background-color);
+    white-space: nowrap;
+
+    // La primera columna (el código) tiene ancho fijo: así las demás no se mueven al cambiar de página
+    &:first-child {
+      width: var(--tabla-primera-columna-width);
+    }
+
+    &--cabecera {
+      --tabla-privateState-celda-color: var(--tabla-color-cabecera);
+      --tabla-privateState-celda-font-size: var(--tabla-cabecera-font-size);
+      --tabla-privateState-celda-font-weight: var(--tabla-cabecera-font-weight);
+    }
+  }
+}

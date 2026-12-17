@@ -1,0 +1,18 @@
+.c-body {
+  // Tokens de diseño
+  --body-color-fondo: var(--hg-sem-color-fondo-6); // entre el blanco (9) y la barra lateral (4), para que se vean las tarjetas
+  --body-color-texto: var(--hg-sem-color-texto-2);
+  --body-font-family: var(--hg-sem-font-default);
+  --body-font-size: var(--hg-sys-font-size-3);
+  --body-font-weight: var(--hg-sys-font-weight-normal);
+  --body-interlineado: var(--hg-sys-interlineado-6);
+
+  background-color: var(--body-color-fondo);
+  color: var(--body-color-texto);
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size);
+  font-weight: var(--body-font-weight);
+  line-height: var(--body-interlineado);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}

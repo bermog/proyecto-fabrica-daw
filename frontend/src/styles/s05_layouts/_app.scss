@@ -1,0 +1,51 @@
+@use "sass:map";
+@use "../s01_utilities" as *;
+
+// La aplicación es un panel de escritorio: la lateral está siempre fija.
+// Decisión del proyecto: sin menú responsive (si algún día se quiere, se añadiría
+// un modificador dinámico con el ancho de la ventana, no un media query aquí).
+.l-app {
+  // Tokens de diseño
+  --app-cabecera-height: var(--hg-sys-width-14);
+  --app-lateral-width: var(--hg-sys-width-16);
+  --app-cuerpo-padding-estrecho: var(--hg-sys-padding-3);
+  --app-cuerpo-padding-ancho: var(--hg-sys-padding-5);
+  --app-origen: var(--hg-sys-margin-0);
+
+  // Estado privado: lo único que cambia con el ancho es el hueco del cuerpo
+  --app-privateState-cuerpo-padding: var(--app-cuerpo-padding-estrecho);
+
+  display: grid;
+  grid-template-columns: var(--app-lateral-width) 1fr;
+  grid-template-rows: var(--app-cabecera-height) 1fr;
+  min-height: 100vh;
+
+  @media (min-width: map.get($breakpoints, 'desktop')) {
+    --app-privateState-cuerpo-padding: var(--app-cuerpo-padding-ancho);
+  }
+
+  &__area-cabecera {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: var(--app-origen);
+    z-index: 3;
+  }
+
+  &__area-lateral {
+    position: sticky;
+    top: var(--app-cabecera-height);
+    z-index: 2;
+    width: var(--app-lateral-width);
+    height: calc(100vh - var(--app-cabecera-height));
+    overflow-y: auto;
+  }
+
+  &__area-cuerpo {
+    grid-column: -2 / -1;
+    width: 100%;
+    min-width: var(--hg-sys-width-0);
+    margin-left: auto;
+    margin-right: auto;
+    padding: var(--app-privateState-cuerpo-padding);
+  }
+}

@@ -1,0 +1,41 @@
+@if (hayError()) {
+  <p>No se han podido cargar los datos</p>
+} @else if (cargando()) {
+  <p>Cargando…</p>
+} @else {
+  <table class="c-tabla">
+    <thead>
+      <tr class="c-tabla__fila">
+        @for (columna of columnas(); track columna.campo()) {
+          <th class="c-tabla__celda c-tabla__celda--cabecera" scope="col">{{ columna.titulo() }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of ultimasFilas(); track $index) {
+        <!-- Toda la fila avisa. El clic del botón de una columna sube hasta aquí, así que avisa una sola vez. -->
+        <tr class="c-tabla__fila c-tabla__fila--cuerpo" (click)="enlace.emit(fila)">
+          @for (columna of columnas(); track columna.campo()) {
+            <td class="c-tabla__celda">
+              @if (columna.click()) {
+                <!-- Botón para llegar con Tab y pulsar con Intro; no avisa por su cuenta. -->
+                <button type="button" class="c-enlace">
+                  {{ valor(fila, columna) }}
+                </button>
+              } @else {
+                {{ valor(fila, columna) }}
+              }
+            </td>
+          }
+        </tr>
+      }
+      @for (hueco of relleno(); track hueco) {
+        <tr class="c-tabla__fila c-tabla__fila--relleno" aria-hidden="true">
+          @for (columna of columnas(); track columna.campo()) {
+            <td class="c-tabla__celda">&nbsp;</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}

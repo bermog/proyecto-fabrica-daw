@@ -33,22 +33,22 @@ El usuario es estudiante de DAW. La IA escribe el código, pero el usuario tiene
 - [✅] **1. Crear el proyecto Angular**, desde la raíz del repositorio:
 
   ```bash
-  ng new frontend --prefix fhg --style scss --routing --ssr false --skip-git --ai-config none
+  ng new frontend --prefix hg --style scss --routing --ssr false --skip-git --ai-config none
   ```
 
   - En `src/index.html`, `lang="es"` y el título «Fábrica Hermanos García».
   - Hecho: Angular es 22 y TypeScript 6 con `strict`, y `ng build` pasa desde `frontend/`.
 - [✅] **2. Poner los estilos.**
-  - Instalar desde `frontend/`: `npm install @angular/material@22 @angular/cdk@22 @fontsource-variable/inter`, y `npm install -D sass` si no está. No se usa `ng add`, para que no cambie los estilos.
+  - Instalar desde `frontend/`: `npm install @fontsource-variable/inter`, y `npm install -D sass` si no está. No se usa `ng add`, para que no cambie los estilos.
   - Copiar `src/styles.scss` y `src/styles/` de `exportar-estilos` a `frontend/src/`. No se copian `.claude/`, `AGENTS.md`, `CLAUDE.md` ni `guia/`.
   - Copiar `opcional/s04_components/_body.scss` a `src/styles/s04_components/`, añadir `@forward "body";` a su `_index.scss` y poner `class="c-body"` en el `body` de `src/index.html`.
-  - Cambiar `mlt-` por `fhg-` en todo lo copiado.
-  - Cargar en `src/index.html` la fuente de iconos que usa `mat-icon`, como en la referencia.
+  - Cambiar `mlt-` por `hg-` en todo lo copiado.
+  - Los iconos son trazos SVG propios (`svg[hgIcono]`), sin fuente de iconos en `src/index.html`.
   - Hecho: `ng build` pasa sin errores ni avisos de Sass, y no queda ningún `mlt-` en `frontend/src`.
-- [✅] **3. Hacer la cabecera y el menú** en `src/app/shared/common/`, con Angular Material.
-  - `cabecera/` (`fhg-cabecera`): un `mat-toolbar` con un botón de icono `menu` y el texto «Fábrica Hermanos García». Al pulsarlo avisa a su padre con un `output()`.
-  - `menu-lateral/` (`fhg-menu-lateral`): un `mat-nav-list` con una sola opción, «Territorios», que enlaza a `/territorios`.
-  - `main-layout/` (`fhg-main-layout`): la cabecera arriba y, debajo, un `mat-sidenav-container` con el menú en `mode="side"`, abierto al empezar, y el `router-outlet`. Su `.scss` solo hace que ocupe toda la pantalla.
+- [✅] **3. Hacer la cabecera y el menú** en `src/app/shared/common/`, con HTML propio y clases BEM.
+  - `cabecera/` (`hg-cabecera`): un `<header>` con `c-cabecera` y el texto «Fábrica Hermanos García».
+  - `menu-lateral/` (`hg-menu-lateral`): una lista `c-menu` con una sola opción, «Territorios», que enlaza a `/territorios`.
+  - `main-layout/` (`hg-main-layout`): la cabecera arriba y, debajo, un `l-app` con el menú fijo a la izquierda (`l-app--lateral-fijo`) y el `router-outlet`. No tiene `.scss`.
   - Se conservan los `.spec.ts` que genera Angular, ajustados para que pasen. No se añaden más.
   - Hecho: `ng build` pasa.
 - [✅] **4. Hacer las rutas y la página de territorios.**
@@ -73,8 +73,8 @@ Tomadas o confirmadas por el usuario. Ninguna es candidata a ADR.
 - **Issues separados:** aquí solo el proyecto y el marco. Las comunidades van en el issue 4, con su rama y su plan.
 - **Angular 22 y TypeScript 6:** es lo que dice la wiki y lo que ya está instalado.
 - **Proyecto de cero:** para entenderlo paso a paso; lo guardado es solo referencia.
-- **Angular Material con el tema de la fábrica:** cumple la wiki y lleva menos código.
-- **Prefijo `fhg-`** (Fábrica Hermanos García), en selectores y estilos: `mlt-` es el de los apuntes del profesor.
+- **HTML propio con clases BEM:** es lo que se enseña en clase y es más fácil de defender.
+- **Prefijo `hg-`** (Fábrica Hermanos García), en selectores y estilos: `mlt-` es el de los apuntes del profesor.
 - **Menú «Territorios», en `/territorios` y `features/territorio/`:** provincias y municipios colgarán de ahí.
 - **Cabecera y menú como en el proyecto guardado**, sin logo ni barra azul.
 - **`main-layout` con un `.scss` propio:** es la excepción a la regla de la wiki.
@@ -85,7 +85,7 @@ Tomadas o confirmadas por el usuario. Ninguna es candidata a ADR.
 
 Al aplicar el plan:
 
-- **[Arquitectura del frontend](/agents_wiki/frontend/architecture.md):** el prefijo pasa de `mlt-` a `fhg-`, y los estilos propios se permiten también en `main-layout`.
+- **[Arquitectura del frontend](/agents_wiki/frontend/architecture.md):** el prefijo pasa de `mlt-` a `hg-`, y los estilos propios se permiten también en `main-layout`.
 - **[Tecnología del frontend](/agents_wiki/frontend/technology.md):** la letra Inter. Se corrigen los comandos que no existan en el `package.json`, como `npm run lint` y `npm run test:e2e`.
 
 No hay ADR nuevos.

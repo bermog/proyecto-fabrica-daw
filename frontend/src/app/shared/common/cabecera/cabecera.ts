@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
-import { MatToolbar } from '@angular/material/toolbar';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+// Barra de arriba con el nombre de la fábrica
 @Component({
-  imports: [MatToolbar],
-  selector: 'fhg-cabecera',
+  selector: 'hg-cabecera',
   templateUrl: './cabecera.html',
+  host: { class: 'c-cabecera l-flex l-flex--align-items-center l-flex--gap-2' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Cabecera {}

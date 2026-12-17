@@ -1,0 +1,8 @@
+<hg-dialogo [titulo]="datos.titulo" (cerrar)="ref.close()">
+  <div class="l-flex l-flex--direction-column l-flex--gap-3">
+    <p>{{ datos.mensaje }}</p>
+    <div class="l-extremo">
+      <button hgBoton class="c-boton--size-m c-boton--importancia-primaria l-extremo__area-derecha" (click)="ref.close()">Aceptar</button>
+    </div>
+  </div>
+</hg-dialogo>

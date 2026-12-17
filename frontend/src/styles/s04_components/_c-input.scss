@@ -1,0 +1,67 @@
+.c-input {
+  // Tokens de diseño
+  --input-color-fondo: var(--hg-sem-color-fondo-9);
+  --input-color-fondo-desactivado: var(--hg-sem-color-fondo-3);
+  --input-color-texto: var(--hg-sem-color-texto-2);
+  --input-color-placeholder: var(--hg-sem-color-texto-4);
+  --input-color-borde-normal: var(--hg-sem-color-texto-6);
+  --input-color-borde-hover: var(--hg-sem-color-texto-5);
+  --input-color-borde-error: var(--hg-sem-color-peligroso-5);
+  --input-color-foco: var(--hg-sem-color-principal-5);
+  --input-font-size-m: var(--hg-sys-font-size-3);
+  --input-min-height-m: var(--hg-sys-width-10);
+  --input-padding-horizontal: var(--hg-sys-padding-3);
+  --input-padding-vertical-una-linea: var(--hg-sys-padding-0);
+  --input-interlineado: var(--hg-sys-interlineado-6);
+  --input-border-width: var(--hg-sys-width-1);
+  --input-outline-width: var(--hg-sys-width-12);
+  --input-border-radius: var(--hg-sys-border-radius-4);
+  --input-duracion: var(--hg-sys-duracion-1);
+
+  // Estado privado
+  --input-privateState-border-color: var(--input-color-borde-normal);
+  --input-privateState-background-color: var(--input-color-fondo);
+  --input-privateState-border-color-hover: var(--input-color-borde-hover);
+
+  width: 100%;
+  min-height: var(--input-min-height-m);
+  padding-top: var(--input-padding-vertical-una-linea);
+  padding-bottom: var(--input-padding-vertical-una-linea);
+  padding-left: var(--input-padding-horizontal);
+  padding-right: var(--input-padding-horizontal);
+  border: var(--input-border-width) solid var(--input-privateState-border-color);
+  border-radius: var(--input-border-radius);
+  background-color: var(--input-privateState-background-color);
+  color: var(--input-color-texto);
+  font-family: inherit;
+  font-size: var(--input-font-size-m);
+  text-align: start;
+  line-height: var(--input-interlineado);
+  resize: none;
+  transition: border-color var(--input-duracion);
+
+  &::placeholder {
+    color: var(--input-color-placeholder);
+  }
+
+  &:hover:not(:disabled) {
+    --input-privateState-border-color: var(--input-privateState-border-color-hover);
+  }
+
+  // Un campo que se ve pero no se toca, como los totales de un diálogo
+  &:disabled {
+    --input-privateState-background-color: var(--input-color-fondo-desactivado);
+  }
+
+  &:focus-visible {
+    --input-privateState-border-color: var(--input-color-foco);
+
+    outline: var(--input-outline-width) solid var(--input-color-foco);
+    outline-offset: var(--input-border-width);
+  }
+
+  &--estado-error {
+    --input-privateState-border-color: var(--input-color-borde-error);
+    --input-privateState-border-color-hover: var(--input-color-borde-error);
+  }
+}

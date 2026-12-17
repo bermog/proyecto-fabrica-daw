@@ -1,0 +1,75 @@
+---
+description: Las decisiones del frontend con sus alternativas descartadas. Leer cuando propones un cambio en el frontend.
+---
+
+# Decisiones del frontend
+
+## ADR-01 · Las tablas y los formularios sencillos son componentes genéricos
+
+**Contexto**: Las pantallas de mantenimiento repiten la tabla y el formulario. En clase se enseña que las tablas configurables van en `shared/`. Una pantalla con la lógica de la carga en el HTML y las columnas en el `.ts` es difícil de entender tiempo después.
+**Decisión**: Hay componentes genéricos con HTML propio y clases BEM en `shared/ui/componentes/`, según [Componentes genéricos](componentes-genericos.md), y el botón es `button[hgBoton]` (ADR-07). El HTML dice qué se ve y el `.ts`, cómo se consigue: las columnas de una tabla se escriben en el HTML con `hg-columna`, y la carga y el error los resuelve `hg-tabla`.
+**Alternativas descartadas**: Escribir el HTML y las clases en cada página, porque repite lo mismo en cada pantalla. Un solo formulario para todos los casos, porque cada excepción le añade condiciones. Las columnas en una lista del `.ts`, porque separan lo que se ve del HTML. Un `@if` de carga en cada pantalla, porque repite la misma lógica. Pasar a la tabla solo la lista, porque necesitaría más entradas para saber si está cargando o ha fallado.
+**Consecuencias**: Cambiar una tabla se hace en 1 sitio y afecta a todas las pantallas. Un formulario con comportamiento propio se escribe aparte. TypeScript no avisa si el `campo` de una columna está mal escrito: la celda sale vacía.
+
+## ADR-02 · Los servicios de la API heredan el CRUD de una clase base
+
+**Contexto**: Los servicios de comunidades, provincias y municipios hacen las mismas peticiones con otra ruta. En clase se enseña una clase base genérica para ellas.
+**Decisión**: Cada servicio de la API extiende `BaseCrud<T>` y le pasa su recurso en el constructor, según [Arquitectura del frontend](architecture.md#convenciones-de-nombres).
+**Alternativas descartadas**: Que cada servicio escriba sus peticiones, porque repite el mismo código en cada uno. Una clase base también para las páginas, porque lo que hace cada botón es distinto en cada pantalla. Un segundo tipo en `BaseCrud` para lo que se envía al editar, porque cuesta más de entender.
+**Consecuencias**: Un cambio en una petición se hace en 1 sitio. Un servicio hereda las 5 operaciones aunque no use todas, y la que responde de otra forma, como un listado por páginas, se escribe aparte. Al editar se envía un `Partial<T>` con el código nuevo y los campos que se editan, así que TypeScript no avisa si falta un campo.
+
+## ADR-03 · Los parámetros de la ruta llegan a la página como inputs
+
+**Contexto**: Una página que necesita un valor que va en su dirección, como un código, tiene que leerlo de la ruta.
+**Decisión**: El router se crea con `withComponentInputBinding()` y la página declara el parámetro con `input.required()`, según [Arquitectura del frontend](architecture.md#routing).
+**Alternativas descartadas**: Leerlo con `ActivatedRoute` y `snapshot.paramMap`, porque obliga a inyectar la ruta, repetir el nombre del parámetro como texto y, si la dirección cambia sin crear otra página, se queda con el código anterior.
+**Consecuencias**: El input todavía no tiene valor al crear la clase, así que los servicios de la API reciben una señal o una función y la leen al hacer la petición. Un test de la página le da el valor con `setInput()`. Ninguna página usa hoy un parámetro de la ruta, porque los territorios se mantienen en diálogos (ADR-06), pero la regla vale para la próxima que lo necesite.
+
+## ADR-04 · El total y las filas de un listado por páginas se guardan en señales
+
+**Contexto**: El `httpResource` no tiene valor mientras carga otra página. El paginador necesita el total, y una tabla que desaparece mientras carga hace que el diálogo encoja y el scroll salte.
+**Decisión**: El total y las filas son un `signal` que un `effect` actualiza solo cuando hay datos, según [Arquitectura del frontend](architecture.md#listados-por-páginas). El total lo guarda la pantalla, que se lo da al paginador, y las filas, `hg-tabla`.
+**Alternativas descartadas**: Un `linkedSignal`, que es lo que aconseja Angular para copiar estado, porque no se da en clase y es más difícil de defender. Un `computed`, porque no recuerda su valor anterior y el total bajaría a 0 en cada cambio de página. Que cada pantalla guarde sus filas, porque la tabla por páginas se usaría de otra forma que las demás.
+**Consecuencias**: Ni la tabla ni el paginador parpadean al cambiar de página, y hasta que llega la nueva se ven las filas anteriores. El `effect` de la pantalla vuelve a la página anterior si la actual llega vacía.
+
+## ADR-06 · El mantenimiento se hace en diálogos editables, no en páginas de detalle
+
+**Contexto**: Para cambiar un dato había que abrir los detalles y pulsar «Editar», y para ver lo que cuelga de una fila, ir a otra página. Al profesor no le parece intuitivo.
+**Decisión**: Pulsar una fila abre un diálogo con los campos ya editables, «Guardar», «Borrar» y la tabla de lo que contiene. Lo que se abre desde esa tabla sale en otro diálogo encima, según [Arquitectura del frontend](architecture.md#diálogos-de-edición).
+**Alternativas descartadas**: Una página por nivel con acciones en cada fila, porque reparte las opciones y añade pasos. Un diálogo de solo lectura con un botón «Editar», porque obliga a un paso que no aporta nada. Un solo diálogo que cambia de contenido, porque hay que decidir qué pasa con los cambios sin guardar al moverse.
+**Consecuencias**: Todo lo que se puede hacer con un elemento está en un sitio. No se puede enlazar a una provincia por su dirección. Cerrar con cambios sin guardar tiene que preguntar.
+
+## ADR-07 · El botón es el componente de atributo `button[hgBoton]`
+
+**Contexto**: El SCSS ya define el botón con el bloque `c-boton` y sus modificadores. Un componente con entradas de aspecto (`destacado`, `peligroso`) obligaba a traducirlas a esas clases y cada variante nueva pedía una entrada nueva. El tema 12 de DIW ([componentes de atributo](https://logongas.es/doku.php?id=clase:daw:diw:angular-atributos-componentes)) enseña a poner el componente sobre el propio elemento nativo, y se ve en clase desde su actualización de octubre de 2026.
+**Decisión**: El botón es el componente de atributo `button[hgBoton]`, según [Componentes genéricos](componentes-genericos.md#botones). El host aporta `c-boton`, las clases `l-flex` que colocan su icono y su texto en una fila (ADR-09) y `type="button"` por defecto. Quien lo usa escribe en el `<button>` las clases `c-boton*` (aspecto) y `l-*` (colocación), y el `disabled` nativo. El icono de un botón es `<hg-icono>`. No tiene entradas de aspecto.
+**Alternativas descartadas**: El botón de Angular Material, porque adaptar su aspecto al del proyecto complica mucho el código. Entradas de aspecto en el componente, porque duplican lo que ya dice el SCSS. Un `<button>` suelto con las clases en cada plantilla, porque cada uso repite `c-boton` y `type="button"` y olvidarlo dentro de un `<form>` lo convierte en botón de envío. El componente de etiqueta `<hg-boton>` con copia de clases al crear, porque añade un envoltorio al DOM, la copia es frágil (solo se hace en `ngOnInit`) y necesitaba un parche en el SCSS para ocultar el `<button>` hasta recibir sus clases.
+**Consecuencias**: El HTML y el SCSS usan los mismos nombres y el `<button>` es el elemento real, con su `disabled`, su foco y su `click` nativos. Si se olvida importar `Boton` no hay error: sale un `<button>` sin estilos. Los botones de solo icono necesitan `aria-label` y `title` escritos a mano. El `type="button"` por defecto lo cubre el host.
+
+## ADR-08 · Angular Material solo se usa para los diálogos
+
+**Contexto**: Una ventana modal es difícil de hacer bien: el foco, Escape, apilar varias y crear el componente de dentro. Hacerla a mano con un `<dialog>` nativo eran unas 130 líneas que no se han visto en clase. En clase se enseña `MatDialog`.
+**Decisión**: Los diálogos se abren con `MatDialog` desde el servicio de cada uno, según [Arquitectura del frontend](architecture.md#diálogos). El contenido y el aspecto son propios, con `hg-dialogo`, BEM y las variables `--hg-*`. Las tablas, los formularios, el paginador, los botones y los iconos no usan Material.
+**Alternativas descartadas**: El `<dialog>` nativo creado a mano, porque es el código más difícil del proyecto. Una lista de diálogos en un `signal` pintada con `ngComponentOutlet`, porque es más código propio y tampoco se ha visto en clase. Material en toda la aplicación, porque sus tablas, campos y botones son más difíciles de explicar que el HTML propio y hay que adaptar su aspecto.
+**Consecuencias**: El proyecto depende de `@angular/material` y `@angular/cdk`, que se actualizan con Angular. El aspecto de Material se adapta en un solo sitio. Como `app.config.ts` y los servicios en root importan Material, entra en el bundle inicial, que pesa unos 525 kB, y por eso el aviso de `angular.json` está en 550 kB. Si hace falta un calendario o un buscador con sugerencias, se vuelve a valorar usar Material para esa pieza.
+
+## ADR-09 · La disposición de los elementos va siempre en las clases de layout
+
+**Contexto**: Hay dos clases de bloques: los layouts (`l-*`) colocan y los componentes (`c-*`) se ven. Colocar elementos con reglas dentro de un componente, como una clase `c-form__accion-izquierda` puesta en un botón, mezcla las dos cosas y repite lo que ya hacen las clases `l-*`.
+**Decisión**: Los elementos se colocan (en fila, en columna, a un extremo, con huecos) con las clases `l-*` de la capa de layouts (`l-flex`, `l-columns`, `l-extremo`...), escritas en el HTML, según [Arquitectura del frontend](architecture.md#componentes). Un `c-*` no coloca a sus hijos ni a otros bloques. Si falta una disposición, se añade al layout, no al componente.
+**Alternativas descartadas**: Elementos del componente que colocan (`c-form__accion-izquierda`), porque ponen una clase de un bloque en un elemento de otro. Un `display: flex` dentro de cada componente que necesite fila, porque se repite en cada uno.
+**Consecuencias**: El HTML dice cómo se coloca cada cosa y el SCSS de los componentes solo dice cómo se ve. Cambiar una disposición no obliga a tocar el SCSS del componente. Los layouts no llevan colores, bordes ni fuentes. Un componente solo conserva lo que es estructura, apilado o visibilidad y no la colocación de sus hijos: `position`, `z-index` y `overflow` (la barra lateral), el `display` que muestra u oculta según el ancho, y `text-align`.
+
+## ADR-10 · Los diálogos de edición van en una columna y se separan con espacio
+
+**Contexto**: Un diálogo de edición junta los datos, los botones y la lista de lo que contiene. Partirlo en columnas o con líneas divisorias lo recarga, y al profesor le parece más claro en lista.
+**Decisión**: El título, los campos, los botones y la lista van uno debajo de otro, según [Componentes genéricos](componentes-genericos.md#distribución). Los grupos se separan con espacio, mayor entre grupos que dentro de ellos, y no con líneas, salvo las filas de las tablas. Todo el diálogo va sobre blanco. Los municipios se ven de 8 en 8.
+**Alternativas descartadas**: Dos columnas, con los datos a la izquierda y la lista a la derecha, porque parten el diálogo. Líneas entre las partes, porque añaden ruido y el espacio ya separa. Un color de fondo para distinguir los datos de la lista, porque se prefiere el diálogo entero en blanco. Quitar también las líneas entre las filas, que se prefiere conservar. 10 o 20 municipios por página, porque el diálogo es más alto.
+**Consecuencias**: Los 3 diálogos de edición comparten el diseño y el ancho. En una pantalla baja hay que desplazarse para ver el final de la lista.
+
+## ADR-11 · La aplicación es un panel de escritorio, con el menú lateral siempre fijo
+
+**Contexto**: La aplicación es el panel de gestión de la fábrica y se usa en un ordenador.
+**Decisión**: El layout `l-app` pone siempre el menú lateral al lado del contenido, en [_app.scss](/frontend/src/styles/s05_layouts/_app.scss). Solo el hueco del contenido cambia con el ancho de la pantalla.
+**Alternativas descartadas**: Un menú responsive, que se esconde y se abre con un botón en las pantallas estrechas, porque añade estados y estilos para un uso que la aplicación no tiene.
+**Consecuencias**: En un móvil el menú ocupa la mayor parte del ancho y el listado se sale por la derecha. Los diálogos sí se adaptan a una pantalla estrecha. Para que la aplicación sea responsive hay que cambiar esta decisión: un modificador de `l-app` que esconda el menú y un botón en la cabecera que lo abra.

@@ -1,0 +1,56 @@
+@use "sass:list";
+@use "../s01_utilities" as *;
+
+@for $i from 0 through list.length($widths) - 1 {
+  .g--width-#{$i} {
+    width: var(--hg-sys-width-#{$i}) !important;
+  }
+
+  .g--min-width-#{$i} {
+    min-width: var(--hg-sys-width-#{$i}) !important;
+  }
+
+  .g--max-width-#{$i} {
+    max-width: var(--hg-sys-width-#{$i}) !important;
+  }
+}
+
+@for $i from 1 through list.length($border-radius) {
+  .g--border-radius-#{$i} {
+    border-radius: var(--hg-sys-border-radius-#{$i}) !important;
+  }
+}
+
+.g--overflow-auto {
+  overflow: auto !important;
+}
+
+@for $i from 1 through list.length($opacidades) {
+  .g--opacidad-#{$i} {
+    opacity: var(--hg-sys-opacidad-#{$i}) !important;
+  }
+}
+
+@for $i from 1 through list.length($sombras) {
+  .g--sombra-#{$i} {
+    box-shadow: var(--hg-sys-sombra-#{$i}) !important;
+  }
+}
+
+@each $nombre, $ancho in $breakpoints {
+  @media (min-width: $ancho) {
+    @for $i from 0 through list.length($widths) - 1 {
+      .g--width-#{$i}\@#{$nombre} {
+        width: var(--hg-sys-width-#{$i}) !important;
+      }
+
+      .g--min-width-#{$i}\@#{$nombre} {
+        min-width: var(--hg-sys-width-#{$i}) !important;
+      }
+
+      .g--max-width-#{$i}\@#{$nombre} {
+        max-width: var(--hg-sys-width-#{$i}) !important;
+      }
+    }
+  }
+}

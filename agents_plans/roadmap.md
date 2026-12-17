@@ -68,7 +68,7 @@ En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funci
 
 ### Issue 3: frontend base (`frontend-base`), Fernando
 
-- Proyecto Angular 21 con Angular Material, Sass y TypeScript 5.9 en modo `strict`.
+- Proyecto Angular con Sass y metodología BEM, y TypeScript en modo `strict`.
 - Estructura mínima del panel del trabajador: barra, menú lateral y rutas.
 
 ### Issue 4: pantallas de `territorios` (`territorios-frontend`), Fernando

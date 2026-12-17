@@ -1,0 +1,64 @@
+<form class="c-form c-form--ancho-completo l-flex l-flex--direction-column l-flex--gap-4" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+  <div class="l-columns" [class]="rejilla()">
+    @for (campo of campos(); track campo.nombre) {
+      @let error = mensaje(campo);
+      <!-- Un campo con enTitulo no se dibuja: solo aparece su error, si lo hay -->
+      @if (!campo.enTitulo || error) {
+        <div
+          class="l-columns__area l-flex l-flex--direction-column l-flex--gap-1"
+          [class.l-columns__area--order-1]="campo.alFinal"
+          [class.l-columns__area--order-2]="ocupaFila(campo)"
+          [class]="columnasDe(campo)">
+          @if (!campo.enTitulo) {
+            <label class="c-form__etiqueta" [for]="id(campo.nombre)">{{ campo.etiqueta }}</label>
+            @if (campo.opciones) {
+              <select
+                class="c-input"
+                [class.c-input--estado-error]="error"
+                [id]="id(campo.nombre)"
+                [formControlName]="campo.nombre"
+                [attr.aria-invalid]="!!error"
+                [attr.aria-describedby]="idError(campo)"
+              >
+                <option value="">Elige una opción</option>
+                @for (opcion of campo.opciones(); track opcion.valor) {
+                  <option [value]="opcion.valor">{{ opcion.texto }}</option>
+                }
+              </select>
+            } @else {
+              <input
+                class="c-input"
+                [class.c-input--estado-error]="error"
+                [id]="id(campo.nombre)"
+                [formControlName]="campo.nombre"
+                [attr.aria-invalid]="!!error"
+                [attr.aria-describedby]="idError(campo)"
+              />
+            }
+          }
+          @if (error) {
+            <span class="c-form__error" [id]="id('error-' + campo.nombre)">{{ error }}</span>
+          }
+        </div>
+      }
+    }
+    <ng-content select="[hgFormularioDatos]" />
+  </div>
+  <div class="l-extremo l-extremo--align-items-center">
+    <div class="l-extremo__area-izquierda l-flex">
+      <ng-content select="[hgFormularioAccionIzquierda]" />
+    </div>
+    <div class="l-extremo__area-derecha l-flex l-flex--align-items-center l-flex--gap-3">
+      @if (modo() === 'alta') {
+        <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria" (click)="ref.close()">Cancelar</button>
+      }
+      <button hgBoton
+        tipo="submit"
+        class="c-boton--size-m c-boton--importancia-primaria"
+        [disabled]="modo() === 'edicion' && !hayCambios()"
+      >
+        Guardar
+      </button>
+    </div>
+  </div>
+</form>

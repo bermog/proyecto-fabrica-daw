@@ -1,0 +1,51 @@
+@use "sass:map";
+@use "../s01_utilities" as *;
+
+.c-cabecera {
+  // Tokens de diseño
+  --cabecera-color-fondo: var(--hg-sem-color-fondo-6);
+  --cabecera-color-titulo: var(--hg-sem-color-texto-2);
+  --cabecera-color-linea: var(--hg-sem-color-texto-8);
+  --cabecera-height: var(--hg-sys-width-14);
+  --cabecera-marca-width: var(--hg-sys-width-16);
+  --cabecera-padding-horizontal: var(--hg-sys-padding-3);
+  --cabecera-color-marca-fondo: var(--hg-sem-color-fondo-4);
+  --cabecera-padding-ninguno: var(--hg-sys-padding-0);
+  --cabecera-border-width: var(--hg-sys-width-1);
+  --cabecera-titulo-font-size: var(--hg-sys-font-size-4);
+  --cabecera-titulo-font-weight: var(--hg-sys-font-weight-semibold);
+
+  // Estado privado
+  --cabecera-privateState-marca-width: auto;
+  --cabecera-privateState-padding-left: var(--cabecera-padding-horizontal);
+  --cabecera-privateState-marca-padding: var(--cabecera-padding-ninguno);
+  --cabecera-privateState-marca-fondo: transparent;
+
+  height: var(--cabecera-height);
+  padding-left: var(--cabecera-privateState-padding-left);
+  padding-right: var(--cabecera-padding-horizontal);
+  background-color: var(--cabecera-color-fondo);
+  border-bottom: var(--cabecera-border-width) solid var(--cabecera-color-linea);
+
+  @media (min-width: map.get($breakpoints, 'desktop')) {
+    --cabecera-privateState-marca-width: var(--cabecera-marca-width);
+    --cabecera-privateState-padding-left: var(--cabecera-padding-ninguno);
+    --cabecera-privateState-marca-padding: var(--cabecera-padding-horizontal);
+    --cabecera-privateState-marca-fondo: var(--cabecera-color-marca-fondo);
+  }
+
+  &__marca {
+    width: var(--cabecera-privateState-marca-width);
+    padding-left: var(--cabecera-privateState-marca-padding);
+    background-color: var(--cabecera-privateState-marca-fondo);
+  }
+
+  &__titulo {
+    font-size: var(--cabecera-titulo-font-size);
+    font-weight: var(--cabecera-titulo-font-weight);
+    color: var(--cabecera-color-titulo);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

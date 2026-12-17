@@ -1,0 +1,22 @@
+<hg-dialogo class="l-flex__area l-flex__area--grow1" [titulo]="titulo()" (cerrar)="cerrarDesdeUsuario()" (tituloChange)="alEscribirTitulo($event)" [editable]="hayCampoTitulo()" [subtitulo]="subtitulo()">
+  <div class="l-flex l-flex--direction-column l-flex--gap-4 l-flex__area l-flex__area--grow1">
+    <hg-formulario modo="edicion" [campos]="campos()" (guardar)="alGuardar($event)">
+      <div hgFormularioDatos class="l-contents">
+        @for (dato of datos(); track dato.etiqueta) {
+          <label class="l-columns__area l-flex l-flex--direction-column l-flex--gap-1" [class]="dato.columnas ? 'l-columns__area--span' + dato.columnas + '@tablet' : ''">
+            <span class="c-form__etiqueta">{{ dato.etiqueta }}</span>
+            <input class="c-input" disabled [value]="dato.valor() ?? ''" />
+          </label>
+        }
+      </div>
+      <!-- «Borrar» a la izquierda y «Guardar» a la derecha, bajo los campos -->
+      <button hgBoton hgFormularioAccionIzquierda class="c-boton--size-m c-boton--importancia-terciaria c-boton--funcion-peligrosa c-boton--ras-izquierda" (click)="alBorrar()">
+        {{ textoBorrar() }}
+      </button>
+    </hg-formulario>
+    <!-- Lo que contiene (provincias o municipios). Sin lista se oculta, para que no deje hueco -->
+    <div class="c-dialogo__zona l-sangrado l-flex l-flex--direction-column l-flex--gap-3 l-flex__area l-flex__area--grow1 l-flex__area--oculto-vacio">
+      <ng-content />
+    </div>
+  </div>
+</hg-dialogo>

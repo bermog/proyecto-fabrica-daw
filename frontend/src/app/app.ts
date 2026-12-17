@@ -3,7 +3,7 @@ import { RouterOutlet } from '@angular/router';
 
 @Component({
   imports: [RouterOutlet],
-  selector: 'fhg-root',
+  selector: 'hg-root',
   templateUrl: './app.html',
 })
 export class App {}

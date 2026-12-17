@@ -1,0 +1,21 @@
+<hg-dialogo-edicion
+  textoBorrar="Borrar comunidad"
+  subtitulo="Comunidad autónoma"
+  [titulo]="nombre()"
+  [campos]="campos"
+  [datos]="datos"
+  [guardar]="guardar"
+  [borrar]="borrar"
+  [confirmacionBorrado]="confirmacionBorrado"
+  (guardado)="alGuardar($event)"
+>
+  <div class="l-extremo l-extremo--align-items-center">
+    <h3 class="g--font-size-5 g--font-weight-semibold l-extremo__area-izquierda">{{ tituloLista() }}</h3>
+    <button hgBoton class="c-boton--size-m c-boton--importancia-secundaria l-extremo__area-derecha" (click)="nuevaProvincia()">Añadir provincia</button>
+  </div>
+
+  <hg-tabla [filas]="provincias" (enlace)="abrirProvincia($event)">
+    <hg-columna campo="codigo" titulo="Código" tipo="texto" />
+    <hg-columna campo="nombre" titulo="Provincia" tipo="texto" click="true" />
+  </hg-tabla>
+</hg-dialogo-edicion>

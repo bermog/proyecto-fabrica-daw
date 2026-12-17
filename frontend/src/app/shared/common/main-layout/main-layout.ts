@@ -1,20 +1,13 @@
-import { Component } from '@angular/core';
-import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Cabecera } from '../cabecera/cabecera';
 import { MenuLateral } from '../menu-lateral/menu-lateral';
 
+// Cabecera arriba, menú fijo a la izquierda y la pantalla activa en el centro
 @Component({
-  imports: [
-    MatSidenavContainer,
-    MatSidenav,
-    MatSidenavContent,
-    RouterOutlet,
-    Cabecera,
-    MenuLateral,
-  ],
-  selector: 'fhg-main-layout',
-  styleUrl: './main-layout.scss',
+  imports: [RouterOutlet, Cabecera, MenuLateral],
+  selector: 'hg-main-layout',
   templateUrl: './main-layout.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MainLayout {}

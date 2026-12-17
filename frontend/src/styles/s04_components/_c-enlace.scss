@@ -1,0 +1,36 @@
+// Un botón con aspecto de enlace, para los nombres de las tablas que abren sus detalles.
+.c-enlace {
+  // Tokens de diseño
+  --enlace-color-normal: var(--hg-sem-color-principal-3);
+  --enlace-color-hover: var(--hg-sem-color-principal-1);
+  --enlace-padding-0: var(--hg-sys-padding-0); // 0px
+  --enlace-width-12: var(--hg-sys-width-12); // 2px
+  --enlace-border-radius-3: var(--hg-sys-border-radius-3); // 4px
+  --enlace-font-weight-medium: var(--hg-sys-font-weight-medium);
+
+  // Estado privado: cambia al pasar el ratón por encima
+  --enlace-privateState-color: var(--enlace-color-normal);
+
+  // Propiedades CSS
+  padding: var(--enlace-padding-0);
+  border: none;
+  background: none;
+  color: var(--enlace-privateState-color);
+  font: inherit;
+  font-weight: var(--enlace-font-weight-medium);
+  text-align: left;
+  white-space: normal; // un nombre largo pasa de línea, aunque la celda de la tabla no lo permita
+  cursor: pointer;
+
+  &:hover {
+    --enlace-privateState-color: var(--enlace-color-hover);
+
+    text-decoration-line: underline;
+  }
+
+  &:focus-visible {
+    outline: var(--enlace-width-12) solid var(--enlace-color-normal);
+    outline-offset: var(--enlace-width-12);
+    border-radius: var(--enlace-border-radius-3);
+  }
+}

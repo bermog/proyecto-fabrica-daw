@@ -1,0 +1,71 @@
+@use "sass:map";
+@use "../s01_utilities" as *;
+
+.c-menu {
+  // Tokens de diseño
+  --menu-color-fondo: var(--hg-sem-color-fondo-4);
+  --menu-color-item: var(--hg-sem-color-texto-3);
+  --menu-color-item-hover-fondo: var(--hg-sem-color-fondo-3);
+  --menu-color-item-active: var(--hg-sem-color-principal-2);
+  --menu-color-item-active-fondo: var(--hg-sem-color-texto-8);
+  --menu-color-foco: var(--hg-sem-color-principal-6);
+  --menu-color-scroll: var(--hg-sem-color-texto-7);
+  --menu-padding: var(--hg-sys-padding-3);
+  --menu-sombra: var(--hg-sys-sombra-3);
+  --menu-item-font-size: var(--hg-sys-font-size-3);
+  --menu-item-font-weight: var(--hg-sys-font-weight-medium);
+  --menu-item-font-weight-active: var(--hg-sys-font-weight-semibold);
+  --menu-item-min-height: var(--hg-sys-width-11);
+  --menu-item-padding-horizontal: var(--hg-sys-padding-3);
+  --menu-item-border-radius: var(--hg-sys-border-radius-4);
+  --menu-outline-width: var(--hg-sys-width-12);
+  --menu-duracion: var(--hg-sys-duracion-1);
+
+  // Estado privado
+  --menu-privateState-box-shadow: var(--menu-sombra);
+
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--menu-color-scroll) var(--menu-color-fondo);
+  padding: var(--menu-padding);
+  background-color: var(--menu-color-fondo);
+  box-shadow: var(--menu-privateState-box-shadow);
+
+  @media (min-width: map.get($breakpoints, 'tablet')) {
+    --menu-privateState-box-shadow: none;
+  }
+
+  &__item {
+    // Estado privado
+    --menu-privateState-item-color: var(--menu-color-item);
+    --menu-privateState-item-background-color: transparent;
+    --menu-privateState-item-font-weight: var(--menu-item-font-weight);
+
+    min-height: var(--menu-item-min-height);
+    padding-left: var(--menu-item-padding-horizontal);
+    padding-right: var(--menu-item-padding-horizontal);
+    border-radius: var(--menu-item-border-radius);
+    font-size: var(--menu-item-font-size);
+    font-weight: var(--menu-privateState-item-font-weight);
+    color: var(--menu-privateState-item-color);
+    background-color: var(--menu-privateState-item-background-color);
+    transition: background-color var(--menu-duracion);
+
+    &:hover {
+      --menu-privateState-item-background-color: var(--menu-color-item-hover-fondo);
+    }
+
+    &:focus-visible {
+      outline: var(--menu-outline-width) solid var(--menu-color-foco);
+      outline-offset: var(--menu-outline-width);
+    }
+
+    &--active,
+    &--active:hover {
+      --menu-privateState-item-color: var(--menu-color-item-active);
+      --menu-privateState-item-background-color: var(--menu-color-item-active-fondo);
+      --menu-privateState-item-font-weight: var(--menu-item-font-weight-active);
+    }
+  }
+}

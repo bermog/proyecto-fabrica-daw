@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 export type NombreIcono =
   | 'mapa'
+  | 'libro'
+  | 'chevron_down'
   | 'close'
   | 'edit'
   | 'chevron_left'
@@ -10,6 +12,8 @@ export type NombreIcono =
 // Trazos de cada icono sobre una rejilla de 24 x 24
 const TRAZOS: Record<NombreIcono, string> = {
   mapa: 'M9 3L3 5v16l6-2 6 2 6-2V3l-6 2zM9 3v16M15 5v16',
+  libro: 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11',
+  chevron_down: 'M6 9l6 6 6-6',
   close: 'M6 6l12 12M18 6L6 18',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   chevron_left: 'M15 6l-6 6 6 6',

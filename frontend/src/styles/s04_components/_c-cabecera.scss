@@ -2,12 +2,15 @@
   // Tokens de diseño
   --cabecera-color-fondo: var(--hg-sem-color-fondo-9);
   --cabecera-color-logo: var(--hg-sem-color-principal-5);
+  --cabecera-color-nombre: var(--hg-sem-color-principal-3);
   --cabecera-color-linea: var(--hg-sem-color-texto-8);
-  --cabecera-height: var(--hg-sys-width-14);
-  --cabecera-marca-width: var(--hg-sys-width-16);
+  --cabecera-height: var(--hg-sys-width-10);
+  --cabecera-marca-width: var(--hg-sys-width-12);
   --cabecera-padding-horizontal: var(--hg-sys-padding-3);
   --cabecera-border-width: var(--hg-sys-width-1);
-  --cabecera-logo-height: var(--hg-sys-width-12);
+  --cabecera-logo-height: var(--hg-sys-width-9);
+  --cabecera-color-foco: var(--hg-sem-color-principal-6);
+  --cabecera-outline-width: var(--hg-sys-width-2);
 
   height: var(--cabecera-height);
   padding-right: var(--cabecera-padding-horizontal);
@@ -17,11 +20,21 @@
   &__marca {
     width: var(--cabecera-marca-width);
     padding-left: var(--cabecera-padding-horizontal);
+
+    // El foco va por dentro: el hueco del logo llega hasta los bordes de la cabecera
+    &:focus-visible {
+      outline: var(--cabecera-outline-width) solid var(--cabecera-color-foco);
+      outline-offset: calc(-1 * var(--cabecera-outline-width));
+    }
   }
 
   &__logo {
     height: var(--cabecera-logo-height);
     width: auto;
     color: var(--cabecera-color-logo);
+  }
+
+  &__nombre {
+    fill: var(--cabecera-color-nombre);
   }
 }

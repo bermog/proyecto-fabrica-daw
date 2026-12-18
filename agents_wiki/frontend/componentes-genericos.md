@@ -27,8 +27,9 @@ Un botón es un `<button hgBoton>` con las clases del bloque `c-boton` (sin la b
 <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria c-boton--funcion-peligrosa" (click)="borrar()">Borrar</button>
 ```
 
-- `c-boton--importancia-primaria`, `-secundaria` o `-terciaria` da el peso del botón, y `c-boton--funcion-peligrosa` lo pone rojo. El botón que confirma un borrado es primario rojo, «Guardar» es primario (en la edición, apagado mientras no hay cambios) y «Borrar» del diálogo de edición es terciario rojo.
+- `c-boton--importancia-primaria`, `-secundaria` o `-terciaria` da el peso del botón, `c-boton--funcion-peligrosa` lo pone rojo y `c-boton--funcion-alternativa`, amarillo, para una acción que debe destacar junto a la principal. Hoy ninguna pantalla usa la alternativa. El botón que confirma un borrado es primario rojo, «Guardar» es primario (en la edición, apagado mientras no hay cambios) y «Borrar» del diálogo de edición es terciario rojo.
 - Al pasar el ratón, el secundario, transparente y con borde, gana un fondo gris verdoso claro y el terciario se subraya, sin fondo, porque `c-boton--ras-izquierda` quita el relleno izquierdo y un fondo quedaría pegado al texto. Un botón terciario de solo icono no tiene texto que subrayar y casi no cambia.
+- El botón tiene esquina de 6 px y 4 estados: reposo, hover, foco y apagado. No tiene estado `:active` propio: al pulsar el ratón ya está encima y se ve el hover.
 - El host pone `type="button"` por defecto; el botón que envía un formulario lleva `tipo="submit"`.
 - Un botón de solo icono lleva `aria-label` y `title` escritos a mano, y dentro `<hg-icono class="c-icono" nombre="close" />`. El tamaño del icono sale de `c-icono` y su color, del texto del botón.
 - Apagado es el atributo nativo, `[disabled]="true"`.

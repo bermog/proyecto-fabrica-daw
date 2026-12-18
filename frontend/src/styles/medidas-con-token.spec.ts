@@ -47,7 +47,7 @@ describe('Medidas con token', () => {
     ]);
     expect(medidasAMano('<p [style.width.px]="ancho">')).toEqual(['1 → [style.width.px]']);
     expect(
-      medidasAMano('width: var(--hg-sys-width-22); // 720px\n/* 4px */\nmax-width: 90vw;'),
+      medidasAMano('width: var(--hg-sys-width-16); // 720px\n/* 4px */\nmax-width: 90vw;'),
     ).toEqual([]);
   });
 

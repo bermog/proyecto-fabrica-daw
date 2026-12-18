@@ -7,7 +7,7 @@
   --enlace-padding-0: var(--hg-sys-padding-0); // 0px
   --enlace-width-1: var(--hg-sys-width-1); // 1px
   --enlace-width-2: var(--hg-sys-width-2); // 2px
-  --enlace-border-radius-3: var(--hg-sys-border-radius-3); // 4px
+  --enlace-border-radius-1: var(--hg-sys-border-radius-1); // 4px
   --enlace-font-weight-semibold: var(--hg-sys-font-weight-semibold);
   --enlace-duracion: var(--hg-sys-duracion-1);
 
@@ -39,6 +39,6 @@
     text-decoration-line: underline;
     outline: var(--enlace-width-2) solid var(--enlace-color-foco);
     outline-offset: var(--enlace-width-1);
-    border-radius: var(--enlace-border-radius-3);
+    border-radius: var(--enlace-border-radius-1);
   }
 }

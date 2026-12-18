@@ -11,6 +11,12 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/territorio/paginas/territorio.routes').then((m) => m.routes),
       },
+      {
+        // Sección temporal, solo para enseñar la guía de estilos
+        path: 'diseno',
+        loadChildren: () =>
+          import('./features/diseno/paginas/diseno.routes').then((m) => m.routes),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'territorios' },
     ],
   },

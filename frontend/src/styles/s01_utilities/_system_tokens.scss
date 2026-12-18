@@ -1,24 +1,24 @@
 $colores: (
-  'verde': (oklch(22% 0.035 160), oklch(27% 0.045 160), oklch(31% 0.053 160), oklch(32.7% 0.04 161.4), oklch(40.6% 0.05 162), oklch(52% 0.08 160), oklch(74% 0.055 158), oklch(93% 0.018 155), oklch(95.8% 0.005 165)),
-  'amarillo': (oklch(33% 0.067 85), oklch(43% 0.088 85), oklch(53% 0.108 86), oklch(66% 0.135 86), oklch(86% 0.17 92), oklch(89% 0.15 95), oklch(92% 0.115 97), oklch(95.5% 0.07 99), oklch(98% 0.03 100)),
+  'verde': (oklch(23% 0.045 180), oklch(28% 0.06 180), oklch(33.5% 0.075 179), oklch(39.5% 0.085 179), oklch(45% 0.095 178), oklch(53% 0.105 177), oklch(64% 0.095 176), oklch(78% 0.06 178), oklch(94% 0.02 180)),
+  'amarillo': (oklch(32% 0.065 85), oklch(42% 0.086 85), oklch(54% 0.11 86), oklch(69% 0.14 88), oklch(86% 0.17 92), oklch(89% 0.14 94), oklch(92% 0.105 96), oklch(95% 0.07 98), oklch(98% 0.035 100)),
 
-  'rojo': (oklch(30% 0.121 25.7), oklch(37% 0.15 26), oklch(44% 0.179 27), oklch(50.5% 0.19 27.5), oklch(57.7% 0.215 27.3), oklch(62.5% 0.237 25.3), oklch(76% 0.114 22), oklch(93.5% 0.032 17.7), oklch(96.5% 0.013 17.4)),
-  'naranja': (oklch(30% 0.065 55), oklch(37% 0.08 58), oklch(44% 0.095 60), oklch(51% 0.11 62), oklch(55.3% 0.174 38.4), oklch(66% 0.14 68), oklch(78% 0.12 75), oklch(93.5% 0.045 80), oklch(96.5% 0.02 82)),
-  'marron': (oklch(30% 0.055 42), oklch(37% 0.065 43), oklch(44% 0.075 45), oklch(49% 0.085 46), oklch(54.5% 0.09 48), oklch(62.5% 0.09 52), oklch(76% 0.065 58), oklch(93.5% 0.022 52), oklch(96.5% 0.011 55)),
-  'gris': (oklch(20% 0.01 145), oklch(21.6% 0.006 56), oklch(40% 0.015 145), oklch(49.5% 0.016 162), oklch(56% 0.016 145), oklch(64% 0.014 140), oklch(78% 0.012 135), oklch(90.3% 0.009 161.3), oklch(96.5% 0.005 130)),
-  'blanco': (oklch(90% 0.012 135), oklch(92.5% 0.011 135), oklch(94% 0.01 135), oklch(95.8% 0.005 165), oklch(97.5% 0.005 130), oklch(98.3% 0.004 130), oklch(98.8% 0.002 130), oklch(99.4% 0.001 130), oklch(100% 0 130))
+  'rojo': (oklch(30% 0.121 25.7), oklch(37% 0.15 26), oklch(44% 0.175 27), oklch(50.5% 0.19 27.5), oklch(57.7% 0.215 27.3), oklch(66% 0.185 25), oklch(77% 0.118 23), oklch(88% 0.058 20), oklch(96.5% 0.014 18)),
+  'naranja': (oklch(40% 0.115 50), oklch(47% 0.135 52), oklch(54% 0.145 54), oklch(62% 0.155 56), oklch(70% 0.165 58), oklch(77% 0.15 62), oklch(84% 0.105 67), oklch(91% 0.055 73), oklch(97% 0.02 80)),
+  'marron': (oklch(30% 0.07 38), oklch(37% 0.083 39), oklch(44% 0.095 40), oklch(50.5% 0.105 41), oklch(57% 0.112 42), oklch(66% 0.108 44), oklch(77% 0.082 46), oklch(88% 0.046 48), oklch(96.5% 0.016 50)),
+  'gris': (oklch(20% 0.008 180), oklch(30% 0.01 180), oklch(40% 0.012 180), oklch(49.5% 0.013 180), oklch(56% 0.013 180), oklch(64.5% 0.012 180), oklch(77.5% 0.01 180), oklch(90% 0.008 180), oklch(96.5% 0.005 180)),
+  'blanco': (oklch(90% 0.01 180), oklch(92% 0.008 180), oklch(94% 0.006 180), oklch(95.8% 0.005 180), oklch(96.8% 0.004 180), oklch(97.7% 0.003 180), oklch(98.5% 0.002 180), oklch(99.3% 0.001 180), oklch(100% 0 180))
 );
 
-$font-sizes: (10px, 12px, 14px, 16px, 18px, 20px, 22px, 24px, 26px, 28px, 30px, 36px, 48px);
-$interlineados: (1, 1.1, 1.2, 1.25, 1.3, 1.5);
-$espaciados-letra: (0em, 0.06em);
+$font-sizes: (12px, 14px, 16px, 18px, 20px, 24px, 30px, 36px, 48px);
+$interlineados: (1.25, 1.5);
+$espaciados-letra: (0.06em);
 $margins: (0px, 4px, 8px, 16px, 24px, 32px, 48px, 64px, 96px, 128px);
 $paddings: (0px, 4px, 8px, 16px, 24px, 32px, 48px, 64px, 96px, 128px);
-$border-radius: (1px, 2px, 4px, 6px, 8px, 12px, 999px);
+$border-radius: (4px, 6px, 8px, 12px);
 $opacidades: (0.5, 1);
-$widths: (0px, 1px, 2px, 4px, 8px, 12px, 16px, 20px, 24px, 28px, 32px, 36px, 40px, 44px, 64px, 120px, 240px, 320px, 400px, 480px, 540px, 640px, 720px, 1280px);
-$duraciones: (150ms, 1200ms);
-$trazos-svg: (1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4);
+$widths: (0px, 1px, 2px, 4px, 16px, 20px, 24px, 32px, 36px, 40px, 64px, 120px, 240px, 480px, 540px, 640px, 720px);
+$duraciones: (150ms);
+$trazos-svg: (1.75);
 
 $fuentes: (
   'sans-serif': ("Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif),
@@ -28,18 +28,15 @@ $fuentes: (
 $font-weights: (
   'normal': 400,
   'medium': 500,
-  'semibold': 600,
-  'bold': 700
+  'semibold': 600
 );
 
 $sombras: (
-  (0 1px 2px rgb(0 0 0 / 6%)),
-  (0 1px 3px rgb(0 0 0 / 7%)),
-  (0 2px 6px rgb(0 0 0 / 8%)),
-  (0 4px 12px rgb(0 0 0 / 10%)),
-  (0 6px 14px rgb(0 0 0 / 10%)),
-  (0 8px 20px rgb(0 0 0 / 12%)),
-  (0 12px 28px rgb(0 0 0 / 14%))
+  (0 1px 3px rgb(8 20 14 / 12%), 0 1px 2px rgb(8 20 14 / 24%)),
+  (0 3px 6px rgb(8 20 14 / 15%), 0 2px 4px rgb(8 20 14 / 12%)),
+  (0 10px 20px rgb(8 20 14 / 15%), 0 3px 6px rgb(8 20 14 / 10%)),
+  (0 15px 25px rgb(8 20 14 / 15%), 0 5px 10px rgb(8 20 14 / 10%)),
+  (0 20px 40px rgb(8 20 14 / 20%))
 );
 
 $breakpoints: (

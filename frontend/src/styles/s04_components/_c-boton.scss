@@ -2,8 +2,11 @@
   // Tokens de diseño
   --boton-color-normal: var(--hg-sem-color-principal-5);
   --boton-color-normal-hover: var(--hg-sem-color-principal-4);
-  --boton-color-alternativa: var(--hg-sem-color-alternativo-3);
-  --boton-color-alternativa-hover: var(--hg-sem-color-alternativo-2);
+  --boton-color-alternativa: var(--hg-sem-color-alternativo-5);
+  --boton-color-alternativa-hover: var(--hg-sem-color-alternativo-6);
+  --boton-color-alternativa-texto-primaria: var(--hg-sem-color-texto-1);
+  --boton-color-alternativa-sin-fondo: var(--hg-sem-color-alternativo-3);
+  --boton-color-alternativa-sin-fondo-hover: var(--hg-sem-color-alternativo-2);
   --boton-color-peligrosa: var(--hg-sem-color-peligroso-5);
   --boton-color-peligrosa-hover: var(--hg-sem-color-peligroso-4);
   --boton-color-texto-primaria: var(--hg-sem-color-texto-invertido-9);
@@ -15,18 +18,18 @@
   --boton-subrayado-width: var(--hg-sys-width-2);
   --boton-font-family: var(--hg-sem-font-default);
   --boton-font-weight: var(--hg-sys-font-weight-medium);
-  --boton-font-size-m: var(--hg-sys-font-size-3);
+  --boton-font-size-m: var(--hg-sys-font-size-2);
   --boton-padding-vertical-m: var(--hg-sys-padding-2);
   --boton-padding-horizontal-m: var(--hg-sys-padding-3);
-  --boton-min-height-m: var(--hg-sys-width-11);
+  --boton-min-height-m: var(--hg-sys-width-8);
   --boton-padding-0: var(--hg-sys-padding-0); // 0px
   --boton-border-width: var(--hg-sys-width-1);
-  --boton-border-radius: var(--hg-sys-border-radius-5);
+  --boton-border-radius: var(--hg-sys-border-radius-2); // 6px
   --boton-outline-width: var(--hg-sys-width-2);
   --boton-sombra-primaria: var(--hg-sys-sombra-1);
   --boton-opacidad: var(--hg-sys-opacidad-2);
   --boton-opacidad-disabled: var(--hg-sys-opacidad-1);
-  --boton-interlineado: var(--hg-sys-interlineado-4);
+  --boton-interlineado: var(--hg-sys-interlineado-1);
   --boton-duracion: var(--hg-sys-duracion-1);
 
   // Estado privado
@@ -34,7 +37,8 @@
   --boton-privateState-color-hover: var(--boton-color-normal-hover);
   --boton-privateState-background-color: var(--boton-privateState-color);
   --boton-privateState-border-color: var(--boton-privateState-color);
-  --boton-privateState-text-color: var(--boton-color-texto-primaria);
+  --boton-privateState-primaria-texto: var(--boton-color-texto-primaria);
+  --boton-privateState-text-color: var(--boton-privateState-primaria-texto);
   --boton-privateState-box-shadow: var(--boton-sombra-primaria);
   --boton-privateState-font-size: var(--boton-font-size-m);
   --boton-privateState-padding-vertical: var(--boton-padding-vertical-m);
@@ -45,6 +49,7 @@
   --boton-privateState-pointer-events: auto;
   --boton-privateState-secundaria-borde: var(--boton-color-secundaria-borde);
   --boton-privateState-secundaria-texto: var(--boton-color-secundaria-texto);
+  --boton-privateState-terciaria-texto: var(--boton-privateState-color);
   --boton-privateState-text-decoration-line: none;
 
   min-height: var(--boton-privateState-min-height);
@@ -88,6 +93,14 @@
   &--funcion-alternativa {
     --boton-privateState-color: var(--boton-color-alternativa);
     --boton-privateState-color-hover: var(--boton-color-alternativa-hover);
+    --boton-privateState-primaria-texto: var(--boton-color-alternativa-texto-primaria);
+    --boton-privateState-secundaria-borde: var(--boton-color-alternativa-sin-fondo);
+    --boton-privateState-secundaria-texto: var(--boton-color-alternativa-sin-fondo);
+    --boton-privateState-terciaria-texto: var(--boton-color-alternativa-sin-fondo);
+
+    &:hover {
+      --boton-privateState-terciaria-texto: var(--boton-color-alternativa-sin-fondo-hover);
+    }
   }
 
   &--funcion-peligrosa {
@@ -100,7 +113,7 @@
   &--importancia-primaria {
     --boton-privateState-background-color: var(--boton-privateState-color);
     --boton-privateState-border-color: var(--boton-privateState-color);
-    --boton-privateState-text-color: var(--boton-color-texto-primaria);
+    --boton-privateState-text-color: var(--boton-privateState-primaria-texto);
     --boton-privateState-box-shadow: var(--boton-sombra-primaria);
   }
 
@@ -118,7 +131,7 @@
   &--importancia-terciaria {
     --boton-privateState-background-color: transparent;
     --boton-privateState-border-color: transparent;
-    --boton-privateState-text-color: var(--boton-privateState-color);
+    --boton-privateState-text-color: var(--boton-privateState-terciaria-texto);
     --boton-privateState-box-shadow: none;
 
     &:hover {

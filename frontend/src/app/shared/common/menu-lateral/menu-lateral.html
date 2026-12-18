@@ -12,4 +12,40 @@
       </a>
     </li>
   }
+
+  <li>
+    <button
+      type="button"
+      class="c-menu__item c-menu__item--grupo l-flex l-flex--align-items-center l-flex--gap-2"
+      [attr.aria-expanded]="disenoAbierto()"
+      aria-controls="menu-diseno"
+      (click)="alternarDiseno()"
+    >
+      <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" [nombre]="diseno.icono" />
+      <span class="l-flex__area l-flex__area--grow1">{{ diseno.etiqueta }}</span>
+      <hg-icono
+        class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo"
+        [nombre]="disenoAbierto() ? 'chevron_down' : 'chevron_right'"
+      />
+    </button>
+
+    @if (disenoAbierto()) {
+      <ul id="menu-diseno" class="l-flex l-flex--direction-column l-flex--gap-1">
+        @for (entrada of diseno.entradas; track entrada.ruta) {
+          <li>
+            <a
+              class="c-menu__item c-menu__item--sub l-flex l-flex--align-items-center"
+              routerLinkActive="c-menu__item--active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="coincidencia"
+              [routerLink]="diseno.rutaBase"
+              [fragment]="entrada.ruta"
+            >
+              <span>{{ entrada.etiqueta }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </li>
 </ul>

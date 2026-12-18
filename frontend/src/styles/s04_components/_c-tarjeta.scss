@@ -1,14 +1,16 @@
 // Una tarjeta: el contenedor blanco de bordes redondeados donde va, por ejemplo, un listado.
 // Solo se ve: la colocación de lo que lleva dentro se escribe en el HTML con clases l-*.
+// Lleva un borde fino y la sombra del nivel 2 (la de las tarjetas).
 // Ocupa el ancho disponible hasta un máximo y queda a la izquierda.
 .c-tarjeta {
   // Tokens de diseño
   --tarjeta-color-fondo: var(--hg-sem-color-fondo-9);
-  --tarjeta-border-radius: var(--hg-sys-border-radius-6); // 12px, como la ventana
+  --tarjeta-border-radius: var(--hg-sys-border-radius-4); // 12px, como la ventana
   --tarjeta-color-borde: var(--hg-sem-color-texto-8);
   --tarjeta-border-width: var(--hg-sys-width-1);
   --tarjeta-padding: var(--hg-sys-padding-4);
-  --tarjeta-max-width: var(--hg-sys-width-22); // 720px
+  --tarjeta-sombra: var(--hg-sys-sombra-2);
+  --tarjeta-max-width: var(--hg-sys-width-16); // 720px
 
   width: 100%;
   max-width: var(--tarjeta-max-width);
@@ -16,4 +18,5 @@
   border-radius: var(--tarjeta-border-radius);
   background-color: var(--tarjeta-color-fondo);
   border: var(--tarjeta-border-width) solid var(--tarjeta-color-borde);
+  box-shadow: var(--tarjeta-sombra);
 }

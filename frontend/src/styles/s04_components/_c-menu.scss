@@ -10,12 +10,13 @@
   --menu-color-foco: var(--hg-sem-color-principal-6);
   --menu-color-scroll: var(--hg-sem-color-texto-7);
   --menu-padding: var(--hg-sys-padding-3);
-  --menu-item-font-size: var(--hg-sys-font-size-3);
+  --menu-item-font-size: var(--hg-sys-font-size-2);
   --menu-item-font-weight: var(--hg-sys-font-weight-medium);
   --menu-item-font-weight-active: var(--hg-sys-font-weight-semibold);
-  --menu-item-min-height: var(--hg-sys-width-12);
+  --menu-item-min-height: var(--hg-sys-width-9);
   --menu-item-padding-horizontal: var(--hg-sys-padding-3);
-  --menu-item-border-radius: var(--hg-sys-border-radius-4);
+  --menu-item-padding-sub: var(--hg-sys-padding-6); // las entradas de un grupo van sangradas
+  --menu-item-border-radius: var(--hg-sys-border-radius-2);
   --menu-outline-width: var(--hg-sys-width-2);
   --menu-duracion: var(--hg-sys-duracion-1);
 
@@ -42,6 +43,19 @@
     color: var(--menu-privateState-item-color);
     background-color: var(--menu-privateState-item-background-color);
     transition: background-color var(--menu-duracion);
+
+    // El grupo es un botón: ocupa todo el ancho y sin el aspecto de botón del navegador
+    &--grupo {
+      width: 100%;
+      border: 0;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    &--sub {
+      padding-left: var(--menu-item-padding-sub);
+    }
 
     &:hover {
       --menu-privateState-item-background-color: var(--menu-color-item-hover-fondo);

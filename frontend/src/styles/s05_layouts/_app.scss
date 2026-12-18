@@ -6,8 +6,8 @@
 // un modificador dinámico con el ancho de la ventana, no un media query aquí).
 .l-app {
   // Tokens de diseño
-  --app-cabecera-height: var(--hg-sys-width-14);
-  --app-lateral-width: var(--hg-sys-width-16);
+  --app-cabecera-height: var(--hg-sys-width-10);
+  --app-lateral-width: var(--hg-sys-width-12);
   --app-cuerpo-padding-estrecho: var(--hg-sys-padding-3);
   --app-cuerpo-padding-ancho: var(--hg-sys-padding-5);
   --app-origen: var(--hg-sys-margin-0);

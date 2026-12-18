@@ -144,7 +144,7 @@ g merge-base --is-ancestor origin/develop "$rama" || fin "La rama $rama no tiene
 # 3. El commit del issue
 datos=$(issue_datos "$N" 2>&1) || { printf 'Ha fallado: gh issue view %s\n%s\n' "$N" "$datos"; exit 1; }
 IFS=$'\t' read -r _ _ etiquetas titulo <<< "$datos"
-case ",$etiquetas," in *,bug,*) tipo=fix ;; *) tipo=feat ;; esac
+case ",$etiquetas," in *,bug,*) tipo=fix ;; *,refactor,*) tipo=refactor ;; *) tipo=feat ;; esac
 asunto="$tipo(#$N): $titulo"
 if [ "$modo" = cambios ]; then
   printf 'RAMA\t%s\nASUNTO\t%s\n\nCommits:\n' "$rama" "$asunto"

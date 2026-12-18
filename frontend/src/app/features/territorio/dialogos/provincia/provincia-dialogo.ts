@@ -1,5 +1,5 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import { TAMANO_PAGINA } from '../../../../api/api';
+import { PAGE_SIZE } from '../../../../api/api';
 import { ComunidadApi } from '../../../../api/territorios/comunidad/comunidad-api';
 import { MunicipioApi } from '../../../../api/territorios/municipio/municipio-api';
 import { Municipio } from '../../../../api/territorios/municipio/municipio.model';
@@ -30,7 +30,7 @@ export class ProvinciaDialogo {
   protected readonly nombre = signal(this.provincia.nombre);
 
   // Todas las comunidades, para la lista del campo. Llegan después de crear el formulario.
-  private readonly comunidades = inject(ComunidadApi).listar();
+  private readonly comunidades = inject(ComunidadApi).list();
 
   protected readonly campos = [
     campoCodigo({ digitos: 2, valor: this.provincia.codigo }),
@@ -49,8 +49,8 @@ export class ProvinciaDialogo {
 
   // La primera página es la 0. Al cambiarla, los municipios se vuelven a pedir.
   protected readonly pagina = signal(0);
-  protected readonly tamanoPagina = TAMANO_PAGINA;
-  protected readonly municipios = inject(MunicipioApi).listarDeProvincia(() => this.id, this.pagina);
+  protected readonly tamanoPagina = PAGE_SIZE;
+  protected readonly municipios = inject(MunicipioApi).listByProvincia(() => this.id, this.pagina);
   // El total lo guarda el effect del constructor cuando llegan datos. Mientras se carga otra página
   // no hay datos y nadie lo toca, así que conserva el valor anterior y el paginador no se queda sin total (ADR-04).
   protected readonly total = signal(0);
@@ -85,8 +85,8 @@ export class ProvinciaDialogo {
 
   // La lista da el id como texto y la API lo quiere como número.
   protected readonly guardar = ({ codigo, nombre, comunidadId }: Record<string, string>) =>
-    this.provinciaApi.editar(this.id, { codigo, nombre, comunidadId: Number(comunidadId) });
-  protected readonly borrar = () => this.provinciaApi.borrar(this.id);
+    this.provinciaApi.update(this.id, { codigo, nombre, comunidadId: Number(comunidadId) });
+  protected readonly borrar = () => this.provinciaApi.delete(this.id);
   protected readonly confirmacionBorrado = () => ({
     titulo: 'Borrar provincia',
     mensaje: `¿Borrar la provincia "${this.nombre()}"?`,

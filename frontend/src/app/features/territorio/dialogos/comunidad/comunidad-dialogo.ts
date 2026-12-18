@@ -33,7 +33,7 @@ export class ComunidadDialogo {
     { ...campoNombre(this.comunidad.nombre), enTitulo: true },
   ];
 
-  protected readonly provincias = inject(ProvinciaApi).listarDeComunidad(() => this.id);
+  protected readonly provincias = inject(ProvinciaApi).listByComunidad(() => this.id);
   // Los municipios de una comunidad son la suma de los de cada una de sus provincias.
   // El campo sale vacío hasta que han llegado todas las respuestas, para no enseñar una suma a medias.
   private readonly totalMunicipios = signal(0);
@@ -54,7 +54,7 @@ export class ComunidadDialogo {
       }
       this.respuestasPendientes.set(this.provincias.value().length);
       const peticiones = this.provincias.value().map((provincia) =>
-        this.municipioApi.contarDeProvincia(provincia.id).subscribe({
+        this.municipioApi.countByProvincia(provincia.id).subscribe({
           next: (total) => this.totalMunicipios.update((suma) => suma + total),
           // Cada petición termina una vez, con su respuesta o con un error: si una falla, queda la suma de las demás
           error: () => this.respuestasPendientes.update((n) => n - 1),
@@ -95,8 +95,8 @@ export class ComunidadDialogo {
   }
 
   protected readonly guardar = ({ codigo, nombre }: Record<string, string>) =>
-    this.comunidadApi.editar(this.id, { codigo, nombre });
-  protected readonly borrar = () => this.comunidadApi.borrar(this.id);
+    this.comunidadApi.update(this.id, { codigo, nombre });
+  protected readonly borrar = () => this.comunidadApi.delete(this.id);
   protected readonly confirmacionBorrado = () => ({
     titulo: 'Borrar comunidad',
     mensaje: `¿Borrar la comunidad "${this.nombre()}"?`,

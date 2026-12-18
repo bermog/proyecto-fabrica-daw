@@ -15,7 +15,7 @@ export class ProvinciaFormularioService {
       titulo: 'Añadir provincia',
       campos: [campoCodigo({ digitos: 2, opcional: true }), campoNombre()],
       // Sin código no se manda: undefined no viaja en el JSON y lo genera la API.
-      guardar: ({ codigo, nombre }) => this.provinciaApi.crear({ codigo: codigo || undefined, nombre, comunidadId }),
+      guardar: ({ codigo, nombre }) => this.provinciaApi.create({ codigo: codigo || undefined, nombre, comunidadId }),
     });
   }
 }

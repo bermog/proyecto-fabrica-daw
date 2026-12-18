@@ -16,7 +16,7 @@ export class ComunidadListado {
   private readonly comunidadDialogoService = inject(ComunidadDialogoService);
   private readonly comunidadFormularioService = inject(ComunidadFormularioService);
 
-  protected readonly comunidades = this.comunidadApi.listar();
+  protected readonly comunidades = this.comunidadApi.list();
 
   // Al cerrarse el diálogo (se haya borrado o editado algo) se vuelve a pedir el listado.
   protected abrirComunidad(comunidad: Comunidad): void {

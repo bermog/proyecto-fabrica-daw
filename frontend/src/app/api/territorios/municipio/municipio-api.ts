@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Service, Signal } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { Pagina, TAMANO_PAGINA, URL_API } from '../../api';
+import { API_URL, PAGE_SIZE, Pagina } from '../../api';
 import { BaseCrud } from '../../base-crud';
 import { Municipio } from './municipio.model';
 
@@ -12,19 +12,19 @@ export class MunicipioApi extends BaseCrud<Municipio> {
   }
 
   // Pide una página de un solo municipio y se queda con el total que informa la API.
-  contarDeProvincia(id: number | undefined): Observable<number> {
+  countByProvincia(id: number | undefined): Observable<number> {
     return this.http
-      .get<Pagina<Municipio>>(`${URL_API}/provincias/${id}/municipios?page=0&size=1`)
+      .get<Pagina<Municipio>>(`${API_URL}/provincias/${id}/municipios?page=0&size=1`)
       .pipe(map((pagina) => pagina.page.totalElements));
   }
 
-  listarDeProvincia(id: () => number | undefined, pagina: Signal<number>) {
+  listByProvincia(id: () => number | undefined, pagina: Signal<number>) {
     return httpResource<Pagina<Municipio>>(() => {
-      const valor = id();
-      if (valor === undefined) {
+      const currentId = id();
+      if (currentId === undefined) {
         return undefined;
       }
-      return `${URL_API}/provincias/${valor}/municipios?page=${pagina()}&size=${TAMANO_PAGINA}`;
+      return `${API_URL}/provincias/${currentId}/municipios?page=${pagina()}&size=${PAGE_SIZE}`;
     });
   }
 }

@@ -35,7 +35,7 @@ $ARGUMENTS
 
 | Comando | Argumentos | Se lanza en | Qué hace | Modelo |
 |---|---|---|---|---|
-| `issue-create` | `"título" "descripción" [feature\|bug]` | Principal o worktree | Crea el issue (`feature` por defecto), lo asigna a quien lo crea, lo pone en *Todo* y da su número | principal |
+| `issue-create` | `"título" "descripción" [feature\|bug\|refactor]` | Principal o worktree | Crea el issue (`feature` por defecto), lo asigna a quien lo crea, lo pone en *Todo* y da su número | principal |
 | `issue-start` | `N` | Principal | Crea rama y worktree del issue `N` desde `develop`, enlaza la rama al issue y pasa la tarjeta a *In Progress* | principal |
 | `update` | — | Principal (en `develop`) o worktree del issue | En la principal, avanza `develop` hasta `origin/develop` (solo fast-forward). En el worktree, pone al día `develop` si hace falta y lo fusiona en la rama; los conflictos se resuelven uno a uno con el usuario | principal |
 | `commit` | — | Worktree del issue | Un commit por cada cosa hecha, agrupando por intención, y push | principal |
@@ -74,7 +74,7 @@ Ejemplos: `issue-create "Alta de clientes" "Formulario de alta con nombre, NIF y
 4. Completa los argumentos que falten:
    - `issue-create`, en dos pasos (en un menú no se puede a la vez elegir y escribir):
      1. **Texto libre, sin menú**: si aún no los ha dicho, escribe solo `Escribe el título del issue y, en la línea siguiente, su descripción.` y termina el turno. Cuando responda, la primera línea es el título y el resto la descripción; sigue en este paso.
-     2. **Menú del tipo**: `AskUserQuestion` con dos opciones, `feature` y `bug`; pon primero, con «(Recomendada)», la que encaje con el texto (un fallo o error → `bug`; si no, `feature`).
+     2. **Menú del tipo**: `AskUserQuestion` con tres opciones, `feature`, `bug` y `refactor`; pon primero, con «(Recomendada)», la que encaje con el texto (un fallo o error → `bug`; un cambio interno sin alterar el comportamiento, como renombrar o reorganizar → `refactor`; si no, `feature`).
      Luego lanza `issue-create "<título>" "<descripción>" <tipo>`. **MUST NOT** pedir el título ni la descripción por «Other» ni mezclarlos con el tipo en una misma pregunta.
    - `issue-start` / `issue-finish`: con un solo número sugerido, úsalo; con varios, pregunta cuál.
 5. Si lo elegido es `issue-finish`, `issue-start` o `publish` y estás en un worktree, primero vuelve a la carpeta principal como dice «Cambio de carpeta» (`ExitWorktree` y, si no basta, `EnterWorktree` a `MAIN`) y sigue. Con `commit` desde la carpeta principal, igual: di en qué worktree lanzarlo y **STOP**. `update` sí se lanza desde la carpeta principal.
@@ -154,7 +154,7 @@ Para usar la skill en un proyecto, copia esta carpeta a `<repo>/.claude/skills/d
 
 - `origin` en GitHub y `gh` autenticado con el scope `project` (`gh auth refresh -s project`).
 - Ramas `develop` y `main` en `origin`.
-- Etiquetas `feature` y `bug`.
+- Etiquetas `feature`, `bug` y `refactor`.
 - Un único Project vinculado al repositorio, con el campo `Status` (*Todo*, *In Progress*, *Done*).
 - `.gitignore` con lo que no se sube nunca: `.env*`, `plan_*.md`, `review.md` y cualquier secreto.
 

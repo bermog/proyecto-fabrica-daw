@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Service } from '@angular/core';
-import { URL_API } from '../../api';
+import { API_URL } from '../../api';
 import { BaseCrud } from '../../base-crud';
 import { Provincia } from './provincia.model';
 
@@ -10,13 +10,13 @@ export class ProvinciaApi extends BaseCrud<Provincia> {
     super('provincias');
   }
 
-  listarDeComunidad(id: () => number | undefined) {
+  listByComunidad(id: () => number | undefined) {
     return httpResource<Provincia[]>(() => {
-      const valor = id();
-      if (valor === undefined) {
+      const currentId = id();
+      if (currentId === undefined) {
         return undefined;
       }
-      return `${URL_API}/comunidades/${valor}/provincias`;
+      return `${API_URL}/comunidades/${currentId}/provincias`;
     });
   }
 }

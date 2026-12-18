@@ -15,7 +15,7 @@ export class MunicipioFormularioService {
       titulo: 'Añadir municipio',
       campos: [campoCodigo({ digitos: 5, opcional: true }), campoNombre()],
       // Sin código no se manda: undefined no viaja en el JSON y lo genera la API.
-      guardar: ({ codigo, nombre }) => this.municipioApi.crear({ codigo: codigo || undefined, nombre, provinciaId }),
+      guardar: ({ codigo, nombre }) => this.municipioApi.create({ codigo: codigo || undefined, nombre, provinciaId }),
     });
   }
 }

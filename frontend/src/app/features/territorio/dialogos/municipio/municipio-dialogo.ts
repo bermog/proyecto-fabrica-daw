@@ -20,11 +20,11 @@ export class MunicipioDialogo {
   protected readonly nombre = signal(this.municipio.nombre);
 
   // Todas las provincias, para la lista del campo. Llegan después de crear el formulario.
-  private readonly provincias = inject(ProvinciaApi).listar();
+  private readonly provincias = inject(ProvinciaApi).list();
   // El diálogo de la plantilla, para leer la provincia que se está eligiendo en la lista.
   private readonly dialogo = viewChild(DialogoEdicion);
   // La comunidad se pide cuando ya han llegado las provincias, que son las que saben su id.
-  private readonly comunidad = inject(ComunidadApi).leer(() => this.idDeComunidad());
+  private readonly comunidad = inject(ComunidadApi).get(() => this.idDeComunidad());
 
   constructor() {
     const id = this.municipio.id;
@@ -73,8 +73,8 @@ export class MunicipioDialogo {
 
   // La lista da el id como texto y la API lo quiere como número.
   protected readonly guardar = ({ codigo, nombre, provinciaId }: Record<string, string>) =>
-    this.municipioApi.editar(this.id, { codigo, nombre, provinciaId: Number(provinciaId) });
-  protected readonly borrar = () => this.municipioApi.borrar(this.id);
+    this.municipioApi.update(this.id, { codigo, nombre, provinciaId: Number(provinciaId) });
+  protected readonly borrar = () => this.municipioApi.delete(this.id);
   protected readonly confirmacionBorrado = () => ({
     titulo: 'Borrar municipio',
     mensaje: `¿Borrar el municipio "${this.nombre()}"?`,

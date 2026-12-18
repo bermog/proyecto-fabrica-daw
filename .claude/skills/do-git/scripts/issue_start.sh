@@ -5,7 +5,7 @@
 # Escribe el mensaje fijo.
 # Precondiciones (en orden): número dado; carpeta principal en develop; sin cambios sin
 # commit; develop sin commits propios; no hay rama ni worktree del issue (o viene de un
-# issue-start cortado); issue abierto; etiqueta feature o bug; issue en el Project.
+# issue-start cortado); issue abierto; etiqueta feature, bug o refactor; issue en el Project.
 set -uo pipefail
 source "$(dirname "$0")/comun.sh" "$1"
 N="${2:-}"
@@ -58,8 +58,8 @@ fi
 datos=$(issue_datos "$N" 2>/dev/null) || fin "El issue #$N no existe o está cerrado"
 IFS=$'\t' read -r e_issue url etiquetas titulo <<< "$datos"
 [ "$e_issue" = OPEN ] || fin "El issue #$N no existe o está cerrado"
-case ",$etiquetas," in *,feature,*|*,bug,*) ;; *)
-  fin "El issue #$N no tiene etiqueta feature ni bug: gh issue edit $N --add-label feature y vuelve a lanzar issue-start" ;;
+case ",$etiquetas," in *,feature,*|*,bug,*|*,refactor,*) ;; *)
+  fin "El issue #$N no tiene etiqueta feature, bug ni refactor: gh issue edit $N --add-label feature y vuelve a lanzar issue-start" ;;
 esac
 t=$(tarjeta "$N") || fin "$t"
 [ -n "$estado" ] || estado=$(printf '%s' "$t" | cut -d' ' -f3-)

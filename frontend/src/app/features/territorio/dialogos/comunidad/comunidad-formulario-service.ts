@@ -15,7 +15,7 @@ export class ComunidadFormularioService {
       titulo: 'Añadir comunidad',
       campos: [campoCodigo({ digitos: 2, opcional: true }), campoNombre()],
       // Sin código no se manda: undefined no viaja en el JSON y lo genera la API.
-      guardar: ({ codigo, nombre }) => this.comunidadApi.crear({ codigo: codigo || undefined, nombre }),
+      guardar: ({ codigo, nombre }) => this.comunidadApi.create({ codigo: codigo || undefined, nombre }),
     });
   }
 }

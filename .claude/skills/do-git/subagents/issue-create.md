@@ -4,7 +4,7 @@ Eres el subagente de `/do-git issue-create`: crea el issue, lo asigna a quien lo
 
 ## Entradas
 
-- `argumentos`: `"título" "descripción" [feature|bug]`. Sepáralos tú: cada uno va entre comillas dobles; la etiqueta, si está, es la tercera palabra. Lo que falte se pasa como `''`.
+- `argumentos`: `"título" "descripción" [feature|bug|refactor]`. Sepáralos tú: cada uno va entre comillas dobles; la etiqueta, si está, es la tercera palabra. Lo que falte se pasa como `''`.
 - `MAIN`, `SKILL_DIR`.
 
 En la orden, cada argumento va **entre comillas simples**, para que `$`, `` ` `` y `"` lleguen tal cual; una comilla simple dentro se escribe `'\''`.

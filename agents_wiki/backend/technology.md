@@ -29,7 +29,7 @@ La lista es el diseño del backend. [backend/pom.xml](/backend/pom.xml) no tiene
 
 Ejecuta cada comando desde `backend/`, con un JDK 25 como `JAVA_HOME`.
 
-- `mvn package`: compila y empaqueta. El backend no tiene tests, según [Tests](testing.md#tipos-de-test).
+- `mvn package`: compila, pasa los tests unitarios y los de arquitectura de `ArchitectureArchTest`, y empaqueta. Falla si un test falla, según [Tests](testing.md#tipos-de-test).
 - `docker compose up -d --build`, desde la raíz del repositorio: arranca el backend con MariaDB, según [Despliegue](../common/deployment.md#arrancar-en-local).
 - `mvn org.pitest:pitest-maven:mutationCoverage`: los tests de mutación sobre el dominio y los use cases. El `pom.xml` no configura Pitest.
 

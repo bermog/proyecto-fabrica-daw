@@ -87,10 +87,10 @@ En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funci
 - [x] Quitar json-server: la carpeta `frontend/json-server`, el script `api`, la dependencia y `proxy.conf.json`.
 - [x] El CRUD funciona de punta a punta en local, con los errores del backend mostrados al usuario.
 
-### [ ] Tarea 7: tests del backend (`territorios-tests`), Damian
+### [x] Tarea 7: tests del backend (`territorios-tests`), Damian, #11
 
-- [ ] Tests unitarios, con JUnit 5 y Mockito, de los modelos y casos de uso de `territorios`.
-- [ ] Tests de arquitectura, con ArchUnit: `ArchitectureTest`, `LayerArchitectureTest` y las reglas de `ConventionArchitectureTest` que ya tienen clases que comprobar.
+- [x] Tests unitarios, con JUnit 5 y Mockito, de los modelos y casos de uso de `territorios`.
+- [x] Tests de arquitectura, con ArchUnit: `ArchitectureTest`, `LayerArchitectureTest` y las reglas de `ConventionArchitectureTest` que ya tienen clases que comprobar.
 
 **Nota:** las reglas de ArchUnit fallan si no encuentran clases que comprobar. Las de paquetes que aún no existen (`security`, `storage`, `client`, `messaging`, eventos, `persistence/dto`) se añaden en el sprint en que aparece su primer paquete.
 

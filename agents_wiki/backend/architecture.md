@@ -4,7 +4,7 @@ description: Los 8 módulos de negocio del monolito modular más shared, las cap
 
 # Arquitectura del backend
 
-El backend es un monolito modular con arquitectura limpia dentro de cada módulo. El detalle de cada módulo está en [Monolito modular](modular-monolith.md), la plantilla de paquetes en [Plantilla de un módulo](module-structure.md), las decisiones están en [las decisiones del backend](ADR.md), y las reglas se comprueban con tests de arquitectura. El backend no tiene esos tests, según [Tests](testing.md#tipos-de-test), así que ninguna regla se comprueba en el build.
+El backend es un monolito modular con arquitectura limpia dentro de cada módulo. El detalle de cada módulo está en [Monolito modular](modular-monolith.md), la plantilla de paquetes en [Plantilla de un módulo](module-structure.md), las decisiones están en [las decisiones del backend](ADR.md), y las reglas se comprueban en cada `mvn package` con los tests de arquitectura de [ArchitectureArchTest](/backend/src/test/java/com/hg/factory/ArchitectureArchTest.java), según [Tests](testing.md#tests-de-arquitectura).
 
 ## Carpetas
 
@@ -34,7 +34,7 @@ Cada módulo sigue la [plantilla de un módulo](module-structure.md):
 - `dto`: los DTOs públicos del módulo, expuestos con `@NamedInterface("dto")`.
 - `internal.application`: `XxxModuleImpl`, los use cases en `usecase` con sus implementaciones en `usecase.impl` y sus DTOs en `usecase.dto`, y `mapper` con los `XxxUseCaseMapper` y, solo para un resumen público sin `XxxUseCaseMapper` del mismo nombre, los `XxxSummaryMapper`. Cuando el módulo los necesita, también `client` (interfaces de sistemas externos), `event` (eventos internos), `listener` (reacciones a eventos de otros módulos) y `storage` (solo `catalogo`).
 - `internal.controller`: los controllers REST, `api` con las interfaces y `dto` con los DTOs, ambos generados desde OpenAPI en target/generated-sources, `handler`, `mapper` y `pdf` (solo `ventas`). En `pdf`, `FacturaPdfRenderer` y `AlbaranPdfRenderer` construyen el PDF con OpenPDF, con párrafos y tablas desde Java, a partir de `FacturaResult` y `AlbaranResult`: solo dan formato y no consultan nada. El controller responde con el content type application/pdf y `Content-Disposition: attachment`.
-- `internal.domain`: solo `model`, `service` y `repository`. Los value objects van en `model.vo`. No tiene DTOs ni mappers, y no depende de `application` ni de MapStruct (ADR-12).
+- `internal.domain`: solo `model`, `service`, `repository` y `exception`, con los errores de negocio del módulo según [Errores](#errores). Los value objects van en `model.vo`. No tiene DTOs ni mappers, y no depende de `application` ni de MapStruct (ADR-12).
 - `internal.persistence`: `entity`, `dto` para las projections, `repository.impl`, `repository.dao` y `mapper`.
 - Solo donde hacen falta: `internal.client` (llamadas HTTP al Transporte, al Banco y al Proveedor), `internal.messaging` (RabbitMQ), `internal.storage` (fotos en disco, solo `catalogo`) e `internal.security` (solo `usuarios`).
 

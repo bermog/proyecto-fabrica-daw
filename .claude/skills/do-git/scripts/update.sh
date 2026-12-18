@@ -2,7 +2,8 @@
 # Uso: update.sh <D>
 # /do-git update, según dónde se lance:
 #   carpeta principal en develop: pone develop al día con origin/develop (solo fast-forward).
-#   worktree de un issue: fusiona el develop local, ya al día, en la rama del issue.
+#   worktree de un issue: pone al día develop si hace falta y lo fusiona en la rama
+#   con un commit de merge (--no-ff, también con merge.ff=only).
 # Si hay un merge a medias de un conflicto anterior, lo termina si no quedan marcas.
 # Escribe el mensaje fijo.
 set -uo pipefail
@@ -66,18 +67,19 @@ sucio=$(w status --porcelain | cut -c4- | lista)
 [ -z "$sucio" ] || fin "Hay cambios sin commit: $sucio. Haz /do-git commit y vuelve a lanzar update"
 
 hacer w fetch --prune
-[ -z "$(w log --oneline develop..origin/develop)" ] || fin "develop local no está al día. Lanza /do-git update en la carpeta principal ($MAIN) y vuelve aquí"
+if [ -n "$(w log --oneline develop..origin/develop)" ]; then
+  [ "$(g branch --show-current)" = develop ] && [ -z "$(g status --porcelain)" ] \
+    || fin "develop local no está al día y la carpeta principal ($MAIN) no está limpia en develop. Déjala así y vuelve a lanzar /do-git update"
+  hacer g merge --ff-only origin/develop
+fi
 
 entran=$(w log --oneline --no-merges HEAD..develop)
 [ -n "$entran" ] || fin "La rama $rama ya tenía todo develop"
 
-if ! out=$(w merge --no-edit develop 2>&1); then
+if ! out=$(w merge --no-ff --no-edit develop 2>&1); then
   conflicto=$(w diff --name-only --diff-filter=U)
-  [ -n "$conflicto" ] || { printf 'Ha fallado: git merge --no-edit develop\n%s\n' "$out"; exit 1; }
-  printf 'Conflicto al traer develop a la rama %s.\nFicheros en conflicto:\n' "$rama"
-  printf '%s\n' "$conflicto" | sed 's/^/  /'
-  printf 'Resuélvelos en el worktree: deja cada fichero como tiene que quedar y quita las marcas <<<<<<< ======= >>>>>>>.\n'
-  printf 'Después vuelve a lanzar /do-git update: él termina el merge.\n'
+  [ -n "$conflicto" ] || { printf 'Ha fallado: git merge --no-ff --no-edit develop\n%s\n' "$out"; exit 1; }
+  printf 'CONFLICTO\n%s\n' "$conflicto"
   exit 0
 fi
 hacer w push

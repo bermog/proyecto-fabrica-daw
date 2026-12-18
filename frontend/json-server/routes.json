@@ -1,5 +1,0 @@
-{
-  "/api/comunidades/:id/provincias": "/provincias?comunidadId=:id",
-  "/api/provincias/:id/municipios": "/municipios?provinciaId=:id",
-  "/api/*": "/$1"
-}

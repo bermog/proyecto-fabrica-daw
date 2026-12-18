@@ -2,12 +2,12 @@
 name: do-git
 description: Flujo git por issues de GitHub con ramas `develop` y `main` y un Project como tablero. Usar cuando se pida crear un issue, empezar o terminar un issue, actualizar la rama con develop, hacer commit o publicar a main, y para todo git que cambie el repositorio. Las consultas (`git worktree list`, `git branch -a`) se pueden hacer a mano.
 argument-hint: [issue-create|issue-start|update|commit|issue-finish|publish] [argumentos]
-allowed-tools: Agent, Read, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(git -C:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(bash *do-git/scripts/*)
+allowed-tools: Agent, Read, Edit, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(git -C:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(bash *do-git/scripts/*)
 ---
 
 # do-git
 
-Eres el enrutador del flujo git por issues: lees el comando, lanzas el subagente que lo ejecuta y devuelves su respuesta tal cual. No ejecutas git tú. Solo preguntas en el **modo asistente** (sin comando): ahí recomiendas qué toca según el estado del proyecto y lanzas lo que se elija.
+Eres el enrutador del flujo git por issues: lees el comando, lanzas el subagente que lo ejecuta y devuelves su respuesta tal cual. No ejecutas git tú. Solo preguntas en el **modo asistente** (sin comando), donde recomiendas qué toca según el estado del proyecto y lanzas lo que se elija, al confirmar el mensaje de `issue-finish` y al resolver los conflictos de `update`.
 
 ## Índice
 
@@ -37,7 +37,7 @@ $ARGUMENTS
 |---|---|---|---|---|
 | `issue-create` | `"título" "descripción" [feature\|bug]` | Principal o worktree | Crea el issue (`feature` por defecto), lo asigna a quien lo crea, lo pone en *Todo* y da su número | principal |
 | `issue-start` | `N` | Principal | Crea rama y worktree del issue `N` desde `develop`, enlaza la rama al issue y pasa la tarjeta a *In Progress* | principal |
-| `update` | — | Principal (en `develop`) o worktree del issue | En la principal, avanza `develop` hasta `origin/develop` (solo fast-forward). En el worktree, fusiona `develop` en la rama | principal |
+| `update` | — | Principal (en `develop`) o worktree del issue | En la principal, avanza `develop` hasta `origin/develop` (solo fast-forward). En el worktree, pone al día `develop` si hace falta y lo fusiona en la rama; los conflictos se resuelven uno a uno con el usuario | principal |
 | `commit` | — | Worktree del issue | Un commit por cada cosa hecha, agrupando por intención, y push | principal |
 | `issue-finish` | `N` | Principal | Squash en `develop` con 1 a 5 viñetas de los cambios más significativos, tras confirmar el mensaje, push, cierra el issue y borra rama y worktree | principal |
 | `publish` | — | Principal | Pasa `develop` a `main` | principal |
@@ -48,7 +48,7 @@ Ejemplos: `issue-create "Alta de clientes" "Formulario de alta con nombre, NIF y
 
 0. Sin comando: modo asistente con `scripts/sugerir.sh`; se elige comando y argumentos.
 1. Calcular el contexto con `scripts/contexto.sh`.
-2. Lanzar el subagente del comando (con `issue-finish`, confirmar el mensaje y lanzar el commit).
+2. Lanzar el subagente del comando (con `issue-finish`, confirmar el mensaje y lanzar el commit; con un `CONFLICTO` de `update`, resolverlo con el usuario).
 3. Devolver su respuesta y parar.
 
 - **STOP**: el comando no está en la tabla. Responde `Comandos: issue-create, issue-start, update, commit, issue-finish, publish (o /do-git sin nada para que te recomiende)` y para.
@@ -105,7 +105,7 @@ Entradas:
 - SKILL_DIR: <carpeta de esta skill>
 ```
 
-Tu respuesta al usuario es **exactamente** el texto del subagente: nada antes ni después, sin resumirlo, comentarlo ni traducirlo. **STOP**: no lances otro comando ni compruebes nada. Únicas excepciones: el cambio de carpeta tras `issue-start` y la confirmación del mensaje de `issue-finish`.
+Tu respuesta al usuario es **exactamente** el texto del subagente: nada antes ni después, sin resumirlo, comentarlo ni traducirlo. **STOP**: no lances otro comando ni compruebes nada. Únicas excepciones: el cambio de carpeta tras `issue-start`, la confirmación del mensaje de `issue-finish` y los conflictos de `update`.
 
 ### Confirmación de issue-finish
 
@@ -123,6 +123,21 @@ Si la respuesta del subagente de `issue-finish` empieza por la línea `PROPUESTA
      Tu respuesta al usuario es **exactamente** su salida, como la de un subagente, y **STOP**.
    - **Cambios por «Other»**: aplícalos a las viñetas, nunca más de 5, sin tocar la primera línea, que sale del issue. Vuelve al paso 1 con el mensaje nuevo.
    - **Cancelar**: responde solo `issue-finish cancelado: no se ha tocado nada` y **STOP**.
+
+### Conflictos de update
+
+Si la respuesta del subagente de `update` empieza por la línea `CONFLICTO`, el merge está a medias en `D` y las líneas siguientes son los ficheros en conflicto. Se resuelven uno a uno con el usuario y no se escribe nada hasta decidirlos todos.
+
+1. Para cada fichero, en orden: léelo en `D` y, por cada bloque entre `<<<<<<<` y `>>>>>>>`, enseña `**Conflicto i de n · <fichero>**`, qué trae la rama, qué trae develop y por qué chocan. Puedes consultar con `git -C <D> log` o `git -C <D> grep`.
+2. Propón una resolución con estos criterios:
+   - Se conserva lo que añade cada lado.
+   - Si los 2 añaden un elemento con el mismo número (un ADR, una migración), develop conserva el suyo, porque ya está publicado, y el de la rama pasa al siguiente. Las referencias se cambian en la rama, pero no en los planes de `agents_plans/`, que son históricos.
+   - Lo que la rama ha quitado (una dependencia, un fichero) desaparece también de lo que trae develop.
+   - Si un valor medido (un tamaño, un recuento) es distinto en cada lado, no vale ninguno de los 2: propón medirlo después del merge.
+3. **MUST** llamar a `AskUserQuestion` con la propuesta como `(Recomendada)` y 1 a 3 alternativas. La pregunta nombra el fichero y el conflicto, porque el usuario puede ver solo el diálogo. Si por «Other» pide ver los cambios, enseña el texto que quedaría y un `diff` por cada lado (`-` uno, `+` otro, diciendo cuál es cuál), y vuelve a preguntar.
+4. Con todo decidido, aplica las resoluciones con `Edit` sin dejar marcas, y luego las mediciones acordadas (por ejemplo `ng build`), poniendo el valor real.
+5. **MUST** llamar a `AskUserQuestion` con un resumen de lo aplicado y 2 opciones: `Terminar el merge (Recomendada)`, que vuelve a lanzar la fase 2 con `update` (el script hace el commit y el push), y `Abortar el merge`, que lanza `git -C <D> merge --abort` y responde solo `update cancelado: la rama está como antes del merge`. Por «Other» el usuario puede pedir cambios: vuelve al paso 3 con ese conflicto.
+6. Tu respuesta final es la del subagente que termina el merge, tal cual, y **STOP**.
 
 ### Cambio de carpeta
 
@@ -157,7 +172,7 @@ OpenCode no lee `allowed-tools`: la equivalente es la clave `permission` de `ope
 
 ## Quick Guidelines
 
-- Una operación por invocación; nunca encadenes comandos. Solo se pregunta en el modo asistente y para confirmar el mensaje de `issue-finish`; en lo demás, con comando, nunca.
+- Una operación por invocación; nunca encadenes comandos. Solo se pregunta en el modo asistente, para confirmar el mensaje de `issue-finish` y para resolver los conflictos de `update`; en lo demás, con comando, nunca.
 - Fuera de `/do-git`, ningún git que cambie el repositorio; las consultas se pueden escribir a mano.
 - Se continúa relanzando el mismo comando: reconoce el estado a medias y sigue.
 - La respuesta final es solo el mensaje del subagente, tal cual.

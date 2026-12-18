@@ -92,6 +92,7 @@ graph TD
 - `internal.application` e `internal.domain` nunca usan los adaptadores: controller, persistence, client, messaging, storage.
 - `internal.domain` no usa ninguna otra capa, ni JPA, Spring Data o Hibernate. De `shared` solo usa `shared.domain` y `shared.exception`.
 - Solo `application.usecase` y `application.mapper` usan los DTOs públicos de otros módulos. El use case pasa al dominio valores, value objects o modelos. `XxxModuleImpl` y los listeners delegan en los use cases (ADR-05). Un DTO público nunca contiene un DTO de otro módulo: `PedidoSummary` guarda `municipioId`, no un `MunicipioSummary`.
+- Dentro de un módulo, una respuesta lleva a su padre con el `XxxResult` y el `XxxResponse` del padre, un `XxxSummary` lleva el `XxxSummary` de su padre, y la petición solo su id (ADR-27).
 - Las interfaces de `application.client` reciben y devuelven DTOs de `application.usecase.dto`. `client.impl` y `client.mapper` los traducen, así que `application` no depende de `client`.
 
 ### Modelos y use cases

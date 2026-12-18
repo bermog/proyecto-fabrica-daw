@@ -1,16 +1,17 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
-import { ComunidadApi } from '../../../../api/territorios/comunidad/comunidad-api';
 import { MunicipioApi } from '../../../../api/territorios/municipio/municipio-api';
 import { Municipio } from '../../../../api/territorios/municipio/municipio.model';
 import { ProvinciaApi } from '../../../../api/territorios/provincia/provincia-api';
+import { Provincia } from '../../../../api/territorios/provincia/provincia.model';
+import { ValoresFormulario } from '../../../../shared/ui/componentes/formulario/formulario';
 import { DatoEdicion, DialogoEdicion, EntidadEdicion } from '../../../../shared/ui/dialogos/edicion/dialogo-edicion';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { campoCodigo, campoNombre, campoProvincia } from '../campos-formulario-territorio';
 
-// Sin municipio, el diálogo es para crear uno. Con `provinciaId` sale con esa provincia elegida.
+// Sin municipio, el diálogo es para crear uno. Con `provincia` sale con esa provincia elegida.
 export interface DatosMunicipioDialogo {
   municipio?: Municipio;
-  provinciaId?: number;
+  provincia?: Provincia;
 }
 
 @Component({
@@ -31,8 +32,6 @@ export class MunicipioDialogo {
   private readonly provincias = inject(ProvinciaApi).list();
   // El diálogo de la plantilla, para leer la provincia que se está eligiendo en la lista.
   private readonly dialogo = viewChild(DialogoEdicion);
-  // La comunidad se pide cuando ya han llegado las provincias, que son las que saben su id.
-  private readonly comunidad = inject(ComunidadApi).get(() => this.idDeComunidad());
 
   // Sin código al crear: lo genera la API.
   protected readonly campos = [
@@ -41,10 +40,7 @@ export class MunicipioDialogo {
     // Detrás de la comunidad (alFinal): la comunidad bajo el código (1 columna) y la provincia bajo el nombre (4).
     // Es igual se abra desde su página o desde su provincia.
     {
-      ...campoProvincia(
-        () => this.opcionesProvincia(),
-        String(this.municipio?.provinciaId ?? this.datosDialogo.provinciaId ?? ''),
-      ),
+      ...campoProvincia(() => this.listaProvincias(), this.municipio?.provincia ?? this.datosDialogo.provincia),
       columnas: 4 as const,
       alFinal: true,
     },
@@ -54,36 +50,23 @@ export class MunicipioDialogo {
   ];
 
   // Lista vacía mientras las provincias no han llegado.
-  private opcionesProvincia() {
+  private listaProvincias(): Provincia[] {
     if (!this.provincias.hasValue()) {
       return [];
     }
-    return this.provincias.value().map((p) => ({ valor: String(p.id), texto: p.nombre }));
+    return this.provincias.value();
   }
 
-  // La comunidad de la provincia elegida en la lista. Sin valor mientras no han llegado las provincias
-  // o no hay ninguna elegida: la petición de la comunidad espera.
-  private idDeComunidad(): number | undefined {
-    if (!this.provincias.hasValue()) {
-      return undefined;
-    }
-    const elegida = this.dialogo()?.valor('provinciaId');
-    return this.provincias.value().find((p) => String(p.id) === elegida)?.comunidadId;
-  }
-
-  // Vacío mientras la petición no ha llegado.
   private nombreDeComunidad(): string {
-    if (!this.comunidad.hasValue()) {
-      return '';
-    }
-    return this.comunidad.value().nombre;
+    const elegida = this.dialogo()?.valor('provincia') as Provincia | null | undefined;
+    return elegida?.comunidad.nombre ?? '';
   }
 
-  // La lista da el id como texto y la API lo quiere como número.
   // Sin código no se manda: undefined no viaja en el JSON y lo genera la API.
-  protected readonly crear = ({ codigo, nombre, provinciaId }: Record<string, string>) =>
-    this.municipioApi.create({ codigo: codigo || undefined, nombre, provinciaId: Number(provinciaId) });
-  protected readonly editar = (id: number, { codigo, nombre, provinciaId }: Record<string, string>) =>
-    this.municipioApi.update(id, { codigo, nombre, provinciaId: Number(provinciaId) });
+  protected readonly crear = (valores: ValoresFormulario) => {
+    const municipio = valores as Municipio;
+    return this.municipioApi.create({ ...municipio, codigo: municipio.codigo || undefined });
+  };
+  protected readonly editar = (id: number, valores: ValoresFormulario) => this.municipioApi.update(id, valores as Municipio);
   protected readonly borrar = (id: number) => this.municipioApi.delete(id);
 }

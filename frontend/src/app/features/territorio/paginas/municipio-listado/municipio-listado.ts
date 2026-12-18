@@ -1,9 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { PAGE_SIZE_LISTADO } from '../../../../api/api';
-import { ComunidadApi } from '../../../../api/territorios/comunidad/comunidad-api';
 import { MunicipioApi } from '../../../../api/territorios/municipio/municipio-api';
 import { Municipio } from '../../../../api/territorios/municipio/municipio.model';
-import { ProvinciaApi } from '../../../../api/territorios/provincia/provincia-api';
 import { Boton } from '../../../../shared/ui/componentes/boton/boton';
 import { Columna } from '../../../../shared/ui/componentes/columna/columna';
 import { Paginador } from '../../../../shared/ui/componentes/paginador/paginador';
@@ -12,8 +10,8 @@ import { Orden } from '../../../../shared/ui/componentes/tabla/orden';
 import { FuenteFilas, Tabla } from '../../../../shared/ui/componentes/tabla/tabla';
 import { MunicipioDialogoService } from '../../dialogos/municipio/municipio-dialogo-service';
 
-// Una fila de la tabla: el municipio y los nombres de su provincia y su comunidad.
-export type MunicipioFila = Municipio & { provincia: string; comunidad: string };
+// Una fila de la tabla: el municipio y los nombres de su provincia y su comunidad, que la tabla lee como un campo más.
+export type MunicipioFila = Municipio & { nombreProvincia: string; nombreComunidad: string };
 
 // Todos los municipios (unos 8.100), por páginas, con su provincia y su comunidad.
 @Component({
@@ -30,34 +28,25 @@ export class MunicipioListado {
   protected readonly total = totalPaginado(this.municipios, this.pagina);
   protected readonly filasMinimas = filasMinimasDe(this.total, this.tamanoPagina);
 
-  // La API solo da el id de la provincia. Las provincias (unas 52) y las comunidades (unas 19) se piden una vez y
-  // se cruzan aquí. Cuando la API mande los padres dentro de cada municipio (T12), esto sobra.
-  private readonly provincias = inject(ProvinciaApi).list();
-  private readonly comunidades = inject(ComunidadApi).list();
-
   // Preparado para T21: la tabla emite el orden y la página lo guarda. Todavía no se manda a la API
   // (`sort` de GET /api/municipios no existe), así que no se usa en la petición.
   protected readonly orden = signal<Orden | null>(null);
 
   private readonly filasCompletas = computed<MunicipioFila[]>(() => {
-    if (!this.municipios.hasValue() || !this.provincias.hasValue() || !this.comunidades.hasValue()) {
+    if (!this.municipios.hasValue()) {
       return [];
     }
-    const comunidades = new Map(this.comunidades.value().map((c) => [c.id, c.nombre]));
-    const provincias = new Map(
-      this.provincias.value().map((p) => [p.id, { nombre: p.nombre, comunidad: comunidades.get(p.comunidadId) ?? '' }]),
-    );
     return this.municipios.value().content.map((m) => ({
       ...m,
-      provincia: provincias.get(m.provinciaId)?.nombre ?? '',
-      comunidad: provincias.get(m.provinciaId)?.comunidad ?? '',
+      nombreProvincia: m.provincia.nombre,
+      nombreComunidad: m.provincia.comunidad.nombre,
     }));
   });
 
   protected readonly filas: FuenteFilas<MunicipioFila> = {
-    hasValue: () => this.municipios.hasValue() && this.provincias.hasValue() && this.comunidades.hasValue(),
+    hasValue: () => this.municipios.hasValue(),
     value: () => this.filasCompletas(),
-    error: () => this.municipios.error() ?? this.provincias.error() ?? this.comunidades.error(),
+    error: () => this.municipios.error(),
   };
 
   // Al cerrarse el diálogo (se haya borrado, editado o creado algo) se vuelve a pedir la misma página.

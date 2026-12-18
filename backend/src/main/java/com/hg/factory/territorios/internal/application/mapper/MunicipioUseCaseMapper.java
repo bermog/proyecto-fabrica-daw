@@ -8,12 +8,10 @@ import com.hg.factory.territorios.internal.application.usecase.dto.MunicipioResu
 import com.hg.factory.territorios.internal.domain.model.Municipio;
 import java.util.List;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 @Mapper(config = MapStructConfig.class)
 public interface MunicipioUseCaseMapper {
 
-    @Mapping(target = "provinciaId", source = "provincia.id")
     MunicipioResult toResult(Municipio municipio);
 
     List<MunicipioResult> toResults(List<Municipio> municipios);

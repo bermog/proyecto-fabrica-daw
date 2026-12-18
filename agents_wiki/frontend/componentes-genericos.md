@@ -80,7 +80,7 @@ Cada campo ocupa 1 columna, y `columnas`, de 1 a 5, lo cambia. Los campos se pin
 
 Dónde va cada campo y cada dato en los diálogos de territorio está en [Arquitectura del frontend](architecture.md#colocación-de-los-campos-en-los-diálogos-de-territorio).
 
-`hayCambios` compara los valores de los campos con los últimos guardados, no con si se ha tocado el campo, así que volver a escribir el valor original apaga «Guardar». Quien recibe el resultado de guardar llama a `marcarGuardado()`, y los valores de ahora pasan a ser los guardados. `descartar()` es el camino de vuelta: restaura los guardados en el `FormRecord`, pone `intentado` a `false` y vacía `mensajes`.
+`hayCambios` compara los valores de los campos con los últimos guardados, no con si se ha tocado el campo, así que volver a escribir el valor original apaga «Guardar». Quien recibe el resultado de guardar llama a `cargarGuardado(valores)`, que pone en los campos lo que devuelve la API, o a `confirmarGuardado()`, y los valores de ahora pasan a ser los guardados. `restablecer()` es el camino de vuelta: restaura los guardados en el `FormRecord`, pone `intentado` a `false` y vacía `mensajes`.
 
 Las etiquetas (`c-form__etiqueta`, también las de `hg-dato`) van en mayúsculas, con el tamaño y el espaciado de letra de las cabeceras de la tabla: `text-transform: uppercase` en el estilo, y el texto en el HTML se escribe normal («Código»).
 
@@ -88,7 +88,9 @@ Los campos que se repiten entre pantallas se escriben una vez, como [campos-form
 
 - Cada campo lleva sus `validaciones` y, en `errores`, 1 mensaje por cada una, con la clave del error de la validación. 2 `Validators.pattern` comparten la clave `pattern`, así que una segunda comprobación de formato necesita un validator propio con otra clave.
 - Un campo es de texto o, con `opciones`, una lista. `opciones` es una función, para que lleguen después de crear el formulario, como las comunidades que pide la provincia.
-- `valor(nombre)` da el valor de ahora de un campo, guardado o no, y es reactivo. `hg-dialogo-edicion` tiene el mismo método, para que un dato dependa de lo que se está eligiendo, como la comunidad del municipio, que sale de la provincia de la lista.
+- El valor de una opción puede ser un objeto de la API, y la lista guarda el objeto entero: `campoComunidad` da como valor la comunidad elegida, no su id (ADR-17 de [las decisiones](ADR.md)). La lista marca su opción, y `hayCambios` compara, con `mismoValor`: 2 objetos son el mismo si tienen el mismo `id`, porque el padre que llega con la entidad y el de la lista son copias distintas. Una lista sin opción elegida vale `null`.
+- `guardar` da los valores por el nombre de cada campo, en un `ValoresFormulario`, que admite cualquier tipo. La funcionalidad que los recibe dice cuál, como `valores as Provincia` en el diálogo de la provincia.
+- `valor(nombre)` da el valor de ahora de un campo, guardado o no, y es reactivo. `hg-dialogo-edicion` tiene el mismo método, sin tipo, para que un dato dependa de lo que se está eligiendo, como la comunidad del municipio, que sale de la provincia elegida en la lista y el diálogo convierte a `Provincia`.
 - Los `id` de los campos y de sus errores llevan un número por formulario (`formulario-N-codigo`), para que no se repitan con diálogos apilados: sin él, pulsar una etiqueta llevaría al campo de otro diálogo.
 - Va dentro de un diálogo. El campo con error lleva el borde rojo solo después de tocarlo o de intentar guardar, pero el texto del error no sale bajo el campo: al intentar guardar con errores salen una sola vez en el panel de mensajes.
 - Es para formularios sencillos: campos de texto o de lista, validaciones normales y la rejilla. Un formulario con campos que dependen de otro, fotos, líneas que se añaden o una distribución especial se escribe propio, en `dialogos/` de su funcionalidad.

@@ -9,8 +9,9 @@ import { ProvinciaDialogoService } from '../provincia/provincia-dialogo-service'
 import { ComunidadDialogo } from './comunidad-dialogo';
 
 const URL_PROVINCIAS = '/api/comunidades/2/provincias';
-const teruel = { id: 44, codigo: '44', nombre: 'Teruel', comunidadId: 2 };
-const huesca = { id: 22, codigo: '22', nombre: 'Huesca', comunidadId: 2 };
+const aragon = { id: 2, codigo: '02', nombre: 'Aragón' };
+const teruel = { id: 44, codigo: '44', nombre: 'Teruel', comunidad: aragon };
+const huesca = { id: 22, codigo: '22', nombre: 'Huesca', comunidad: aragon };
 const contar = (id: number) => `/api/provincias/${id}/municipios?page=0&size=1`;
 const pagina = (total: number) => ({ content: [], page: { size: 1, number: 0, totalElements: total, totalPages: total } });
 
@@ -47,7 +48,7 @@ describe('ComunidadDialogo', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: MAT_DIALOG_DATA, useValue: { comunidad: { id: 2, codigo: '02', nombre: 'Aragón' } } },
+        { provide: MAT_DIALOG_DATA, useValue: { comunidad: aragon } },
         { provide: MatDialogRef, useValue: ref },
         { provide: AvisoService, useValue: { mostrar: vi.fn() } },
         { provide: ConfirmacionService, useValue: confirmacion },
@@ -141,7 +142,7 @@ describe('ComunidadDialogo', () => {
     await actualizar();
 
     boton('Añadir provincia').click();
-    expect(provinciaDialogo.abrir).toHaveBeenCalledWith({ comunidadId: 2 });
+    expect(provinciaDialogo.abrir).toHaveBeenCalledWith({ comunidad: aragon });
     await actualizar();
     http.expectOne(URL_PROVINCIAS).flush([]);
   });

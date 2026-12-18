@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { API_URL } from './api';
 
 // Las operaciones que comparten los servicios de la API. Cada servicio solo dice su recurso.
-// T es el tipo de dato que maneja el servicio, como Comunidad.
+// T es el tipo de dato que devuelve y envía el servicio, como Comunidad.
 export abstract class BaseCrud<T> {
   protected readonly http = inject(HttpClient);
   private readonly url: string;
@@ -30,14 +30,18 @@ export abstract class BaseCrud<T> {
   }
 
   create(data: T): Observable<T> {
-    return this.http.post<T>(this.url, data);
+    return this.http.post<T>(this.url, this.toRequest(data));
   }
 
-  update(id: number, changes: Partial<T>): Observable<T> {
-    return this.http.put<T>(`${this.url}/${id}`, changes);
+  update(id: number, data: T): Observable<T> {
+    return this.http.put<T>(`${this.url}/${id}`, this.toRequest(data));
   }
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  protected toRequest(data: T): unknown {
+    return data;
   }
 }

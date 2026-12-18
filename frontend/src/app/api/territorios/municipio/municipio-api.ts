@@ -11,6 +11,10 @@ export class MunicipioApi extends BaseCrud<Municipio> {
     super('municipios');
   }
 
+  protected override toRequest({ codigo, nombre, provincia }: Municipio) {
+    return { codigo, nombre, provinciaId: provincia.id };
+  }
+
   // Pide una página de un solo municipio y se queda con el total que informa la API.
   countByProvincia(id: number | undefined): Observable<number> {
     return this.http

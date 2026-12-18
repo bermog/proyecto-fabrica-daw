@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, model, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 import { Dialogo } from '../../componentes/dialogo/dialogo';
 import { Dato } from '../../componentes/dato/dato';
-import { CampoFormulario, Formulario } from '../../componentes/formulario/formulario';
+import { CampoFormulario, Formulario, ValoresFormulario } from '../../componentes/formulario/formulario';
 import { MensajeVista } from '../../componentes/mensajes/mensajes';
 import { ConfirmacionService } from '../confirmacion/confirmacion-service';
 import { mensajesDeError } from '../mensaje-de-error';
@@ -67,10 +67,13 @@ export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
   readonly campos = input.required<CampoFormulario[]>();
   readonly datos = input<DatoEdicion[]>([]);
   // Las peticiones de guardar con los valores de los campos. Devuelven el objeto ya guardado.
-  readonly crear = input.required<(valores: Record<string, string>) => Observable<T>>();
-  readonly editar = input.required<(id: number, valores: Record<string, string>) => Observable<T>>();
+  readonly crear = input.required<(valores: ValoresFormulario) => Observable<T>>();
+  readonly editar = input.required<(id: number, valores: ValoresFormulario) => Observable<T>>();
   // La petición de borrar.
   readonly borrar = input.required<(id: number) => Observable<unknown>>();
+
+  // Lo que devuelve la API al guardar.
+  readonly guardado = output<T>();
 
   protected readonly mensajes = signal<MensajeVista[]>([]);
   // El nombre guardado más reciente, para el mensaje de confirmación del borrado.
@@ -115,19 +118,20 @@ export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
   }
 
   // El valor de ahora de un campo, para un dato que depende de lo que se está eligiendo.
-  valor(nombre: string): string | undefined {
+  valor(nombre: string): unknown {
     return this.formulario().valor(nombre);
   }
 
-  protected guardarRegistro(valores: Record<string, string>): void {
+  protected guardarRegistro(valores: ValoresFormulario): void {
     const id = this.id();
     const peticion = id === undefined ? this.crear()(valores) : this.editar()(id, valores);
     peticion.subscribe({
       next: (guardado) => {
         // Los campos pasan a mostrar lo guardado y «Guardar» se apaga.
-        this.formulario().cargarGuardado(guardado as unknown as Record<string, unknown>);
+        this.formulario().cargarGuardado(guardado);
         this.nombreGuardado.set(guardado.nombre);
         this.id.set(guardado.id);
+        this.guardado.emit(guardado);
         this.mensajes.set([{ campo: null, mensaje: this.mensajeDeGuardado(guardado, id === undefined), tipo: 'info' }]);
       },
       // Los campos no se tocan: no se pierde lo escrito.

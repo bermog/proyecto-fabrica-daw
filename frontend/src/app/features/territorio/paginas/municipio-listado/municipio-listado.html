@@ -11,8 +11,8 @@
     <hg-tabla [filas]="filas" [filasMinimas]="filasMinimas()" [(orden)]="orden" (enlace)="abrirMunicipio($event)">
       <hg-columna campo="codigo" titulo="Código" tipo="texto" />
       <hg-columna campo="nombre" titulo="Municipio" tipo="texto" click="true" />
-      <hg-columna campo="provincia" titulo="Provincia" tipo="texto" />
-      <hg-columna campo="comunidad" titulo="Comunidad autónoma" tipo="texto" />
+      <hg-columna campo="nombreProvincia" titulo="Provincia" tipo="texto" />
+      <hg-columna campo="nombreComunidad" titulo="Comunidad autónoma" tipo="texto" />
     </hg-tabla>
 
     <!-- Está fuera de la tabla, así que no desaparece si falla la carga de una página. -->

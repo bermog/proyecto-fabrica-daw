@@ -1,23 +1,33 @@
 #!/usr/bin/env bash
-# /do-git issue-finish N, en dos pasos alrededor de las viñetas que escribe el subagente.
+# /do-git issue-finish N, en pasos alrededor de las viñetas que escribe el subagente y de las
+# dos confirmaciones del usuario (el mensaje y el commit local).
 # Uso: issue_finish.sh <D> <N> cambios
-#   Solo lee. Si el issue-finish viene cortado, escribe «reanudar». Si una precondición
-#   falla, escribe su mensaje y sale con 3. Si no, escribe «RAMA<TAB><rama>»,
-#   «ASUNTO<TAB><primera línea del commit>», los commits de la rama y el --stat de su
-#   diff con origin/develop.
-# Uso: issue_finish.sh <D> <N> [<viñeta>...]
-#   Lleva la rama <slug>-N a develop en un solo commit <feat|fix>(#N): <título>, con
-#   1 a 5 viñetas en el cuerpo, sube develop, cierra el issue (tarjeta a Done) y borra
-#   la rama en GitHub, el worktree y la rama local, en ese orden. Escribe el mensaje fijo.
-#   Reconoce un issue-finish cortado antes o después de subir develop y sigue; entonces
-#   las viñetas sobran.
+#   Solo lee. Si develop ya está subido con el commit del issue y falta la limpieza, escribe
+#   «reanudar». Si develop tiene el commit del issue sin subir, escribe «LOCAL» y el commit
+#   como en el modo de las viñetas. Si una precondición falla, escribe su mensaje y sale
+#   con 3. Si no, escribe «RAMA<TAB><rama>», «ASUNTO<TAB><primera línea del commit>», los
+#   commits de la rama y el --stat de su diff con origin/develop.
+# Uso: issue_finish.sh <D> <N> <viñeta>...
+#   Lleva la rama <slug>-N a develop en un solo commit local <feat|fix|refactor>(#N): <título>,
+#   con 1 a 5 viñetas en el cuerpo, y no lo sube. Escribe «COMMIT» y el commit como
+#   «git show --stat»; si hay programas con el worktree abierto, después «PROCESOS» y una
+#   línea por cada uno (<pid><TAB><nombre><TAB><CERRABLE|TERMINAL>).
+# Uso: issue_finish.sh <D> <N> subir
+#   Sube develop con el commit local del issue, cierra el issue (tarjeta a Done) y borra la
+#   rama en GitHub, el worktree y la rama local, en ese orden. Escribe el mensaje fijo. Si
+#   GitHub rechaza develop, deshace el commit.
 #   Con CERRAR_PROCESOS=si en el entorno, antes de borrar el worktree cierra los procesos
 #   que lo tienen abierto (solo los que nombran su ruta; las terminales no se tocan).
+# Uso: issue_finish.sh <D> <N> deshacer
+#   Deshace el commit local del issue (reset --keep HEAD~1) solo si es lo único de develop
+#   sin subir. La rama y el worktree no se tocan.
+# Uso: issue_finish.sh <D> <N>
+#   Tras «reanudar»: develop ya está subido; cierra el issue y borra rama y worktree.
 set -uo pipefail
 source "$(dirname "$0")/comun.sh" "$1"
 N="${2:-}"
 modo=commit
-[ "${3:-}" = cambios ] && modo=cambios
+case "${3:-}" in cambios|subir|deshacer) modo=$3 ;; esac
 vinetas=()
 [ "$modo" = commit ] && vinetas=("${@:3}")
 if [ "$modo" = cambios ]; then
@@ -103,17 +113,43 @@ subir() {
   limpiar "$asunto"
 }
 
+# mostrar_commit <COMMIT|LOCAL>: escribe la palabra, el commit de develop sin subir como
+# «git show --stat» y los programas que tienen abierto el worktree, y termina
+mostrar_commit() {
+  local proc="" c
+  printf '%s\n' "$1"
+  g show --stat=200 --no-color develop
+  c=$(carpeta)
+  [ -z "$c" ] || [ ! -d "$c" ] || proc=$(procesos_wt "$c" listar)
+  [ -z "$proc" ] || printf '\nPROCESOS\n%s\n' "$proc"
+  exit 0
+}
+
 # 1. ¿Viene de un issue-finish cortado?
-subido=$(g log --format=%s -E --grep="^(feat|fix)\(#$N\):" origin/develop | head -1)
+patron="^(feat|fix|refactor)\(#$N\):"
+subido=$(g log --format=%s -E --grep="$patron" origin/develop | head -1)
 propios=$(g log --format=%s origin/develop..develop)
 cortado=no
-if [ -n "$propios" ] && [ "$(printf '%s\n' "$propios" | wc -l)" -eq 1 ] && printf '%s' "$propios" | grep -qE "^(feat|fix)\(#$N\):"; then
+if [ -n "$propios" ] && [ "$(printf '%s\n' "$propios" | wc -l)" -eq 1 ] && printf '%s' "$propios" | grep -qE "$patron"; then
   cortado=si
 fi
-if [ "$modo" = cambios ] && { [ -n "$subido" ] || [ "$cortado" = si ]; }; then
+if [ "$modo" = deshacer ]; then
+  [ "$cortado" = si ] || fin "No se ha deshecho nada: develop no tiene solo el commit del issue #$N sin subir${propios:+ ($(g log --oneline origin/develop..develop | lista))}"
+  pre_develop
+  hacer g reset --keep HEAD~1
+  fin "issue-finish cancelado: se ha deshecho el commit en develop; la rama y el worktree siguen ahí"
+fi
+if [ "$modo" = cambios ] && [ "$cortado" = si ]; then
+  pre_develop
+  mostrar_commit LOCAL
+fi
+if [ "$modo" = cambios ] && [ -n "$subido" ]; then
   echo reanudar; exit 0
 fi
-if [ -n "$subido" ]; then
+if [ "$modo" = subir ] && [ "$cortado" = no ] && [ -z "$subido" ]; then
+  fin "develop no tiene el commit del issue #$N sin subir: no hay nada que subir. Lanza /do-git issue-finish $N"
+fi
+if [ -n "$subido" ] && [ "$cortado" = no ]; then
   pendiente=no
   [ -n "$rama$remota$WT" ] && pendiente=si
   c=$(carpeta); [ -n "$c" ] && [ -e "$c" ] && pendiente=si
@@ -128,6 +164,7 @@ if [ -n "$subido" ]; then
   limpiar "$subido"
 fi
 if [ "$cortado" = si ]; then
+  [ "$modo" = subir ] || fin "develop ya tiene el commit del issue #$N sin subir: relanza /do-git issue-finish $N para subirlo o deshacerlo"
   pre_develop
   pre_worktree
   subir "$propios"
@@ -151,8 +188,6 @@ if [ "$modo" = cambios ]; then
   g log --no-merges --reverse --format='- %s' origin/develop.."$rama"
   printf '\nFicheros:\n'
   g diff --stat=200 origin/develop..."$rama"
-  proc=$(procesos_wt "$WT" listar)
-  [ -z "$proc" ] || printf '\nProcesos:\n%s\n' "$proc"
   exit 0
 fi
 [ "${#vinetas[@]}" -ge 1 ] && [ "${#vinetas[@]}" -le 5 ] || fin "issue-finish necesita de 1 a 5 viñetas para el cuerpo del commit, y tiene ${#vinetas[@]}"
@@ -166,4 +201,4 @@ if g diff --cached --quiet >/dev/null 2>&1; then
   fin "La rama $rama no tiene commits: no hay nada que cerrar"
 fi
 hacer g commit -m "$asunto" -m "$cuerpo"
-subir "$asunto"
+mostrar_commit COMMIT

@@ -558,7 +558,7 @@ components:
         - id
         - codigo
         - nombre
-        - comunidadId
+        - comunidad
       properties:
         id:
           type: integer
@@ -567,16 +567,15 @@ components:
           type: string
         nombre:
           type: string
-        comunidadId:
-          type: integer
-          format: int64
+        comunidad:
+          $ref: '#/components/schemas/ComunidadResponse'
     MunicipioResponse:
       type: object
       required:
         - id
         - codigo
         - nombre
-        - provinciaId
+        - provincia
       properties:
         id:
           type: integer
@@ -585,9 +584,8 @@ components:
           type: string
         nombre:
           type: string
-        provinciaId:
-          type: integer
-          format: int64
+        provincia:
+          $ref: '#/components/schemas/ProvinciaResponse'
     MunicipioPaginaResponse:
       type: object
       required:

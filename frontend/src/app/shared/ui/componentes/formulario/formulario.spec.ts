@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
 import { of } from 'rxjs';
 import { ConfirmacionService } from '../../dialogos/confirmacion/confirmacion-service';
-import { CampoFormulario, Formulario, OpcionCampo } from './formulario';
+import { CampoFormulario, Formulario, OpcionCampo, ValoresFormulario } from './formulario';
 
 describe('Formulario', () => {
   let component: Formulario;
@@ -132,19 +132,51 @@ describe('Formulario (cambios, lista, mensajes e id)', () => {
     const html: HTMLElement = fixture.nativeElement;
     expect(html.querySelectorAll('select option').length).toBe(1);
 
-    opciones.set([{ valor: '1', texto: 'Aragón' }]);
+    const aragon = { id: 2, nombre: 'Aragón' };
+    opciones.set([{ valor: aragon, texto: 'Aragón' }]);
     await fixture.whenStable();
     const textos = Array.from(html.querySelectorAll('select option')).map((o) => o.textContent);
     expect(textos).toContain('Aragón');
 
+    // La segunda opción: la primera es «Elige una opción»
     const select = html.querySelector('select')!;
-    select.value = '1';
+    select.selectedIndex = 1;
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    let valores: Record<string, string> = {};
+    let valores: ValoresFormulario = {};
     fixture.componentInstance.guardar.subscribe((v) => (valores = v));
     guardar(fixture).click();
-    expect(valores).toEqual({ comunidad: '1' });
+    expect(valores).toEqual({ comunidad: aragon });
+  });
+
+  it('la lista marca la opción con el mismo id que su valor, aunque sea otra copia', async () => {
+    const aragon = { id: 2, nombre: 'Aragón' };
+    const navarra = { id: 15, nombre: 'Navarra' };
+    const fixture = await crear([
+      {
+        nombre: 'comunidad',
+        etiqueta: 'Comunidad',
+        valor: { ...aragon },
+        opciones: () => [
+          { valor: aragon, texto: 'Aragón' },
+          { valor: navarra, texto: 'Navarra' },
+        ],
+        validaciones: [],
+        errores: {},
+      },
+    ]);
+    const select = (fixture.nativeElement as HTMLElement).querySelector('select')!;
+    expect(select.selectedOptions[0].textContent).toBe('Aragón');
+
+    select.selectedIndex = 2;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.hayCambios()).toBe(true);
+
+    select.selectedIndex = 1;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.hayCambios()).toBe(false);
   });
 
   describe('rejilla', () => {

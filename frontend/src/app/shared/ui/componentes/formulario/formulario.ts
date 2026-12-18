@@ -6,14 +6,29 @@ import { Boton } from '../boton/boton';
 import { MensajeVista, Mensajes } from '../mensajes/mensajes';
 
 export interface OpcionCampo {
-  valor: string;
+  valor: unknown;
   texto: string;
+}
+
+// De cualquier tipo: la pantalla que los recibe dice cuál, como `valores as Provincia`.
+export type ValoresFormulario = Record<string, any>;
+
+interface ObjetoApi {
+  id?: number;
+}
+
+// El objeto que llega con la entidad y el de las opciones son copias distintas: se comparan por id.
+export function mismoValor(a: unknown, b: unknown): boolean {
+  if (typeof a === 'object' && typeof b === 'object' && a !== null && b !== null) {
+    return (a as ObjetoApi).id === (b as ObjetoApi).id;
+  }
+  return a === b;
 }
 
 export interface CampoFormulario {
   nombre: string;
   etiqueta: string;
-  valor?: string;
+  valor?: unknown;
   // Cuántas columnas de las 5 ocupa el campo (1 por defecto; una lista sin indicarlo ocupa todas y va al final).
   columnas?: 1 | 2 | 3 | 4 | 5;
   // El campo se pinta detrás de los datos (hgFormularioDatos) en vez de antes
@@ -45,9 +60,9 @@ export class Formulario implements OnInit {
   readonly campos = input.required<CampoFormulario[]>();
 
   // Los valores de todos los campos, solo cuando no hay errores.
-  readonly guardar = output<Record<string, string>>();
+  readonly guardar = output<ValoresFormulario>();
 
-  protected readonly formulario = new FormRecord<FormControl<string>>({});
+  protected readonly formulario = new FormRecord<FormControl<unknown>>({});
   protected readonly prefijo = `formulario-${++Formulario.contador}`;
   // El borde rojo de un campo con error solo sale cuando se ha tocado el campo o se ha intentado guardar.
   protected readonly intentado = signal(false);
@@ -59,18 +74,19 @@ export class Formulario implements OnInit {
 
   // Los valores de ahora y los últimos guardados: hay cambios si algún campo es distinto.
   private readonly valores = toSignal(this.formulario.valueChanges, {
-    initialValue: {} as Record<string, string>,
+    initialValue: {} as ValoresFormulario,
   });
-  private readonly guardados = signal<Record<string, string>>({});
+  private readonly guardados = signal<ValoresFormulario>({});
   readonly hayCambios = computed(() => {
     const valores = this.valores();
     const guardados = this.guardados();
-    return Object.keys(valores).some((nombre) => valores[nombre] !== guardados[nombre]);
+    return Object.keys(valores).some((nombre) => !mismoValor(valores[nombre], guardados[nombre]));
   });
+  protected readonly mismoValor = mismoValor;
 
   ngOnInit(): void {
     for (const campo of this.campos()) {
-      const control = new FormControl(campo.valor ?? '', {
+      const control = new FormControl<unknown>(campo.valor ?? this.vacio(campo), {
         nonNullable: true,
         validators: campo.validaciones,
       });
@@ -83,18 +99,17 @@ export class Formulario implements OnInit {
     this.guardados.set(this.formulario.getRawValue());
   }
 
-  // Los valores de la API que no sean texto (un id) se pasan a texto, que es lo que guardan los campos.
-  cargarGuardado(valores: Record<string, unknown>): void {
+  cargarGuardado(valores: ValoresFormulario): void {
     for (const [nombre, control] of Object.entries(this.formulario.controls)) {
       if (nombre in valores) {
-        control.setValue(String(valores[nombre]));
+        control.setValue(valores[nombre]);
       }
     }
     this.confirmarGuardado();
   }
 
   // Lee desde fuera el valor de ahora de un campo, se haya guardado o no. Es reactivo, como hayCambios.
-  valor(nombre: string): string | undefined {
+  valor(nombre: string): unknown {
     return this.valores()[nombre];
   }
 
@@ -111,6 +126,10 @@ export class Formulario implements OnInit {
     this.formulario.reset(this.guardados());
     this.intentado.set(false);
     this.mensajes.set([]);
+  }
+
+  private vacio(campo: CampoFormulario): unknown {
+    return campo.opciones ? null : '';
   }
 
   protected id(nombre: string): string {

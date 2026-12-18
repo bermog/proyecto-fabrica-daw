@@ -6,6 +6,7 @@ import { ProvinciaApi } from '../../../../api/territorios/provincia/provincia-ap
 import { Provincia } from '../../../../api/territorios/provincia/provincia.model';
 import { Columna } from '../../../../shared/ui/componentes/columna/columna';
 import { Tabla } from '../../../../shared/ui/componentes/tabla/tabla';
+import { ValoresFormulario } from '../../../../shared/ui/componentes/formulario/formulario';
 import { DatoEdicion, DialogoEdicion, EntidadEdicion } from '../../../../shared/ui/dialogos/edicion/dialogo-edicion';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { campoCodigo, campoNombre } from '../campos-formulario-territorio';
@@ -32,6 +33,8 @@ export class ComunidadDialogo {
   // Una comunidad nueva no tiene id hasta que se guarda: entonces el diálogo pasa a ser el de una
   // comunidad que existe, y la lista de provincias se pide.
   protected readonly id = signal(this.comunidad?.id);
+  // La comunidad guardada más reciente: una provincia nueva sale con ella elegida.
+  protected readonly guardada = signal(this.comunidad);
 
   // Sin código al crear: lo genera la API.
   protected readonly campos = [
@@ -103,10 +106,11 @@ export class ComunidadDialogo {
   }
 
   // Sin código no se manda: undefined no viaja en el JSON y lo genera la API.
-  protected readonly crear = ({ codigo, nombre }: Record<string, string>) =>
-    this.comunidadApi.create({ codigo: codigo || undefined, nombre });
-  protected readonly editar = (id: number, { codigo, nombre }: Record<string, string>) =>
-    this.comunidadApi.update(id, { codigo, nombre });
+  protected readonly crear = (valores: ValoresFormulario) => {
+    const comunidad = valores as Comunidad;
+    return this.comunidadApi.create({ ...comunidad, codigo: comunidad.codigo || undefined });
+  };
+  protected readonly editar = (id: number, valores: ValoresFormulario) => this.comunidadApi.update(id, valores as Comunidad);
   protected readonly borrar = (id: number) => this.comunidadApi.delete(id);
 
   // La provincia se abre encima, con su comunidad fija. Al cerrarse (se haya borrado o editado algo) se vuelve a pedir
@@ -116,6 +120,6 @@ export class ComunidadDialogo {
   }
 
   protected nuevaProvincia(): void {
-    this.provinciaDialogoService.abrir({ comunidadId: this.id() }).subscribe(() => this.provincias.reload());
+    this.provinciaDialogoService.abrir({ comunidad: this.guardada() }).subscribe(() => this.provincias.reload());
   }
 }

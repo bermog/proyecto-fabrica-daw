@@ -123,9 +123,10 @@ Los tests unitarios de `territorios` están en [backend/src/test/java/com/hg/fac
 - Los use cases de `application.usecase.impl`, con el service y su mapper como mocks: la validación de la entrada antes de llamar al service y la delegación.
 - `TerritoriosModuleImpl`, la API del módulo para los demás módulos.
 - Los 2 mappers con lógica escrita a mano: `MunicipioEntityMapper.toPagina`, que calcula el total de páginas, y `MunicipioUseCaseMapper.toPaginaResult`.
+- Los mappers que llevan el padre (ADR-27), con `new XxxMapperImpl()` y sin `uses`, así que prueban el árbol entero: `ProvinciaUseCaseMapper.toResult` lleva la comunidad entera y `toSummary` lleva el `ComunidadSummary`; `MunicipioUseCaseMapper.toResult` lleva la provincia con su comunidad y `toSummary` lleva el `ProvinciaSummary` con su comunidad; `ProvinciaMapper.toResponse` y `MunicipioMapper.toResponse`, los del controller, llevan el padre embebido, y el municipio también la comunidad de su provincia.
 - El `save` de los repositories de `persistence.repository.impl`, con el DAO y el mapper como mocks: la traducción de la violación de `UNIQUE` a `CodigoAlreadyExistsException` (ADR-25), y el alta o la actualización según el id.
 
-Los DAO, las entities, los controllers y los handlers no tienen tests unitarios, porque necesitan Spring o la base de datos.
+Los DAO, las entities, los controllers (salvo sus mappers) y los handlers no tienen tests unitarios, porque necesitan Spring o la base de datos.
 
 ## Datos de prueba
 

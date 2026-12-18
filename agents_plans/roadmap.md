@@ -4,7 +4,7 @@ Cinco sprints de dos semanas, del miércoles 9 de diciembre de 2026 al martes 16
 
 | Sprint | Fechas | Objetivo | Estado |
 |---|---|---|---|
-| 1 | 9 dic – 22 dic | Arquitectura básica y `territorios`, en local | En curso: tareas 1–4 y 6 hechas, faltan la 5 y la 7 |
+| 1 | 9 dic – 22 dic | Arquitectura básica y `territorios`, en local | En curso: tareas 1–8 hechas |
 | 2 | 23 dic – 5 ene | Primer despliegue, login real, tiendas, trabajadores y API key (`usuarios`) | Pendiente |
 | 3 | 6 ene – 19 ene | Catálogo, materiales y configuración de la planta (`catalogo`, `inventario`, `fabricacion`) | Pendiente |
 | 4 | 20 ene – 2 feb | Pedidos, pagos y facturas, con la API para tiendas y sus colas (`ventas`) | Pendiente |
@@ -45,7 +45,7 @@ Para trabajar cada uno por su lado:
 
 **Objetivo:** la estructura mínima del backend y del frontend funcionando en local, con un módulo de punta a punta: un CRUD de comunidades, provincias y municipios en el backend, y una SPA con una implementación sencilla de cada pantalla. Los tests se hacen al final, en una tarea aparte.
 
-El sprint se divide en 7 tareas. Las 4 primeras van en 2 líneas en paralelo: Damian hace la 1 y después la 2, y Fernando, la 3 y después la 4. Damian escribe el contrato `territorios.yaml` antes de que Fernando empiece la tarea 4. Después, Fernando hace la 5 (estilos), y Damian, la 6 (backend real) y la 7 (tests). Cada tarea tiene su propio issue de GitHub y su carpeta de plan `AAAA-MM-DD-<issue>`, con la cadena `especificacion.md` → `diseno.md` → `tareas.md`, y se planifica cuando su responsable termina la anterior.
+El sprint se divide en 8 tareas. Las 4 primeras van en 2 líneas en paralelo: Damian hace la 1 y después la 2, y Fernando, la 3 y después la 4. Damian escribe el contrato `territorios.yaml` antes de que Fernando empiece la tarea 4. Después, Fernando hace la 5 (estilos), y Damian, la 6 (backend real), la 7 (tests) y la 8 (padre en las respuestas). Cada tarea tiene su propio issue de GitHub y su carpeta de plan `AAAA-MM-DD-<issue>`, con la cadena `especificacion.md` → `diseno.md` → `tareas.md`, y se planifica cuando su responsable termina la anterior.
 
 En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funciona desde la SPA. Al cerrar la tarea 7 también pasan los tests unitarios y de arquitectura del backend. El resto de la definición de hecho (Error Prone, Pitest, tests de API y E2E, y despliegue) se cumple en el sprint 2.
 
@@ -77,9 +77,9 @@ En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funci
   - [x] consulta en cascada: comunidades, las provincias de la comunidad elegida y los municipios de la provincia elegida;
   - [x] alta, edición y borrado de cada una de las tres listas, con un formulario de código y nombre obligatorios, una confirmación antes de borrar y el error del backend mostrado al usuario.
 
-### [ ] Tarea 5: aplicación de estilos (`aplicacion-estilos`), Fernando, #8
+### [x] Tarea 5: aplicación de estilos (`aplicacion-estilos`), Fernando, #8
 
-- [ ] Los estilos de la marca Hermanos García en el frontend.
+- [x] Los estilos de la marca Hermanos García en el frontend.
 
 ### [x] Tarea 6: backend real en lugar de json-server (`territorios-backend-real`), Damian, #9
 
@@ -93,6 +93,20 @@ En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funci
 - [x] Tests de arquitectura, con ArchUnit: `ArchitectureTest`, `LayerArchitectureTest` y las reglas de `ConventionArchitectureTest` que ya tienen clases que comprobar.
 
 **Nota:** las reglas de ArchUnit fallan si no encuentran clases que comprobar. Las de paquetes que aún no existen (`security`, `storage`, `client`, `messaging`, eventos, `persistence/dto`) se añaden en el sprint en que aparece su primer paquete.
+
+### [x] Tarea 8: el padre completo en las respuestas (`territorios-padre`), Damian, #18
+
+Las respuestas de provincias y municipios devuelven su padre completo, igual que cuando se pide ese padre, en lugar de solo su id. Las peticiones siguen recibiendo solo el id (`comunidadId`, `provinciaId`). Cambia el contrato, y Damian también hace los cambios del frontend.
+
+- [x] Backend:
+  - [x] en `territorios.yaml`, `ProvinciaResponse.comunidad` es un `ComunidadResponse` y `MunicipioResponse.provincia`, un `ProvinciaResponse`: un municipio trae su provincia y la comunidad de esta;
+  - [x] igual en `usecase.dto`: `ProvinciaResult.comunidad` es un `ComunidadResult` y `MunicipioResult.provincia`, un `ProvinciaResult`. No hay tipos nuevos;
+  - [x] los resúmenes públicos también llevan el padre: `ProvinciaSummary.comunidad` es un `ComunidadSummary` y `MunicipioSummary.provincia`, un `ProvinciaSummary`.
+- [x] Frontend:
+  - [x] `provincia.model.ts` y `municipio.model.ts` usan el padre en lugar de su id;
+  - [x] el diálogo de municipio lee la comunidad de la provincia elegida y deja de pedirla con `ComunidadApi`.
+- [x] Tests: mappers, casos de uso y tests de API de las respuestas.
+- [x] Wiki: ADR del padre embebido en las respuestas, con los tipos que ya existen, y solo el id en las peticiones. Si `ProvinciaResponse` gana campos que solo necesita su propia pantalla, el padre embebido pasa a un tipo reducido con su sufijo en la convención.
 
 ## Sprint 2 (23 dic – 5 ene): login, `usuarios` y API key
 

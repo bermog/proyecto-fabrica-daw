@@ -90,8 +90,8 @@ class TerritoriosModuleImplTest {
             TerritoriosModuleImpl module = new TerritoriosModuleImpl(
                     comunidadUseCase, provinciaUseCase, municipioUseCase,
                     comunidadMapper, provinciaMapper, municipioMapper);
-            ProvinciaResult result = new ProvinciaResult(2L, "04", "Almería", 1L);
-            ProvinciaSummary summary = new ProvinciaSummary(2L, "04", "Almería", 1L);
+            ProvinciaResult result = new ProvinciaResult(2L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía"));
+            ProvinciaSummary summary = new ProvinciaSummary(2L, "04", "Almería", new ComunidadSummary(1L, "01", "Andalucía"));
             when(provinciaUseCase.get(2L)).thenReturn(result);
             when(provinciaMapper.toSummary(result)).thenReturn(summary);
 
@@ -122,8 +122,9 @@ class TerritoriosModuleImplTest {
             TerritoriosModuleImpl module = new TerritoriosModuleImpl(
                     comunidadUseCase, provinciaUseCase, municipioUseCase,
                     comunidadMapper, provinciaMapper, municipioMapper);
-            MunicipioResult result = new MunicipioResult(3L, "04013", "Almería", 2L);
-            MunicipioSummary summary = new MunicipioSummary(3L, "04013", "Almería", 2L);
+            MunicipioResult result = new MunicipioResult(3L, "04013", "Almería", new ProvinciaResult(2L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía")));
+            MunicipioSummary summary = new MunicipioSummary(3L, "04013", "Almería",
+                    new ProvinciaSummary(2L, "04", "Almería", new ComunidadSummary(1L, "01", "Andalucía")));
             when(municipioUseCase.get(3L)).thenReturn(result);
             when(municipioMapper.toSummary(result)).thenReturn(summary);
 

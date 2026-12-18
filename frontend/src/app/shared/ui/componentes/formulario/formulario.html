@@ -14,11 +14,12 @@
             [class.c-input--estado-error]="error"
             [id]="id(campo.nombre)"
             [formControlName]="campo.nombre"
+            [compareWith]="mismoValor"
             [attr.aria-invalid]="!!error"
           >
-            <option value="">Elige una opción</option>
-            @for (opcion of campo.opciones(); track opcion.valor) {
-              <option [value]="opcion.valor">{{ opcion.texto }}</option>
+            <option [ngValue]="null">Elige una opción</option>
+            @for (opcion of campo.opciones(); track $index) {
+              <option [ngValue]="opcion.valor">{{ opcion.texto }}</option>
             }
           </select>
         } @else {

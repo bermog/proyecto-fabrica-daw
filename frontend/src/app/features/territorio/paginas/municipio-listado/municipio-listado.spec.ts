@@ -7,9 +7,8 @@ import { MunicipioListado } from './municipio-listado';
 
 const URL = (pagina: number) => `/api/municipios?page=${pagina}&size=10`;
 const pagina = (content: object[], total: number) => ({ content, page: { size: 8, number: 0, totalElements: total, totalPages: 2 } });
-const comunidades = [{ id: 2, codigo: '02', nombre: 'Aragón' }];
-const provincias = [{ id: 22, codigo: '22', nombre: 'Huesca', comunidadId: 2 }];
-const abiego = { id: 1, codigo: '22001', nombre: 'Abiego', provinciaId: 22 };
+const huesca = { id: 22, codigo: '22', nombre: 'Huesca', comunidad: { id: 2, codigo: '02', nombre: 'Aragón' } };
+const abiego = { id: 1, codigo: '22001', nombre: 'Abiego', provincia: huesca };
 
 describe('MunicipioListado', () => {
   let fixture: ComponentFixture<MunicipioListado>;
@@ -34,8 +33,6 @@ describe('MunicipioListado', () => {
 
   async function cargar(municipios = pagina([abiego], 20)) {
     http.expectOne(URL(0)).flush(municipios);
-    http.expectOne('/api/provincias').flush(provincias);
-    http.expectOne('/api/comunidades').flush(comunidades);
     await actualizar();
   }
 

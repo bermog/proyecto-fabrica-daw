@@ -1,6 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { PAGE_SIZE_LISTADO } from '../../../../api/api';
-import { ComunidadApi } from '../../../../api/territorios/comunidad/comunidad-api';
 import { ProvinciaApi } from '../../../../api/territorios/provincia/provincia-api';
 import { Provincia } from '../../../../api/territorios/provincia/provincia.model';
 import { Boton } from '../../../../shared/ui/componentes/boton/boton';
@@ -11,8 +10,8 @@ import { Orden, ordenar } from '../../../../shared/ui/componentes/tabla/orden';
 import { FuenteFilas, Tabla } from '../../../../shared/ui/componentes/tabla/tabla';
 import { ProvinciaDialogoService } from '../../dialogos/provincia/provincia-dialogo-service';
 
-// Una fila de la tabla: la provincia y el nombre de su comunidad.
-export type ProvinciaFila = Provincia & { comunidad: string };
+// Una fila de la tabla: la provincia y el nombre de su comunidad, que la tabla lee y ordena como un campo más.
+export type ProvinciaFila = Provincia & { nombreComunidad: string };
 
 // Todas las provincias, con su comunidad. En el diálogo de una comunidad la comunidad está fija; aquí se puede cambiar.
 @Component({
@@ -23,16 +22,11 @@ export class ProvinciaListado {
   private readonly provinciaDialogoService = inject(ProvinciaDialogoService);
 
   protected readonly provincias = inject(ProvinciaApi).list();
-  // La API solo da el id de la comunidad. Son unas 19: se piden una vez y se cruzan aquí. Cuando la API
-  // mande la comunidad dentro de cada provincia (T12), esto sobra.
-  private readonly comunidades = inject(ComunidadApi).list();
-
   private readonly filasCompletas = computed<ProvinciaFila[]>(() => {
-    if (!this.provincias.hasValue() || !this.comunidades.hasValue()) {
+    if (!this.provincias.hasValue()) {
       return [];
     }
-    const nombres = new Map(this.comunidades.value().map((c) => [c.id, c.nombre]));
-    return this.provincias.value().map((p) => ({ ...p, comunidad: nombres.get(p.comunidadId) ?? '' }));
+    return this.provincias.value().map((p) => ({ ...p, nombreComunidad: p.comunidad.nombre }));
   });
 
   // Son unas 52: el orden se hace aquí, en el navegador.
@@ -50,9 +44,9 @@ export class ProvinciaListado {
     return this.filasVisibles().slice(desde, desde + this.tamanoPagina);
   });
   protected readonly filas: FuenteFilas<ProvinciaFila> = {
-    hasValue: () => this.provincias.hasValue() && this.comunidades.hasValue(),
+    hasValue: () => this.provincias.hasValue(),
     value: () => this.filasDeLaPagina(),
-    error: () => this.provincias.error() ?? this.comunidades.error(),
+    error: () => this.provincias.error(),
   };
 
   constructor() {

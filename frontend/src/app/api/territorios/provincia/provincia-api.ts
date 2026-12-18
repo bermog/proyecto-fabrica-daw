@@ -10,6 +10,10 @@ export class ProvinciaApi extends BaseCrud<Provincia> {
     super('provincias');
   }
 
+  protected override toRequest({ codigo, nombre, comunidad }: Provincia) {
+    return { codigo, nombre, comunidadId: comunidad.id };
+  }
+
   listByComunidad(id: () => number | undefined) {
     return httpResource<Provincia[]>(() => {
       const currentId = id();

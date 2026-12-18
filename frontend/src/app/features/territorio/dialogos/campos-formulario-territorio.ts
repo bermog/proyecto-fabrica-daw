@@ -1,5 +1,7 @@
 import { Validators } from '@angular/forms';
-import { CampoFormulario, OpcionCampo } from '../../../shared/ui/componentes/formulario/formulario';
+import { Comunidad } from '../../../api/territorios/comunidad/comunidad.model';
+import { Provincia } from '../../../api/territorios/provincia/provincia.model';
+import { CampoFormulario } from '../../../shared/ui/componentes/formulario/formulario';
 
 // Los campos que comparten los formularios de comunidad, provincia y municipio.
 
@@ -37,26 +39,25 @@ export function campoNombre(valor?: string): CampoFormulario {
   };
 }
 
-// La comunidad es una lista con todas las comunidades. Las opciones llegan de una petición,
-// por eso son una función que se lee cuando ya están.
-export function campoComunidad(opciones: () => OpcionCampo[], valor?: string): CampoFormulario {
+// Las comunidades llegan de una petición: son una función para leerlas cuando ya están.
+export function campoComunidad(comunidades: () => Comunidad[], valor?: Comunidad): CampoFormulario {
   return {
-    nombre: 'comunidadId',
+    nombre: 'comunidad',
     etiqueta: 'Comunidad autónoma',
     valor,
-    opciones,
+    opciones: () => comunidades().map((comunidad) => ({ valor: comunidad, texto: comunidad.nombre })),
     validaciones: [Validators.required],
     errores: { required: 'La comunidad autónoma es obligatoria' },
   };
 }
 
 // La provincia, igual que la comunidad.
-export function campoProvincia(opciones: () => OpcionCampo[], valor?: string): CampoFormulario {
+export function campoProvincia(provincias: () => Provincia[], valor?: Provincia): CampoFormulario {
   return {
-    nombre: 'provinciaId',
+    nombre: 'provincia',
     etiqueta: 'Provincia',
     valor,
-    opciones,
+    opciones: () => provincias().map((provincia) => ({ valor: provincia, texto: provincia.nombre })),
     validaciones: [Validators.required],
     errores: { required: 'La provincia es obligatoria' },
   };

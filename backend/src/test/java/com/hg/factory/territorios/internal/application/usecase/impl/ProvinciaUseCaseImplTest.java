@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.hg.factory.shared.exception.DomainValidationException;
 import com.hg.factory.territorios.internal.application.mapper.ProvinciaUseCaseMapper;
+import com.hg.factory.territorios.internal.application.usecase.dto.ComunidadResult;
 import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaCreateCommand;
 import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaResult;
 import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaUpdateCommand;
@@ -45,7 +46,7 @@ class ProvinciaUseCaseImplTest {
             ProvinciaUseCaseImpl useCase = new ProvinciaUseCaseImpl(service, mapper);
             Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
             Provincia provincia = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), comunidad);
-            ProvinciaResult result = new ProvinciaResult(4L, "04", "Almería", 1L);
+            ProvinciaResult result = new ProvinciaResult(4L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía"));
             when(service.create(null, new TerritorioNombre("Almería"), 1L)).thenReturn(provincia);
             when(mapper.toResult(provincia)).thenReturn(result);
 
@@ -61,7 +62,7 @@ class ProvinciaUseCaseImplTest {
             ProvinciaUseCaseImpl useCase = new ProvinciaUseCaseImpl(service, mapper);
             Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
             Provincia provincia = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), comunidad);
-            ProvinciaResult result = new ProvinciaResult(4L, "04", "Almería", 1L);
+            ProvinciaResult result = new ProvinciaResult(4L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía"));
             when(service.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 1L)).thenReturn(provincia);
             when(mapper.toResult(provincia)).thenReturn(result);
 
@@ -126,7 +127,7 @@ class ProvinciaUseCaseImplTest {
             ProvinciaUseCaseImpl useCase = new ProvinciaUseCaseImpl(service, mapper);
             Comunidad comunidad = Comunidad.reconstitute(2L, new ComunidadCodigo("02"), new TerritorioNombre("Aragón"));
             Provincia provincia = Provincia.reconstitute(4L, new ProvinciaCodigo("22"), new TerritorioNombre("Huesca"), comunidad);
-            ProvinciaResult result = new ProvinciaResult(4L, "22", "Huesca", 2L);
+            ProvinciaResult result = new ProvinciaResult(4L, "22", "Huesca", new ComunidadResult(2L, "02", "Aragón"));
             when(service.update(4L, new ProvinciaCodigo("22"), new TerritorioNombre("Huesca"), 2L)).thenReturn(provincia);
             when(mapper.toResult(provincia)).thenReturn(result);
 
@@ -147,7 +148,7 @@ class ProvinciaUseCaseImplTest {
             ProvinciaUseCaseImpl useCase = new ProvinciaUseCaseImpl(service, mapper);
             Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
             Provincia provincia = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), comunidad);
-            ProvinciaResult result = new ProvinciaResult(4L, "04", "Almería", 1L);
+            ProvinciaResult result = new ProvinciaResult(4L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía"));
             when(service.get(4L)).thenReturn(provincia);
             when(mapper.toResult(provincia)).thenReturn(result);
 
@@ -169,8 +170,8 @@ class ProvinciaUseCaseImplTest {
                     Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia),
                     Provincia.reconstitute(22L, new ProvinciaCodigo("22"), new TerritorioNombre("Huesca"), aragon));
             List<ProvinciaResult> results = List.of(
-                    new ProvinciaResult(4L, "04", "Almería", 1L),
-                    new ProvinciaResult(22L, "22", "Huesca", 2L));
+                    new ProvinciaResult(4L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía")),
+                    new ProvinciaResult(22L, "22", "Huesca", new ComunidadResult(2L, "02", "Aragón")));
             when(service.list()).thenReturn(provincias);
             when(mapper.toResults(provincias)).thenReturn(results);
 
@@ -191,8 +192,8 @@ class ProvinciaUseCaseImplTest {
                     Provincia.reconstitute(22L, new ProvinciaCodigo("22"), new TerritorioNombre("Huesca"), aragon),
                     Provincia.reconstitute(44L, new ProvinciaCodigo("44"), new TerritorioNombre("Teruel"), aragon));
             List<ProvinciaResult> results = List.of(
-                    new ProvinciaResult(22L, "22", "Huesca", 2L),
-                    new ProvinciaResult(44L, "44", "Teruel", 2L));
+                    new ProvinciaResult(22L, "22", "Huesca", new ComunidadResult(2L, "02", "Aragón")),
+                    new ProvinciaResult(44L, "44", "Teruel", new ComunidadResult(2L, "02", "Aragón")));
             when(service.listByComunidad(2L)).thenReturn(provincias);
             when(mapper.toResults(provincias)).thenReturn(results);
 

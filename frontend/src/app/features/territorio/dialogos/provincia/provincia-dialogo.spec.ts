@@ -13,7 +13,9 @@ const pagina = (content: object[], total: number) => ({
   content,
   page: { size: 8, number: 0, totalElements: total, totalPages: 2 },
 });
-const albacete = { id: 1, codigo: '02001', nombre: 'Albacete', provinciaId: 2 };
+const castillaLaMancha = { id: 8, codigo: '08', nombre: 'Castilla-La Mancha' };
+const provinciaAlbacete = { id: 2, codigo: '02', nombre: 'Albacete', comunidad: castillaLaMancha };
+const albacete = { id: 1, codigo: '02001', nombre: 'Albacete', provincia: provinciaAlbacete };
 
 describe('ProvinciaDialogo', () => {
   let fixture: ComponentFixture<ProvinciaDialogo>;
@@ -41,7 +43,7 @@ describe('ProvinciaDialogo', () => {
   const valoresDato = () => Array.from(html.querySelectorAll('[hgFormularioDatos] .c-dato__valor')).map((d) => d.textContent!.trim());
 
   // Crea el diálogo con los datos que se le pasen (por defecto, la provincia de Albacete abierta desde la página)
-  const crear = async (datos: DatosProvinciaDialogo = { provincia: { id: 2, codigo: '02', nombre: 'Albacete', comunidadId: 8 } }) => {
+  const crear = async (datos: DatosProvinciaDialogo = { provincia: provinciaAlbacete }) => {
     datosDialogo = datos;
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProvinciaDialogo);
@@ -107,10 +109,10 @@ describe('ProvinciaDialogo', () => {
     const put = http.expectOne('/api/provincias/2');
     expect(put.request.method).toBe('PUT');
     expect(put.request.body).toEqual({ codigo: '03', nombre: 'Nueva', comunidadId: 8 });
-    put.flush({ id: 2, codigo: '03', nombre: 'Nueva', comunidadId: 8 });
+    put.flush({ id: 2, codigo: '03', nombre: 'Nueva', comunidad: castillaLaMancha });
     await actualizar();
     expect(html.querySelector('h2')?.textContent).toContain('Provincia');
-    // La lista sigue marcando la comunidad, aunque la API devuelve su id como número
+    // La lista sigue marcando la comunidad, aunque la que devuelve la API es otra copia
     expect(html.querySelector('select')?.selectedOptions[0].textContent?.trim()).toBe('Castilla-La Mancha');
     expect(boton('Guardar').disabled).toBe(true);
     // Al editar, el panel avisa de que se ha actualizado
@@ -166,7 +168,7 @@ describe('ProvinciaDialogo', () => {
 
     html.querySelector<HTMLElement>('[aria-label="Página siguiente"]')!.click();
     await actualizar();
-    const alcaraz = { id: 2, codigo: '02008', nombre: 'Alcaraz', provinciaId: 2 };
+    const alcaraz = { id: 2, codigo: '02008', nombre: 'Alcaraz', provincia: provinciaAlbacete };
     http.expectOne('/api/provincias/2/municipios?page=1&size=8').flush(pagina([alcaraz], 9));
     await actualizar();
 
@@ -220,7 +222,7 @@ describe('ProvinciaDialogo', () => {
     expect(html.querySelector('hg-tabla')).toBe(tabla);
     expect(html.querySelector('tbody')?.textContent).toContain('Albacete');
 
-    const alcaraz = { id: 2, codigo: '02008', nombre: 'Alcaraz', provinciaId: 2 };
+    const alcaraz = { id: 2, codigo: '02008', nombre: 'Alcaraz', provincia: provinciaAlbacete };
     http.expectOne('/api/provincias/2/municipios?page=1&size=8').flush(pagina([alcaraz], 25));
     await actualizar();
     expect(html.querySelector('hg-tabla')).toBe(tabla);
@@ -234,7 +236,7 @@ describe('ProvinciaDialogo', () => {
     await actualizar();
 
     boton('Añadir municipio').click();
-    expect(municipioDialogo.abrir).toHaveBeenCalledWith({ provinciaId: 2 });
+    expect(municipioDialogo.abrir).toHaveBeenCalledWith({ provincia: provinciaAlbacete });
     await actualizar();
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 1));
   });
@@ -280,14 +282,14 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
   }
 
   it('abierta desde su comunidad es igual que desde su página: la lista con esa comunidad elegida, que se puede cambiar', async () => {
-    await crear({ provincia: { id: 2, codigo: '02', nombre: 'Albacete', comunidadId: 8 } });
+    await crear({ provincia: provinciaAlbacete });
     http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }, { id: 1, codigo: '01', nombre: 'Andalucía' }]);
     http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
     await actualizar();
 
     const comunidad = html.querySelector('select')!;
     expect(comunidad.selectedOptions[0].textContent?.trim()).toBe('Castilla-La Mancha');
-    comunidad.value = comunidad.querySelector<HTMLOptionElement>('option[value="1"]')!.value;
+    comunidad.selectedIndex = Array.from(comunidad.options).findIndex((opcion) => opcion.textContent?.trim() === 'Andalucía');
     comunidad.dispatchEvent(new Event('change'));
     await actualizar();
     boton('Guardar').click();
@@ -297,7 +299,7 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
 
   describe('provincia nueva', () => {
     it('es la misma pantalla vacía, con «Borrar», «Añadir municipio» y la lista apagados y 0 municipios', async () => {
-      await crear({ comunidadId: 8 });
+      await crear({ comunidad: castillaLaMancha });
       http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
       await actualizar();
 
@@ -311,7 +313,7 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
     });
 
     it('guarda con POST, con la comunidad de donde se abrió y sin código, y pasa a edición', async () => {
-      await crear({ comunidadId: 8 });
+      await crear({ comunidad: castillaLaMancha });
       http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
       await actualizar();
       const nombre = html.querySelectorAll<HTMLInputElement>('input')[1];
@@ -323,7 +325,7 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
       const post = http.expectOne('/api/provincias');
       expect(post.request.method).toBe('POST');
       expect(post.request.body).toEqual({ nombre: 'Nueva', comunidadId: 8 });
-      post.flush({ id: 60, codigo: '60', nombre: 'Nueva', comunidadId: 8 });
+      post.flush({ id: 60, codigo: '60', nombre: 'Nueva', comunidad: castillaLaMancha });
       await actualizar();
 
       expect(boton('Borrar provincia').disabled).toBe(false);
@@ -339,7 +341,7 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
       await actualizar();
 
       const select = html.querySelector('select')!;
-      expect(select.value).toBe('');
+      expect(select.selectedOptions[0].textContent?.trim()).toBe('Elige una opción');
       const nombre = html.querySelectorAll<HTMLInputElement>('input')[1];
       nombre.value = 'Nueva';
       nombre.dispatchEvent(new Event('input'));

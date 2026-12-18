@@ -5,14 +5,12 @@ import { of } from 'rxjs';
 import { ProvinciaDialogoService } from '../../dialogos/provincia/provincia-dialogo-service';
 import { ProvinciaListado } from './provincia-listado';
 
-const comunidades = [
-  { id: 6, codigo: '06', nombre: 'Cantabria' },
-  { id: 2, codigo: '02', nombre: 'Aragón' },
-];
+const cantabria = { id: 6, codigo: '06', nombre: 'Cantabria' };
+const aragon = { id: 2, codigo: '02', nombre: 'Aragón' };
 const provincias = [
-  { id: 39, codigo: '39', nombre: 'Cantabria', comunidadId: 6 },
-  { id: 22, codigo: '22', nombre: 'Huesca', comunidadId: 2 },
-  { id: 44, codigo: '44', nombre: 'Teruel', comunidadId: 2 },
+  { id: 39, codigo: '39', nombre: 'Cantabria', comunidad: cantabria },
+  { id: 22, codigo: '22', nombre: 'Huesca', comunidad: aragon },
+  { id: 44, codigo: '44', nombre: 'Teruel', comunidad: aragon },
 ];
 
 describe('ProvinciaListado', () => {
@@ -39,7 +37,6 @@ describe('ProvinciaListado', () => {
 
   async function cargar() {
     http.expectOne('/api/provincias').flush(provincias);
-    http.expectOne('/api/comunidades').flush(comunidades);
     await actualizar();
   }
 
@@ -48,7 +45,7 @@ describe('ProvinciaListado', () => {
     expect(Array.from(html().querySelectorAll('th')).map((th) => th.textContent!.trim())).toEqual(['Código', 'Provincia', 'Comunidad autónoma']);
   });
 
-  it('enseña el nombre de la comunidad de cada provincia con una sola petición de cada lista', async () => {
+  it('enseña el nombre de la comunidad de cada provincia con una sola petición', async () => {
     await cargar();
     expect(celdas()).toEqual([
       ['39', 'Cantabria', 'Cantabria'],
@@ -84,10 +81,9 @@ describe('ProvinciaListado', () => {
 
   describe('paginación', () => {
     // 20 provincias de una comunidad con 'P01'…'P20'
-    const muchas = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, codigo: String(i + 1).padStart(2, '0'), nombre: `P${String(i + 1).padStart(2, '0')}`, comunidadId: 2 }));
+    const muchas = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, codigo: String(i + 1).padStart(2, '0'), nombre: `P${String(i + 1).padStart(2, '0')}`, comunidad: aragon }));
     const cargarMuchas = async () => {
       http.expectOne('/api/provincias').flush(muchas);
-      http.expectOne('/api/comunidades').flush(comunidades);
       await actualizar();
     };
 

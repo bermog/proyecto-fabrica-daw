@@ -6,6 +6,7 @@
   [crear]="crear"
   [editar]="editar"
   [borrar]="borrar"
+  (guardado)="guardada.set($event)"
 >
   <div class="l-extremo l-extremo--align-items-center">
     <h3 class="g--font-size-4 g--interlineado-1 g--font-weight-semibold l-extremo__area-izquierda">{{ tituloLista() }}</h3>

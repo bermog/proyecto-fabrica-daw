@@ -1,17 +1,6 @@
 <header class="l-extremo">
   <div class="l-extremo__area-izquierda l-extremo__area-izquierda--encogible">
-    @if (subtitulo()) {
-      <p class="c-dialogo__subtitulo">{{ subtitulo() }}</p>
-    }
-    @if (editable()) {
-      <div class="c-dialogo__titulo-edicion l-flex l-flex--inline l-flex--align-items-center l-flex--gap-2">
-        <!-- Un textarea y no un input para que un nombre largo pase de línea; Intro no escribe un salto -->
-        <textarea class="c-dialogo__titulo-campo l-flex__area" rows="1" [(ngModel)]="titulo" [attr.aria-label]="etiquetaTitulo()" (keydown.enter)="$event.preventDefault()"></textarea>
-        <hg-icono class="c-icono c-dialogo__icono-editar l-flex l-flex--inline l-flex__area l-flex__area--fijo" nombre="edit" />
-      </div>
-    } @else {
-      <h2 class="c-dialogo__titulo">{{ titulo() }}</h2>
-    }
+    <h2 class="c-dialogo__titulo">{{ titulo() }}</h2>
   </div>
   <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria l-extremo__area-derecha" aria-label="Cerrar" title="Cerrar" (click)="cerrar.emit()">
     <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" nombre="close" />

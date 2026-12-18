@@ -1,20 +1,12 @@
-// La cortina que oscurece y desenfoca lo que hay detrás de un diálogo. La clase c-cortina la pone
-// MatDialog en su fondo (opción backdropClass de app.config.ts).
+// El fondo de un diálogo de MatDialog. La clase c-cortina la pone MatDialog en su fondo
+// (opción backdropClass de app.config.ts). Es transparente, no oscurece ni desenfoca: solo impide pulsar lo de
+// atrás. La ventana se destaca con borde y sombra.
 .cdk-overlay-backdrop.c-cortina {
   // Tokens de diseño
-  --cortina-color: var(--hg-sem-color-texto-1);
-  --cortina-desenfoque: var(--hg-sys-width-3); // 4px
+  // Estado privado
+  --cortina-privateState-background-color: transparent;
 
-  background-color: color-mix(in srgb, var(--cortina-color) 30%, transparent);
-  backdrop-filter: blur(var(--cortina-desenfoque));
+  background-color: var(--cortina-privateState-background-color);
   // Los diálogos se abren sin animación
   transition: none;
-}
-
-// Solo el primer diálogo la tiene: cada diálogo está en su propio contenedor, y los que vienen
-// detrás del primero (al navegar de una comunidad a una provincia) no oscurecen más el fondo.
-// La excepción es c-cortina--destacada, la de los diálogos de «Nueva…»: oscurece también el diálogo de atrás.
-.cdk-global-overlay-wrapper ~ .cdk-global-overlay-wrapper .cdk-overlay-backdrop.c-cortina:not(.c-cortina--destacada) {
-  background-color: transparent;
-  backdrop-filter: none;
 }

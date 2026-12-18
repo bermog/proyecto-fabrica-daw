@@ -2,14 +2,14 @@
   <div class="c-tarjeta">
     <div class="l-extremo l-extremo--align-items-center g--margin-bottom-3">
       <h1 class="g--font-size-5 g--interlineado-1 g--font-weight-semibold l-extremo__area-izquierda">Comunidades autónomas</h1>
-      <button hgBoton class="c-boton--size-m c-boton--importancia-primaria l-extremo__area-derecha" (click)="nuevaComunidad()">
-        Añadir comunidad
+      <button hgBoton class="c-boton--size-m c-boton--importancia-primaria l-extremo__area-derecha" (click)="abrirComunidad()">
+        Añadir comunidad autónoma
       </button>
     </div>
 
-    <hg-tabla [filas]="comunidades" (enlace)="abrirComunidad($event)">
-      <hg-columna campo="codigo" titulo="Código" tipo="texto" />
-      <hg-columna campo="nombre" titulo="Comunidad" tipo="texto" click="true" />
+    <hg-tabla [filas]="filas" [(orden)]="orden" (enlace)="abrirComunidad($event)">
+      <hg-columna campo="codigo" titulo="Código" tipo="texto" ordenable />
+      <hg-columna campo="nombre" titulo="Comunidad autónoma" tipo="texto" click="true" ordenable />
     </hg-tabla>
   </div>
 </div>

@@ -1,24 +1,25 @@
 <hg-dialogo-edicion
-  textoBorrar="Borrar provincia"
-  subtitulo="Provincia"
-  [titulo]="nombre()"
+  [entidad]="entidad"
+  [(id)]="id"
   [campos]="campos"
   [datos]="datos"
-  [guardar]="guardar"
+  [crear]="crear"
+  [editar]="editar"
   [borrar]="borrar"
-  [confirmacionBorrado]="confirmacionBorrado"
-  (guardado)="alGuardar($event)"
 >
   <div class="l-extremo l-extremo--align-items-center">
     <h3 class="g--font-size-4 g--interlineado-1 g--font-weight-semibold l-extremo__area-izquierda">{{ tituloLista() }}</h3>
-    <button hgBoton class="c-boton--size-m c-boton--importancia-secundaria l-extremo__area-derecha" (click)="nuevoMunicipio()">Añadir municipio</button>
+    <button hgBoton class="c-boton--size-m c-boton--importancia-secundaria l-extremo__area-derecha" [disabled]="id() === undefined" (click)="nuevoMunicipio()">Añadir municipio</button>
   </div>
 
-  <hg-tabla [filas]="municipios" [filasMinimas]="filasMinimas()" (enlace)="abrirMunicipio($event)">
-    <hg-columna campo="codigo" titulo="Código" tipo="texto" />
-    <hg-columna campo="nombre" titulo="Municipio" tipo="texto" click="true" />
-  </hg-tabla>
+  <!-- Una provincia nueva no tiene municipios hasta que se guarda -->
+  @if (id() !== undefined) {
+    <hg-tabla [filas]="municipios" [filasMinimas]="filasMinimas()" (enlace)="abrirMunicipio($event)">
+      <hg-columna campo="codigo" titulo="Código" tipo="texto" />
+      <hg-columna campo="nombre" titulo="Municipio" tipo="texto" click="true" />
+    </hg-tabla>
 
-  <!-- Está fuera de la tabla, así que no desaparece si falla la carga de una página. -->
-  <hg-paginador [total]="total()" [tamano]="tamanoPagina" [(pagina)]="pagina" />
+    <!-- Está fuera de la tabla, así que no desaparece si falla la carga de una página. -->
+    <hg-paginador [total]="total()" [tamano]="tamanoPagina" [(pagina)]="pagina" />
+  }
 </hg-dialogo-edicion>

@@ -1,0 +1,50 @@
+// El panel de mensajes de un formulario: una lista con un icono por tipo y una × que la vacía.
+// El color del panel es el del mensaje más grave.
+.c-mensajes {
+  // Tokens de diseño
+  --mensajes-color-fondo-info: var(--hg-sem-color-principal-9);
+  --mensajes-color-borde-info: var(--hg-sem-color-principal-7);
+  --mensajes-color-texto-info: var(--hg-sem-color-principal-3);
+  --mensajes-color-fondo-warning: var(--hg-sem-color-aviso-9);
+  --mensajes-color-borde-warning: var(--hg-sem-color-aviso-7);
+  --mensajes-color-texto-warning: var(--hg-sem-color-aviso-3);
+  --mensajes-color-fondo-error: var(--hg-sem-color-peligroso-9);
+  --mensajes-color-borde-error: var(--hg-sem-color-peligroso-7);
+  --mensajes-color-texto-error: var(--hg-sem-color-peligroso-3);
+  --mensajes-padding: var(--hg-sys-padding-3);
+  --mensajes-border-width: var(--hg-sys-width-1);
+  --mensajes-border-radius: var(--hg-sys-border-radius-2);
+  --mensajes-font-size: var(--hg-sys-font-size-2);
+  --mensajes-interlineado: var(--hg-sys-interlineado-2);
+
+  // Estado privado: cambia con el tipo
+  --mensajes-privateState-color-fondo: var(--mensajes-color-fondo-info);
+  --mensajes-privateState-color-borde: var(--mensajes-color-borde-info);
+  --mensajes-privateState-color-texto: var(--mensajes-color-texto-info);
+
+  padding: var(--mensajes-padding);
+  border: var(--mensajes-border-width) solid var(--mensajes-privateState-color-borde);
+  border-radius: var(--mensajes-border-radius);
+  background-color: var(--mensajes-privateState-color-fondo);
+  color: var(--mensajes-privateState-color-texto);
+  font-size: var(--mensajes-font-size);
+  line-height: var(--mensajes-interlineado);
+
+  &--warning {
+    --mensajes-privateState-color-fondo: var(--mensajes-color-fondo-warning);
+    --mensajes-privateState-color-borde: var(--mensajes-color-borde-warning);
+    --mensajes-privateState-color-texto: var(--mensajes-color-texto-warning);
+  }
+
+  &--error {
+    --mensajes-privateState-color-fondo: var(--mensajes-color-fondo-error);
+    --mensajes-privateState-color-borde: var(--mensajes-color-borde-error);
+    --mensajes-privateState-color-texto: var(--mensajes-color-texto-error);
+  }
+
+  &__lista {
+    margin: var(--hg-sys-margin-0);
+    padding: var(--hg-sys-padding-0);
+    list-style: none;
+  }
+}

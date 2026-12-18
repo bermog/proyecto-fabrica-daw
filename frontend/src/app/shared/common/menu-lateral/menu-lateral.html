@@ -1,51 +1,51 @@
 <ul class="l-flex l-flex--direction-column l-flex--gap-1">
-  @for (entrada of entradas; track entrada.ruta) {
+  @for (grupo of grupos; track grupo.id) {
     <li>
-      <a
-        class="c-menu__item l-flex l-flex--align-items-center l-flex--gap-2"
-        routerLinkActive="c-menu__item--active"
-        ariaCurrentWhenActive="page"
-        [routerLink]="entrada.ruta"
+      <button
+        type="button"
+        class="c-menu__item c-menu__item--grupo l-flex l-flex--align-items-center l-flex--gap-2"
+        [attr.aria-expanded]="estaAbierto(grupo)"
+        [attr.aria-controls]="'menu-' + grupo.id"
+        (click)="alternar(grupo)"
       >
-        <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" [nombre]="entrada.icono" />
-        <span>{{ entrada.etiqueta }}</span>
-      </a>
+        <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" [nombre]="grupo.icono" />
+        <span class="l-flex__area l-flex__area--grow1">{{ grupo.etiqueta }}</span>
+        <hg-icono
+          class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo"
+          [nombre]="estaAbierto(grupo) ? 'chevron_down' : 'chevron_right'"
+        />
+      </button>
+
+      @if (estaAbierto(grupo)) {
+        <ul [id]="'menu-' + grupo.id" class="l-flex l-flex--direction-column l-flex--gap-1">
+          @for (entrada of grupo.entradas; track entrada.ruta) {
+            <li>
+              @if (grupo.conFragmento) {
+                <a
+                  class="c-menu__item c-menu__item--sub l-flex l-flex--align-items-center"
+                  routerLinkActive="c-menu__item--active"
+                  ariaCurrentWhenActive="page"
+                  [routerLinkActiveOptions]="coincidencia"
+                  [routerLink]="grupo.rutaBase"
+                  [fragment]="entrada.ruta"
+                >
+                  <span>{{ entrada.etiqueta }}</span>
+                </a>
+              } @else {
+                <a
+                  class="c-menu__item c-menu__item--sub l-flex l-flex--align-items-center"
+                  routerLinkActive="c-menu__item--active"
+                  ariaCurrentWhenActive="page"
+                  [routerLinkActiveOptions]="coincidenciaPagina"
+                  [routerLink]="[grupo.rutaBase, entrada.ruta]"
+                >
+                  <span>{{ entrada.etiqueta }}</span>
+                </a>
+              }
+            </li>
+          }
+        </ul>
+      }
     </li>
   }
-
-  <li>
-    <button
-      type="button"
-      class="c-menu__item c-menu__item--grupo l-flex l-flex--align-items-center l-flex--gap-2"
-      [attr.aria-expanded]="disenoAbierto()"
-      aria-controls="menu-diseno"
-      (click)="alternarDiseno()"
-    >
-      <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" [nombre]="diseno.icono" />
-      <span class="l-flex__area l-flex__area--grow1">{{ diseno.etiqueta }}</span>
-      <hg-icono
-        class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo"
-        [nombre]="disenoAbierto() ? 'chevron_down' : 'chevron_right'"
-      />
-    </button>
-
-    @if (disenoAbierto()) {
-      <ul id="menu-diseno" class="l-flex l-flex--direction-column l-flex--gap-1">
-        @for (entrada of diseno.entradas; track entrada.ruta) {
-          <li>
-            <a
-              class="c-menu__item c-menu__item--sub l-flex l-flex--align-items-center"
-              routerLinkActive="c-menu__item--active"
-              ariaCurrentWhenActive="page"
-              [routerLinkActiveOptions]="coincidencia"
-              [routerLink]="diseno.rutaBase"
-              [fragment]="entrada.ruta"
-            >
-              <span>{{ entrada.etiqueta }}</span>
-            </a>
-          </li>
-        }
-      </ul>
-    }
-  </li>
 </ul>

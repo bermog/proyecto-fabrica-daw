@@ -5,9 +5,8 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { AvisoService } from '../../../../shared/ui/dialogos/aviso/aviso-service';
 import { ConfirmacionService } from '../../../../shared/ui/dialogos/confirmacion/confirmacion-service';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MunicipioFormularioService } from '../municipio/municipio-formulario-service';
 import { MunicipioDialogoService } from '../municipio/municipio-dialogo-service';
-import { ProvinciaDialogo } from './provincia-dialogo';
+import { DatosProvinciaDialogo, ProvinciaDialogo } from './provincia-dialogo';
 
 const URL_MUNICIPIOS = '/api/provincias/2/municipios?page=0&size=8';
 const pagina = (content: object[], total: number) => ({
@@ -20,10 +19,10 @@ describe('ProvinciaDialogo', () => {
   let fixture: ComponentFixture<ProvinciaDialogo>;
   let html: HTMLElement;
   let http: HttpTestingController;
+  let datosDialogo: DatosProvinciaDialogo;
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; descartarCambios: ReturnType<typeof vi.fn> };
+  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarRestablecer: ReturnType<typeof vi.fn> };
   let municipioDialogo: { abrir: ReturnType<typeof vi.fn> };
-  let municipioFormulario: { abrir: ReturnType<typeof vi.fn> };
 
   const boton = (texto: string) =>
     Array.from(html.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === texto)!;
@@ -33,36 +32,42 @@ describe('ProvinciaDialogo', () => {
     fixture.detectChanges();
   };
   const escribir = async (indice: number, valor: string) => {
-    const input = html.querySelectorAll<HTMLInputElement>('input, textarea')[indice];
+    const input = html.querySelectorAll<HTMLInputElement>('input')[indice];
     input.value = valor;
     input.dispatchEvent(new Event('input'));
     await actualizar();
   };
 
+  const valoresDato = () => Array.from(html.querySelectorAll('[hgFormularioDatos] .c-dato__valor')).map((d) => d.textContent!.trim());
+
+  // Crea el diálogo con los datos que se le pasen (por defecto, la provincia de Albacete abierta desde la página)
+  const crear = async (datos: DatosProvinciaDialogo = { provincia: { id: 2, codigo: '02', nombre: 'Albacete', comunidadId: 8 } }) => {
+    datosDialogo = datos;
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ProvinciaDialogo);
+    html = fixture.nativeElement;
+    await actualizar();
+  };
+
   beforeEach(async () => {
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacion = { confirmar: vi.fn(() => of(true)), descartarCambios: vi.fn(() => of(true)) };
+    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) };
     municipioDialogo = { abrir: vi.fn(() => of(undefined)) };
-    municipioFormulario = { abrir: vi.fn(() => of(true)) };
 
     await TestBed.configureTestingModule({
       imports: [ProvinciaDialogo],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: MAT_DIALOG_DATA, useValue: { id: 2, codigo: '02', nombre: 'Albacete', comunidadId: 8 } },
+        { provide: MAT_DIALOG_DATA, useFactory: () => datosDialogo },
         { provide: MatDialogRef, useValue: ref },
         { provide: AvisoService, useValue: { mostrar: vi.fn() } },
         { provide: ConfirmacionService, useValue: confirmacion },
         { provide: MunicipioDialogoService, useValue: municipioDialogo },
-        { provide: MunicipioFormularioService, useValue: municipioFormulario },
       ],
     }).compileComponents();
 
-    http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(ProvinciaDialogo);
-    html = fixture.nativeElement;
-    await actualizar();
+    await crear();
   });
 
   it('enseña sus campos, la lista de comunidades, el número de municipios y la tabla', async () => {
@@ -73,13 +78,14 @@ describe('ProvinciaDialogo', () => {
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 25));
     await actualizar();
 
-    const inputs = html.querySelectorAll<HTMLInputElement>('input, textarea');
-    expect((html.querySelector('.c-dialogo__titulo-campo') as HTMLInputElement).value).toContain('Albacete');
-    expect(inputs[1].value).toBe('02');
-    expect(inputs[0].value).toBe('Albacete');
+    const inputs = html.querySelectorAll<HTMLInputElement>('input');
+    expect(html.querySelector('h2')?.textContent).toContain('Provincia');
+    expect(inputs[0].value).toBe('02');
+    expect(inputs[1].value).toBe('Albacete');
     expect(html.querySelectorAll('select option').length).toBe(3);
     expect(html.querySelector('select')?.selectedOptions[0].textContent?.trim()).toBe('Castilla-La Mancha');
-    expect(html.querySelector<HTMLInputElement>('[hgFormularioDatos] input')?.value).toBe('25');
+    expect(valoresDato()).toEqual(['25']);
+    expect(html.querySelector('input[disabled]')).toBeNull();
     expect(html.querySelector('tbody')?.textContent).toContain('Albacete');
   });
 
@@ -94,8 +100,8 @@ describe('ProvinciaDialogo', () => {
   it('al guardar envía el código, el nombre y la comunidad, y sigue usando el id', async () => {
     http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
     http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
-    await escribir(1, '03');
-    await escribir(0, 'Nueva');
+    await escribir(0, '03');
+    await escribir(1, 'Nueva');
     boton('Guardar').click();
 
     const put = http.expectOne('/api/provincias/2');
@@ -103,10 +109,12 @@ describe('ProvinciaDialogo', () => {
     expect(put.request.body).toEqual({ codigo: '03', nombre: 'Nueva', comunidadId: 8 });
     put.flush({ id: 2, codigo: '03', nombre: 'Nueva', comunidadId: 8 });
     await actualizar();
-    expect((html.querySelector('.c-dialogo__titulo-campo') as HTMLInputElement).value).toContain('Nueva');
+    expect(html.querySelector('h2')?.textContent).toContain('Provincia');
     // La lista sigue marcando la comunidad, aunque la API devuelve su id como número
     expect(html.querySelector('select')?.selectedOptions[0].textContent?.trim()).toBe('Castilla-La Mancha');
     expect(boton('Guardar').disabled).toBe(true);
+    // Al editar, el panel avisa de que se ha actualizado
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La provincia ha sido actualizada.');
 
     boton('Borrar provincia').click();
     await actualizar();
@@ -127,7 +135,8 @@ describe('ProvinciaDialogo', () => {
     await actualizar();
 
     html.querySelector<HTMLElement>('tbody tr')!.click();
-    expect(municipioDialogo.abrir).toHaveBeenCalledWith(albacete);
+    // Se abre encima, con su provincia fija
+    expect(municipioDialogo.abrir).toHaveBeenCalledWith({ municipio: albacete });
     await actualizar();
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 1));
   });
@@ -195,7 +204,8 @@ describe('ProvinciaDialogo', () => {
     html.querySelector<HTMLElement>('[aria-label="Página siguiente"]')!.click();
     await actualizar();
     // La petición de la página 1 sigue pendiente
-    expect(html.querySelector<HTMLInputElement>('[hgFormularioDatos] input')?.value).toBe('25');
+    expect(valoresDato()).toEqual(['25']);
+    expect(html.querySelector('input[disabled]')).toBeNull();
     http.expectOne('/api/provincias/2/municipios?page=1&size=8').flush(pagina([albacete], 25));
   });
 
@@ -218,14 +228,127 @@ describe('ProvinciaDialogo', () => {
     expect(html.querySelector('tbody')?.textContent).not.toContain('Albacete');
   });
 
-  it('«Añadir municipio» abre el alta en esa provincia y, al guardar, vuelve a pedir la tabla', async () => {
+  it('«Añadir municipio» abre el municipio nuevo en esa provincia, con la provincia fija, y al cerrarse vuelve a pedir la tabla', async () => {
     http.expectOne('/api/comunidades').flush([]);
     http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
     await actualizar();
 
     boton('Añadir municipio').click();
-    expect(municipioFormulario.abrir).toHaveBeenCalledWith(2);
+    expect(municipioDialogo.abrir).toHaveBeenCalledWith({ provinciaId: 2 });
     await actualizar();
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 1));
+  });
+
+  describe('la comunidad', () => {
+    it('abierta desde la página, es una lista que se puede cambiar', async () => {
+      http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+      http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
+      await actualizar();
+
+      expect(html.querySelector('select')).not.toBeNull();
+    });
+  });
+});
+
+describe('ProvinciaDialogo (desde su comunidad)', () => {
+  let fixture: ComponentFixture<ProvinciaDialogo>;
+  let html: HTMLElement;
+  let http: HttpTestingController;
+  const actualizar = async () => {
+    await new Promise((resolver) => setTimeout(resolver));
+    fixture.detectChanges();
+  };
+  const boton = (texto: string) =>
+    Array.from(html.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === texto)!;
+
+  async function crear(datos: DatosProvinciaDialogo) {
+    await TestBed.configureTestingModule({
+      imports: [ProvinciaDialogo],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MAT_DIALOG_DATA, useValue: datos },
+        { provide: MatDialogRef, useValue: { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY } },
+        { provide: ConfirmacionService, useValue: { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) } },
+        { provide: MunicipioDialogoService, useValue: { abrir: vi.fn(() => of(undefined)) } },
+      ],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ProvinciaDialogo);
+    html = fixture.nativeElement;
+    await actualizar();
+  }
+
+  it('abierta desde su comunidad es igual que desde su página: la lista con esa comunidad elegida, que se puede cambiar', async () => {
+    await crear({ provincia: { id: 2, codigo: '02', nombre: 'Albacete', comunidadId: 8 } });
+    http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }, { id: 1, codigo: '01', nombre: 'Andalucía' }]);
+    http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
+    await actualizar();
+
+    const comunidad = html.querySelector('select')!;
+    expect(comunidad.selectedOptions[0].textContent?.trim()).toBe('Castilla-La Mancha');
+    comunidad.value = comunidad.querySelector<HTMLOptionElement>('option[value="1"]')!.value;
+    comunidad.dispatchEvent(new Event('change'));
+    await actualizar();
+    boton('Guardar').click();
+    const put = http.expectOne('/api/provincias/2');
+    expect(put.request.body).toEqual({ codigo: '02', nombre: 'Albacete', comunidadId: 1 });
+  });
+
+  describe('provincia nueva', () => {
+    it('es la misma pantalla vacía, con «Borrar», «Añadir municipio» y la lista apagados y 0 municipios', async () => {
+      await crear({ comunidadId: 8 });
+      http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+      await actualizar();
+
+      expect(html.querySelector('h2')?.textContent).toContain('Provincia');
+      expect(html.querySelectorAll<HTMLInputElement>('input')[1].value).toBe('');
+      expect(Array.from(html.querySelectorAll('[hgFormularioDatos] .c-dato__valor')).map((d) => d.textContent!.trim())).toEqual(['0']);
+      expect(boton('Borrar provincia').disabled).toBe(true);
+      expect(boton('Añadir municipio').disabled).toBe(true);
+      expect(html.querySelector('table')).toBeNull();
+      http.expectNone(URL_MUNICIPIOS);
+    });
+
+    it('guarda con POST, con la comunidad de donde se abrió y sin código, y pasa a edición', async () => {
+      await crear({ comunidadId: 8 });
+      http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+      await actualizar();
+      const nombre = html.querySelectorAll<HTMLInputElement>('input')[1];
+      nombre.value = 'Nueva';
+      nombre.dispatchEvent(new Event('input'));
+      await actualizar();
+      boton('Guardar').click();
+
+      const post = http.expectOne('/api/provincias');
+      expect(post.request.method).toBe('POST');
+      expect(post.request.body).toEqual({ nombre: 'Nueva', comunidadId: 8 });
+      post.flush({ id: 60, codigo: '60', nombre: 'Nueva', comunidadId: 8 });
+      await actualizar();
+
+      expect(boton('Borrar provincia').disabled).toBe(false);
+      expect(boton('Añadir municipio').disabled).toBe(false);
+      // El panel confirma la creación con el registro guardado: código y nombre
+      expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la provincia «60 - Nueva».');
+      http.expectOne('/api/provincias/60/municipios?page=0&size=8').flush(pagina([], 0));
+    });
+
+    it('desde la página, la comunidad es una lista vacía y obligatoria', async () => {
+      await crear({});
+      http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+      await actualizar();
+
+      const select = html.querySelector('select')!;
+      expect(select.value).toBe('');
+      const nombre = html.querySelectorAll<HTMLInputElement>('input')[1];
+      nombre.value = 'Nueva';
+      nombre.dispatchEvent(new Event('input'));
+      await actualizar();
+      boton('Guardar').click();
+      await actualizar();
+
+      http.expectNone('/api/provincias');
+      expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma es obligatoria');
+    });
   });
 });

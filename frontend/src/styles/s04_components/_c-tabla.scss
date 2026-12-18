@@ -1,6 +1,6 @@
 .c-tabla {
   // Tokens de diseño
-  --tabla-color-texto: var(--hg-sem-color-texto-2);
+  --tabla-color-texto: var(--hg-sem-color-texto-1);
   --tabla-color-cabecera: var(--hg-sem-color-texto-4);
   --tabla-color-separador: var(--hg-sem-color-texto-8);
   --tabla-color-fila-hover: var(--hg-sem-color-fondo-4);
@@ -15,6 +15,9 @@
   --tabla-border-width: var(--hg-sys-width-1);
   --tabla-duracion: var(--hg-sys-duracion-1);
   --tabla-cursor-fila: pointer;
+  --tabla-orden-padding: var(--hg-sys-padding-0); // 0px
+  --tabla-orden-outline-width: var(--hg-sys-width-2); // 2px
+  --tabla-orden-color-foco: var(--hg-sem-color-principal-6);
 
   width: 100%;
   font-size: var(--tabla-font-size);
@@ -75,6 +78,23 @@
       --tabla-privateState-celda-font-weight: var(--tabla-cabecera-font-weight);
       --tabla-privateState-celda-text-transform: uppercase;
       --tabla-privateState-celda-letter-spacing: var(--tabla-cabecera-letter-spacing);
+    }
+  }
+
+  // El título de una columna ordenable: un botón que hereda el aspecto de la cabecera
+  &__orden {
+    padding: var(--tabla-orden-padding);
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--tabla-orden-outline-width) solid var(--tabla-orden-color-foco);
+      outline-offset: var(--tabla-orden-outline-width);
     }
   }
 }

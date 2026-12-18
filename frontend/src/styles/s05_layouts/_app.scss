@@ -10,8 +10,8 @@
   --app-lateral-width: var(--hg-sys-width-12);
   --app-cuerpo-padding-estrecho: var(--hg-sys-padding-3);
   --app-cuerpo-padding-ancho: var(--hg-sys-padding-5);
-  --app-origen: var(--hg-sys-margin-0);
-  --app-width-0: var(--hg-sys-width-0); // 0px
+  --app-cabecera-top: var(--hg-sys-margin-0);
+  --app-cuerpo-min-width: var(--hg-sys-width-0);
 
   // Estado privado: lo único que cambia con el ancho es el hueco del cuerpo
   --app-privateState-cuerpo-padding: var(--app-cuerpo-padding-estrecho);
@@ -28,7 +28,7 @@
   &__area-cabecera {
     grid-column: 1 / -1;
     position: sticky;
-    top: var(--app-origen);
+    top: var(--app-cabecera-top);
     z-index: 3;
   }
 
@@ -44,7 +44,7 @@
   &__area-cuerpo {
     grid-column: -2 / -1;
     width: 100%;
-    min-width: var(--app-width-0);
+    min-width: var(--app-cuerpo-min-width);
     margin-left: auto;
     margin-right: auto;
     padding: var(--app-privateState-cuerpo-padding);

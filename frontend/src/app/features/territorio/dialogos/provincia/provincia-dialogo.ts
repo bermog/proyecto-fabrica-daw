@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { PAGE_SIZE } from '../../../../api/api';
 import { ComunidadApi } from '../../../../api/territorios/comunidad/comunidad-api';
 import { MunicipioApi } from '../../../../api/territorios/municipio/municipio-api';
@@ -6,37 +6,54 @@ import { Municipio } from '../../../../api/territorios/municipio/municipio.model
 import { ProvinciaApi } from '../../../../api/territorios/provincia/provincia-api';
 import { Provincia } from '../../../../api/territorios/provincia/provincia.model';
 import { Paginador } from '../../../../shared/ui/componentes/paginador/paginador';
+import { filasMinimasDe, totalPaginado } from '../../../../shared/ui/componentes/paginador/paginacion';
 import { Columna } from '../../../../shared/ui/componentes/columna/columna';
 import { Tabla } from '../../../../shared/ui/componentes/tabla/tabla';
-import { DatoEdicion, DialogoEdicion } from '../../../../shared/ui/dialogos/edicion/dialogo-edicion';
+import { DatoEdicion, DialogoEdicion, EntidadEdicion } from '../../../../shared/ui/dialogos/edicion/dialogo-edicion';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { campoCodigo, campoComunidad, campoNombre } from '../campos-formulario-territorio';
-import { MunicipioFormularioService } from '../municipio/municipio-formulario-service';
 import { MunicipioDialogoService } from '../municipio/municipio-dialogo-service';
 import { Boton } from '../../../../shared/ui/componentes/boton/boton';
+
+// Sin provincia, el diálogo es para crear una. Con `comunidadId` sale con esa comunidad elegida.
+export interface DatosProvinciaDialogo {
+  provincia?: Provincia;
+  comunidadId?: number;
+}
 
 @Component({
   imports: [DialogoEdicion, Tabla, Columna, Paginador, Boton],
   templateUrl: './provincia-dialogo.html',
 })
 export class ProvinciaDialogo {
-  private readonly provincia = inject<Provincia>(MAT_DIALOG_DATA);
+  private readonly datosDialogo = inject<DatosProvinciaDialogo>(MAT_DIALOG_DATA);
+  private readonly provincia = this.datosDialogo.provincia;
   private readonly provinciaApi = inject(ProvinciaApi);
   private readonly municipioDialogoService = inject(MunicipioDialogoService);
-  private readonly municipioFormularioService = inject(MunicipioFormularioService);
 
-  // Las peticiones usan el id, que no cambia. El título, el nombre guardado.
-  private readonly id: number;
-  protected readonly nombre = signal(this.provincia.nombre);
+  protected readonly entidad: EntidadEdicion = { nombre: 'provincia', femenina: true };
+
+  // Una provincia nueva no tiene id hasta que se guarda: entonces el diálogo pasa a ser el de una
+  // provincia que existe, y la lista de municipios se pide.
+  protected readonly id = signal(this.provincia?.id);
 
   // Todas las comunidades, para la lista del campo. Llegan después de crear el formulario.
   private readonly comunidades = inject(ComunidadApi).list();
 
+  // Sin código al crear: lo genera la API.
   protected readonly campos = [
-    campoCodigo({ digitos: 2, valor: this.provincia.codigo }),
-    { ...campoNombre(this.provincia.nombre), enTitulo: true },
-    // Detrás del total de municipios, con las 3 columnas que quedan libres en la línea.
-    { ...campoComunidad(() => this.opcionesComunidad(), String(this.provincia.comunidadId)), columnas: 3 as const, alFinal: true },
+    campoCodigo({ digitos: 2, valor: this.provincia?.codigo, opcional: !this.provincia }),
+    campoNombre(this.provincia?.nombre),
+    // Detrás del total de municipios (alFinal): el total bajo el código (1 columna) y la comunidad bajo el nombre (4).
+    // Es igual se abra desde su página o desde su comunidad.
+    {
+      ...campoComunidad(
+        () => this.opcionesComunidad(),
+        String(this.provincia?.comunidadId ?? this.datosDialogo.comunidadId ?? ''),
+      ),
+      columnas: 4 as const,
+      alFinal: true,
+    },
   ];
 
   // Lista vacía mientras las comunidades no han llegado.
@@ -50,11 +67,12 @@ export class ProvinciaDialogo {
   // La primera página es la 0. Al cambiarla, los municipios se vuelven a pedir.
   protected readonly pagina = signal(0);
   protected readonly tamanoPagina = PAGE_SIZE;
-  protected readonly municipios = inject(MunicipioApi).listByProvincia(() => this.id, this.pagina);
-  // El total lo guarda el effect del constructor cuando llegan datos. Mientras se carga otra página
-  // no hay datos y nadie lo toca, así que conserva el valor anterior y el paginador no se queda sin total (ADR-04).
-  protected readonly total = signal(0);
-  protected readonly datos: DatoEdicion[] = [{ etiqueta: 'Municipios', valor: () => this.total() }];
+  protected readonly municipios = inject(MunicipioApi).listByProvincia(() => this.id(), this.pagina);
+  // Mientras se carga otra página conserva el total anterior y el paginador no se queda sin total (ADR-04).
+  protected readonly total = totalPaginado(this.municipios, this.pagina);
+  // Solo con más de una página, para que la última mida como las demás y las flechas no suban.
+  protected readonly filasMinimas = filasMinimasDe(this.total, this.tamanoPagina);
+  protected readonly datos: DatoEdicion[] = [{ etiqueta: 'Municipios', columnas: 1, valor: () => this.total() }];
 
   protected tituloLista(): string {
     if (this.total() === 1) {
@@ -63,56 +81,20 @@ export class ProvinciaDialogo {
     return 'Municipios';
   }
 
-  constructor() {
-    const id = this.provincia.id;
-    if (id === undefined) {
-      throw new Error('El diálogo necesita una provincia ya guardada, con id');
-    }
-    this.id = id;
-
-    // Cuando llegan datos se guarda el total. Si se borra el último municipio de una página que no es
-    // la primera, la página llega vacía y se vuelve a la anterior.
-    // Este effect se ejecuta antes que el de hg-tabla, así que la tabla no llega a guardar esa lista vacía.
-    effect(() => {
-      if (!this.municipios.hasValue()) return;
-      const { content, page } = this.municipios.value();
-      this.total.set(page.totalElements);
-      if (content.length === 0 && this.pagina() > 0) {
-        this.pagina.update((pagina) => pagina - 1);
-      }
-    });
-  }
-
   // La lista da el id como texto y la API lo quiere como número.
-  protected readonly guardar = ({ codigo, nombre, comunidadId }: Record<string, string>) =>
-    this.provinciaApi.update(this.id, { codigo, nombre, comunidadId: Number(comunidadId) });
-  protected readonly borrar = () => this.provinciaApi.delete(this.id);
-  protected readonly confirmacionBorrado = () => ({
-    titulo: 'Borrar provincia',
-    mensaje: `¿Borrar la provincia "${this.nombre()}"?`,
-    textoBoton: 'Borrar',
-  });
+  // Sin código no se manda: undefined no viaja en el JSON y lo genera la API.
+  protected readonly crear = ({ codigo, nombre, comunidadId }: Record<string, string>) =>
+    this.provinciaApi.create({ codigo: codigo || undefined, nombre, comunidadId: Number(comunidadId) });
+  protected readonly editar = (id: number, { codigo, nombre, comunidadId }: Record<string, string>) =>
+    this.provinciaApi.update(id, { codigo, nombre, comunidadId: Number(comunidadId) });
+  protected readonly borrar = (id: number) => this.provinciaApi.delete(id);
 
-  protected alGuardar(provinciaGuardada: Provincia): void {
-    this.nombre.set(provinciaGuardada.nombre);
-  }
-
-  // Al cerrarse el diálogo del municipio (se haya borrado o no) se vuelve a pedir la misma página.
-  // Solo si hay más de una página: así la última mide como las demás y las flechas no suben.
-  protected filasMinimas(): number {
-    if (this.total() > this.tamanoPagina) {
-      return this.tamanoPagina;
-    }
-    return 0;
-  }
-
+  // El municipio se abre encima, con su provincia fija. Al cerrarse (se haya borrado o editado algo) se vuelve a pedir la misma página.
   protected abrirMunicipio(municipio: Municipio): void {
-    this.municipioDialogoService.abrir(municipio).subscribe(() => this.municipios.reload());
+    this.municipioDialogoService.abrir({ municipio }).subscribe(() => this.municipios.reload());
   }
 
   protected nuevoMunicipio(): void {
-    this.municipioFormularioService.abrir(this.id).subscribe((guardado) => {
-      if (guardado) this.municipios.reload();
-    });
+    this.municipioDialogoService.abrir({ provinciaId: this.id() }).subscribe(() => this.municipios.reload());
   }
 }

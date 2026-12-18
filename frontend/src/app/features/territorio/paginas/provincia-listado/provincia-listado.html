@@ -1,0 +1,18 @@
+<div class="g--padding-3">
+  <div class="c-tarjeta">
+    <div class="l-extremo l-extremo--align-items-center g--margin-bottom-3">
+      <h1 class="g--font-size-5 g--interlineado-1 g--font-weight-semibold l-extremo__area-izquierda">Provincias</h1>
+      <button hgBoton class="c-boton--size-m c-boton--importancia-primaria l-extremo__area-derecha" (click)="abrirProvincia()">
+        Añadir provincia
+      </button>
+    </div>
+
+    <hg-tabla [filas]="filas" [filasMinimas]="filasMinimas()" [(orden)]="orden" (enlace)="abrirProvincia($event)">
+      <hg-columna campo="codigo" titulo="Código" tipo="texto" ordenable />
+      <hg-columna campo="nombre" titulo="Provincia" tipo="texto" click="true" ordenable />
+      <hg-columna campo="comunidad" titulo="Comunidad autónoma" tipo="texto" ordenable />
+    </hg-tabla>
+
+    <hg-paginador [total]="total()" [tamano]="tamanoPagina" [(pagina)]="pagina" />
+  </div>
+</div>

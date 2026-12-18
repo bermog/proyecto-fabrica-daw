@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
+import { of } from 'rxjs';
+import { ConfirmacionService } from '../../dialogos/confirmacion/confirmacion-service';
 import { CampoFormulario, Formulario, OpcionCampo } from './formulario';
 
 describe('Formulario', () => {
@@ -11,7 +12,7 @@ describe('Formulario', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Formulario],
-      providers: [{ provide: MatDialogRef, useValue: { close: () => undefined } }],
+      providers: [{ provide: ConfirmacionService, useValue: { confirmarRestablecer: () => of(true) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent<Formulario>(Formulario);
@@ -35,21 +36,24 @@ describe('Formulario', () => {
     const html: HTMLElement = fixture.nativeElement;
     let emitido = false;
     component.guardar.subscribe(() => (emitido = true));
-    expect(html.querySelector('.c-form__error')).toBeNull();
+    expect(html.querySelector('.c-mensajes')).toBeNull();
 
-    html.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    // Guardar está apagado mientras no hay cambios: se intenta guardar con el envío del formulario
+    html.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
-    expect(html.querySelector('.c-form__error')?.textContent).toContain('Escribe el nombre');
+    // El error se dice una sola vez, en el panel; el campo solo lleva el borde rojo
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Escribe el nombre');
+    expect(html.querySelector('.c-form__error')).toBeNull();
+    expect(html.querySelectorAll('.c-mensajes li').length).toBe(1);
     expect(html.querySelector('.c-input--estado-error')).not.toBeNull();
     expect(emitido).toBe(false);
   });
 });
 
-describe('Formulario (edición, lista e id)', () => {
-  const crear = async (modo: 'alta' | 'edicion', campos: CampoFormulario[]) => {
+describe('Formulario (cambios, lista, mensajes e id)', () => {
+  const crear = async (campos: CampoFormulario[]) => {
     const fixture = TestBed.createComponent(Formulario);
-    fixture.componentRef.setInput('modo', modo);
     fixture.componentRef.setInput('campos', campos);
     await fixture.whenStable();
     return fixture;
@@ -70,15 +74,19 @@ describe('Formulario (edición, lista e id)', () => {
   const guardar = (fixture: ComponentFixture<Formulario>) =>
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type=submit]')!;
 
+  const confirmarRestablecer = vi.fn(() => of<boolean | undefined>(true));
+
   beforeEach(() => {
+    confirmarRestablecer.mockClear();
+    confirmarRestablecer.mockReturnValue(of(true));
     TestBed.configureTestingModule({
       imports: [Formulario],
-      providers: [{ provide: MatDialogRef, useValue: { close: () => undefined } }],
+      providers: [{ provide: ConfirmacionService, useValue: { confirmarRestablecer } }],
     });
   });
 
-  it('en edición, Guardar está apagado sin cambios y se enciende al cambiar', async () => {
-    const fixture = await crear('edicion', [texto()]);
+  it('Guardar está apagado sin cambios y se enciende al cambiar', async () => {
+    const fixture = await crear([texto()]);
     expect(fixture.componentInstance.hayCambios()).toBe(false);
     expect(guardar(fixture).disabled).toBe(true);
 
@@ -88,13 +96,13 @@ describe('Formulario (edición, lista e id)', () => {
   });
 
   it('se apaga al volver al valor original y al marcar como guardado', async () => {
-    const fixture = await crear('edicion', [texto()]);
+    const fixture = await crear([texto()]);
     await escribir(fixture, 'Luis');
     await escribir(fixture, 'Ana');
     expect(fixture.componentInstance.hayCambios()).toBe(false);
 
     await escribir(fixture, 'Luis');
-    fixture.componentInstance.marcarGuardado();
+    fixture.componentInstance.confirmarGuardado();
     await fixture.whenStable();
     expect(fixture.componentInstance.hayCambios()).toBe(false);
     expect(guardar(fixture).disabled).toBe(true);
@@ -104,7 +112,7 @@ describe('Formulario (edición, lista e id)', () => {
   });
 
   it('con cambios y errores, Guardar enseña los errores y no emite', async () => {
-    const fixture = await crear('edicion', [texto()]);
+    const fixture = await crear([texto()]);
     let emitido = false;
     fixture.componentInstance.guardar.subscribe(() => (emitido = true));
     await escribir(fixture, '');
@@ -112,13 +120,13 @@ describe('Formulario (edición, lista e id)', () => {
 
     guardar(fixture).click();
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.c-form__error')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.c-mensajes')).not.toBeNull();
     expect(emitido).toBe(false);
   });
 
   it('el campo lista muestra las opciones que llegan después', async () => {
     const opciones = signal<OpcionCampo[]>([]);
-    const fixture = await crear('alta', [
+    const fixture = await crear([
       { nombre: 'comunidad', etiqueta: 'Comunidad', opciones, validaciones: [], errores: {} },
     ]);
     const html: HTMLElement = fixture.nativeElement;
@@ -132,6 +140,7 @@ describe('Formulario (edición, lista e id)', () => {
     const select = html.querySelector('select')!;
     select.value = '1';
     select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
     let valores: Record<string, string> = {};
     fixture.componentInstance.guardar.subscribe((v) => (valores = v));
     guardar(fixture).click();
@@ -142,43 +151,21 @@ describe('Formulario (edición, lista e id)', () => {
     const campos: CampoFormulario[] = [
       { ...texto(), columnas: 2 },
       { nombre: 'comunidad', etiqueta: 'Comunidad', opciones: () => [], validaciones: [], errores: {} },
-      { ...texto(''), nombre: 'titulo', enTitulo: true },
     ];
-    // El campo de texto, la lista sin columnas y el error del campo enTitulo, en ese orden
-    const celdas = async (modo: 'alta' | 'edicion') => {
-      const fixture = await crear(modo, campos);
+
+    it('tiene 5 columnas desde tablet, con la primera ancha, y las áreas ocupan las que piden', async () => {
+      const fixture = await crear(campos);
       const html: HTMLElement = fixture.nativeElement;
-      // El error del campo enTitulo solo se dibuja al intentar guardar
-      html.querySelector('form')!.dispatchEvent(new Event('submit'));
-      await fixture.whenStable();
-      return {
-        rejilla: html.querySelector('.l-columns')!,
-        areas: Array.from(html.querySelectorAll('.l-columns__area')),
-      };
-    };
-
-    it('en el alta tiene 3 columnas', async () => {
-      const { rejilla, areas } = await celdas('alta');
-      expect(rejilla.classList).toContain('l-columns--3');
-      expect(rejilla.classList).toContain('l-columns--gap-4');
-      expect(areas[0].classList).toContain('l-columns__area--span2');
-      expect(areas[1].classList).toContain('l-columns__area--span3');
-      expect(areas[2].classList).toContain('l-columns__area--span3');
-    });
-
-    it('en la edición tiene 5 columnas desde tablet', async () => {
-      const { rejilla, areas } = await celdas('edicion');
-      expect(rejilla.classList).toContain('l-columns--5@tablet');
-      expect(rejilla.classList).not.toContain('l-columns--3');
+      const rejilla = html.querySelector('.l-columns')!;
+      const areas = Array.from(html.querySelectorAll('.l-columns__area'));
+      expect(rejilla.classList).toContain('l-columns--5-primera-ancha@tablet');
       expect(rejilla.classList).toContain('l-columns--gap-3');
-      expect(rejilla.classList).not.toContain('l-columns--gap-4');
       expect(areas[0].classList).toContain('l-columns__area--span2@tablet');
       expect(areas[1].classList).toContain('l-columns__area--span5@tablet');
-      expect(areas[2].classList).toContain('l-columns__area--span5@tablet');
     });
 
     it('un campo alFinal va detrás de los datos, y las filas enteras detrás de él', async () => {
-      const fixture = await crear('edicion', [
+      const fixture = await crear([
         { ...texto(), alFinal: true },
         { nombre: 'comunidad', etiqueta: 'Comunidad', opciones: () => [], validaciones: [], errores: {} },
       ]);
@@ -188,9 +175,86 @@ describe('Formulario (edición, lista e id)', () => {
     });
   });
 
+  describe('mensajes y restablecer', () => {
+    const botonRestablecer = (fixture: ComponentFixture<Formulario>) =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(
+        (b) => b.textContent?.trim() === 'Restablecer',
+      )!;
+
+    it('con errores en los campos, el panel los lista, y al corregirlos y guardar se vacía', async () => {
+      const fixture = await crear([texto()]);
+      const html: HTMLElement = fixture.nativeElement;
+      expect(html.querySelector('.c-mensajes')).toBeNull();
+
+      await escribir(fixture, '');
+      guardar(fixture).click();
+      await fixture.whenStable();
+      expect(html.querySelector('.c-mensajes')?.textContent).toContain('Escribe el nombre');
+      expect(fixture.componentInstance.mensajes()[0]).toEqual({ campo: 'nombre', mensaje: 'Escribe el nombre', tipo: 'error' });
+
+      await escribir(fixture, 'Luis');
+      guardar(fixture).click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.mensajes()).toEqual([]);
+      expect(html.querySelector('.c-mensajes')).toBeNull();
+    });
+
+    it('«Restablecer» está apagado sin cambios', async () => {
+      const fixture = await crear([texto()]);
+      expect(botonRestablecer(fixture).disabled).toBe(true);
+    });
+
+    it('«Restablecer» pregunta antes y, si se cancela, no toca nada', async () => {
+      const fixture = await crear([texto()]);
+      await escribir(fixture, 'Luis');
+      confirmarRestablecer.mockReturnValue(of(false));
+      botonRestablecer(fixture).click();
+      await fixture.whenStable();
+      expect(confirmarRestablecer).toHaveBeenCalledTimes(1);
+      expect((fixture.nativeElement as HTMLElement).querySelector('input')!.value).toBe('Luis');
+      expect(fixture.componentInstance.hayCambios()).toBe(true);
+    });
+
+    it('«Restablecer» vuelve a lo guardado y limpia errores y mensajes', async () => {
+      const fixture = await crear([texto()]);
+      const html: HTMLElement = fixture.nativeElement;
+      await escribir(fixture, '');
+      guardar(fixture).click();
+      await fixture.whenStable();
+      expect(html.querySelector('.c-mensajes')).not.toBeNull();
+
+      botonRestablecer(fixture).click();
+      await fixture.whenStable();
+      expect(confirmarRestablecer).toHaveBeenCalledTimes(1);
+      expect(html.querySelector('input')!.value).toBe('Ana');
+      expect(html.querySelector('.c-mensajes')).toBeNull();
+      expect(html.querySelector('.c-input--estado-error')).toBeNull();
+      expect(fixture.componentInstance.mensajes()).toEqual([]);
+      expect(fixture.componentInstance.hayCambios()).toBe(false);
+    });
+
+    it('en un formulario nuevo, «Restablecer» deja los campos vacíos', async () => {
+      const fixture = await crear([texto('')]);
+      await escribir(fixture, 'Luis');
+      botonRestablecer(fixture).click();
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).querySelector('input')!.value).toBe('');
+    });
+
+    it('después de marcar un guardado, restablecer vuelve a ese valor', async () => {
+      const fixture = await crear([texto()]);
+      await escribir(fixture, 'Luis');
+      fixture.componentInstance.confirmarGuardado();
+      await escribir(fixture, 'Eva');
+      botonRestablecer(fixture).click();
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).querySelector('input')!.value).toBe('Luis');
+    });
+  });
+
   it('dos formularios no repiten id en campos, etiquetas ni errores', async () => {
-    const a = await crear('alta', [texto()]);
-    const b = await crear('alta', [texto()]);
+    const a = await crear([texto()]);
+    const b = await crear([texto()]);
     const idA = (a.nativeElement as HTMLElement).querySelector('input')!.id;
     const idB = (b.nativeElement as HTMLElement).querySelector('input')!.id;
     expect(idA).not.toBe(idB);

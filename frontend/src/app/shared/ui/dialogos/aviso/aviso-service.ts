@@ -7,6 +7,6 @@ export class AvisoService {
   private readonly dialog = inject(MatDialog);
 
   mostrar(datos: DatosAviso): void {
-    this.dialog.open(Aviso, { data: datos, backdropClass: ['c-cortina', 'c-cortina--destacada'] });
+    this.dialog.open(Aviso, { data: datos });
   }
 }

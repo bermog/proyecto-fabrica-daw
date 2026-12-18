@@ -1,4 +1,4 @@
-// Un botón con aspecto de enlace, para los nombres de las tablas que abren sus detalles.
+// Un botón con aspecto de enlace, en verde. Los nombres de las tablas usan c-enlace--dato: son datos y no llevan marca.
 .c-enlace {
   // Tokens de diseño
   --enlace-color-normal: var(--hg-sem-color-principal-5);
@@ -40,5 +40,12 @@
     outline: var(--enlace-width-2) solid var(--enlace-color-foco);
     outline-offset: var(--enlace-width-1);
     border-radius: var(--enlace-border-radius-1);
+  }
+
+  // El nombre de una fila de una tabla: color de texto, sin marca. Se distingue por la seminegrita y el subrayado.
+  &--dato {
+    --enlace-color-normal: var(--hg-sem-color-texto-1);
+    --enlace-color-hover: var(--hg-sem-color-texto-1);
+    --enlace-color-foco: var(--hg-sem-color-texto-1);
   }
 }

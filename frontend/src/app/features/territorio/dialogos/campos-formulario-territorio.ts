@@ -25,7 +25,8 @@ export function campoNombre(valor?: string): CampoFormulario {
     nombre: 'nombre',
     etiqueta: 'Nombre',
     valor,
-    columnas: 2,
+    // Con el código (1 columna) llena la primera fila de las 5 de la rejilla.
+    columnas: 4,
     // El patrón /\S/ pide al menos un carácter que no sea un espacio.
     validaciones: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)],
     errores: {
@@ -41,11 +42,11 @@ export function campoNombre(valor?: string): CampoFormulario {
 export function campoComunidad(opciones: () => OpcionCampo[], valor?: string): CampoFormulario {
   return {
     nombre: 'comunidadId',
-    etiqueta: 'Comunidad',
+    etiqueta: 'Comunidad autónoma',
     valor,
     opciones,
     validaciones: [Validators.required],
-    errores: { required: 'La comunidad es obligatoria' },
+    errores: { required: 'La comunidad autónoma es obligatoria' },
   };
 }
 

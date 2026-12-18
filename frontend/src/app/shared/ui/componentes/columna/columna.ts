@@ -14,4 +14,6 @@ export class Columna {
   readonly tipo = input<TipoColumna>('texto');
   // Marca la columna cuyo texto es un botón, aunque pulsar en cualquier parte de la fila también avisa.
   readonly click = input(false, { transform: booleanAttribute });
+  // Su título es un botón que emite el orden por esta columna.
+  readonly ordenable = input(false, { transform: booleanAttribute });
 }

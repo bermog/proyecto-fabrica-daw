@@ -7,7 +7,18 @@
     <thead>
       <tr class="c-tabla__fila">
         @for (columna of columnas(); track columna.campo()) {
-          <th class="c-tabla__celda c-tabla__celda--cabecera" scope="col">{{ columna.titulo() }}</th>
+          <th class="c-tabla__celda c-tabla__celda--cabecera" scope="col" [attr.aria-sort]="ariaSort(columna)">
+            @if (columna.ordenable()) {
+              <button type="button" class="c-tabla__orden l-flex l-flex--inline l-flex--align-items-center l-flex--gap-1" (click)="alternarOrden(columna)">
+                {{ columna.titulo() }}
+                @if (sentido(columna); as sentido) {
+                  <hg-icono class="c-icono c-icono--size-s l-flex l-flex--inline l-flex__area l-flex__area--fijo" [nombre]="sentido === 'asc' ? 'chevron_up' : 'chevron_down'" />
+                }
+              </button>
+            } @else {
+              {{ columna.titulo() }}
+            }
+          </th>
         }
       </tr>
     </thead>
@@ -19,7 +30,7 @@
             <td class="c-tabla__celda">
               @if (columna.click()) {
                 <!-- Botón para llegar con Tab y pulsar con Intro; no avisa por su cuenta. -->
-                <button type="button" class="c-enlace">
+                <button type="button" class="c-enlace c-enlace--dato">
                   {{ valor(fila, columna) }}
                 </button>
               } @else {
@@ -29,7 +40,7 @@
           }
         </tr>
       }
-      @for (hueco of relleno(); track hueco) {
+      @for (hueco of filasDeRelleno(); track hueco) {
         <tr class="c-tabla__fila c-tabla__fila--relleno" aria-hidden="true">
           @for (columna of columnas(); track columna.campo()) {
             <td class="c-tabla__celda">&nbsp;</td>

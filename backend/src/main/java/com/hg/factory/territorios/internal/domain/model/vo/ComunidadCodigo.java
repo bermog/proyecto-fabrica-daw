@@ -9,7 +9,7 @@ public record ComunidadCodigo(String valor) implements ValueObject {
 
     public ComunidadCodigo {
         if (valor == null || !valor.matches("\\d{2}")) {
-            throw new DomainValidationException("El código de la comunidad tiene que tener 2 dígitos");
+            throw new DomainValidationException("El código de la comunidad autónoma tiene que tener 2 dígitos");
         }
     }
 

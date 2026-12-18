@@ -30,16 +30,19 @@ describe('ComunidadListado', () => {
     expect(component).toBeTruthy();
   });
 
-  it('enseña el botón «Añadir comunidad» y abre el formulario de alta al pulsarlo', () => {
-    // Sin implementación: jsdom no tiene showModal() y no hace falta abrir el diálogo.
-    const abrir = vi
-      .spyOn(component as unknown as { nuevaComunidad: () => void }, 'nuevaComunidad')
-      .mockImplementation(() => undefined);
+  it('«Añadir comunidad autónoma» abre el diálogo de una comunidad nueva y, al cerrarse, vuelve a pedir el listado', async () => {
+    const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    http.expectOne('/api/comunidades').flush([]);
+    await new Promise((resolver) => setTimeout(resolver));
+    fixture.detectChanges();
+
     const boton: HTMLElement = fixture.nativeElement.querySelector('button');
-    expect(boton.textContent).toContain('Añadir comunidad');
+    expect(boton.textContent).toContain('Añadir comunidad autónoma');
     boton.click();
-    expect(abrir).toHaveBeenCalledOnce();
+    expect(dialogo.abrir).toHaveBeenCalledWith({ comunidad: undefined });
+    await new Promise((resolver) => setTimeout(resolver));
+    http.expectOne('/api/comunidades').flush([]);
   });
 
   it('las columnas son «Código» y «Comunidad»', async () => {
@@ -49,20 +52,49 @@ describe('ComunidadListado', () => {
     fixture.detectChanges();
 
     const cabeceras: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('th'));
-    expect(cabeceras.map((th) => th.textContent!.trim())).toEqual(['Código', 'Comunidad']);
+    expect(cabeceras.map((th) => th.textContent!.trim())).toEqual(['Código', 'Comunidad autónoma']);
   });
 
   it('al pulsar una fila abre el diálogo con esa comunidad y, al cerrarse, vuelve a pedir el listado', async () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    const aragon = { codigo: '02', nombre: 'Aragón' };
+    const aragon = { id: 2, codigo: '02', nombre: 'Aragón' };
     http.expectOne('/api/comunidades').flush([aragon]);
     await new Promise((resolver) => setTimeout(resolver));
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('tbody tr').click();
-    expect(dialogo.abrir).toHaveBeenCalledWith(aragon);
+    expect(dialogo.abrir).toHaveBeenCalledWith({ comunidad: aragon });
     await new Promise((resolver) => setTimeout(resolver));
     http.expectOne('/api/comunidades').flush([aragon]);
+  });
+
+  describe('orden en el navegador', () => {
+    const comunidades = [
+      { id: 6, codigo: '06', nombre: 'Cantabria' },
+      { id: 1, codigo: '01', nombre: 'Andalucía' },
+      { id: 2, codigo: '02', nombre: 'Aragón' },
+    ];
+    const nombres = () => Array.from(fixture.nativeElement.querySelectorAll('tbody .c-enlace')).map((e) => (e as HTMLElement).textContent!.trim());
+    const actualizar = async () => {
+      await new Promise((resolver) => setTimeout(resolver));
+      fixture.detectChanges();
+    };
+
+    beforeEach(async () => {
+      fixture.detectChanges();
+      TestBed.inject(HttpTestingController).expectOne('/api/comunidades').flush(comunidades);
+      await actualizar();
+    });
+
+    it('la cabecera ordena en los dos sentidos', async () => {
+      const cabecera = () => fixture.nativeElement.querySelectorAll('th')[1].querySelector('button') as HTMLButtonElement;
+      cabecera().click();
+      await actualizar();
+      expect(nombres()).toEqual(['Andalucía', 'Aragón', 'Cantabria']);
+      cabecera().click();
+      await actualizar();
+      expect(nombres()).toEqual(['Cantabria', 'Aragón', 'Andalucía']);
+    });
   });
 });

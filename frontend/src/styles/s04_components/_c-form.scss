@@ -3,7 +3,8 @@
   --form-color-etiqueta: var(--hg-sem-color-texto-2);
   --form-color-error: var(--hg-sem-color-peligroso-4);
   --form-max-width: var(--hg-sys-width-13);
-  --form-etiqueta-font-size: var(--hg-sys-font-size-2);
+  --form-etiqueta-font-size: var(--hg-sys-font-size-1); // como las cabeceras de la tabla
+  --form-etiqueta-letter-spacing: var(--hg-sys-espaciado-letra-1);
   --form-etiqueta-font-weight: var(--hg-sys-font-weight-medium);
   --form-error-font-size: var(--hg-sys-font-size-1);
 
@@ -19,6 +20,8 @@
   &__etiqueta {
     font-size: var(--form-etiqueta-font-size);
     font-weight: var(--form-etiqueta-font-weight);
+    letter-spacing: var(--form-etiqueta-letter-spacing);
+    text-transform: uppercase;
     color: var(--form-color-etiqueta);
   }
 

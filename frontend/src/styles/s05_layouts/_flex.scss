@@ -27,6 +27,10 @@
     align-items: center;
   }
 
+  &--align-items-flex-start {
+    align-items: flex-start;
+  }
+
   @for $i from 0 through list.length($margins) - 1 {
     &--gap-#{$i} {
       gap: var(--hg-sys-margin-#{$i});

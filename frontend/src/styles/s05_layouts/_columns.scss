@@ -3,6 +3,7 @@
 
 .l-columns {
   --columns-width-0: var(--hg-sys-width-0); // 0px
+  --columns-primera-width: var(--hg-sys-width-12); // 240px
 
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -20,6 +21,16 @@
   @for $i from 1 through 12 {
     &--#{$i} {
       grid-template-columns: repeat($i, minmax(0, 1fr));
+    }
+  }
+
+  // 5 columnas en las que la primera es ancha (240px) y las otras 4 se reparten el resto: lo que cabe en
+  // la primera (un código, un total, el nombre largo de una comunidad) y lo que cabe en las demás quedan alineados.
+  @each $nombre, $ancho in $breakpoints {
+    @media (min-width: $ancho) {
+      &--5-primera-ancha\@#{$nombre} {
+        grid-template-columns: var(--columns-primera-width) repeat(4, minmax(0, 1fr));
+      }
     }
   }
 

@@ -24,7 +24,7 @@ public class TerritoriosExceptionHandler {
 
     @ExceptionHandler(ComunidadNotFoundException.class)
     ProblemDetail handleComunidadNotFound(ComunidadNotFoundException ex) {
-        return problem(HttpStatus.NOT_FOUND, "Comunidad no encontrada", ex.getMessage());
+        return problem(HttpStatus.NOT_FOUND, "Comunidad autónoma no encontrada", ex.getMessage());
     }
 
     @ExceptionHandler(ProvinciaNotFoundException.class)

@@ -5,7 +5,6 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { AvisoService } from '../../../../shared/ui/dialogos/aviso/aviso-service';
 import { ConfirmacionService } from '../../../../shared/ui/dialogos/confirmacion/confirmacion-service';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { ProvinciaFormularioService } from '../provincia/provincia-formulario-service';
 import { ProvinciaDialogoService } from '../provincia/provincia-dialogo-service';
 import { ComunidadDialogo } from './comunidad-dialogo';
 
@@ -20,9 +19,8 @@ describe('ComunidadDialogo', () => {
   let html: HTMLElement;
   let http: HttpTestingController;
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; descartarCambios: ReturnType<typeof vi.fn> };
+  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarRestablecer: ReturnType<typeof vi.fn> };
   let provinciaDialogo: { abrir: ReturnType<typeof vi.fn> };
-  let provinciaFormulario: { abrir: ReturnType<typeof vi.fn> };
 
   const boton = (texto: string) =>
     Array.from(html.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === texto)!;
@@ -31,6 +29,7 @@ describe('ComunidadDialogo', () => {
     await new Promise((resolver) => setTimeout(resolver));
     fixture.detectChanges();
   };
+  const valoresDato = () => Array.from(html.querySelectorAll('[hgFormularioDatos] .c-dato__valor')).map((d) => d.textContent!.trim());
   const escribir = async (indice: number, valor: string) => {
     const input = html.querySelectorAll<HTMLInputElement>('input, textarea')[indice];
     input.value = valor;
@@ -40,21 +39,19 @@ describe('ComunidadDialogo', () => {
 
   beforeEach(async () => {
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacion = { confirmar: vi.fn(() => of(true)), descartarCambios: vi.fn(() => of(true)) };
+    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) };
     provinciaDialogo = { abrir: vi.fn(() => of(undefined)) };
-    provinciaFormulario = { abrir: vi.fn(() => of(true)) };
 
     await TestBed.configureTestingModule({
       imports: [ComunidadDialogo],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: MAT_DIALOG_DATA, useValue: { id: 2, codigo: '02', nombre: 'Aragón' } },
+        { provide: MAT_DIALOG_DATA, useValue: { comunidad: { id: 2, codigo: '02', nombre: 'Aragón' } } },
         { provide: MatDialogRef, useValue: ref },
         { provide: AvisoService, useValue: { mostrar: vi.fn() } },
         { provide: ConfirmacionService, useValue: confirmacion },
         { provide: ProvinciaDialogoService, useValue: provinciaDialogo },
-        { provide: ProvinciaFormularioService, useValue: provinciaFormulario },
       ],
     }).compileComponents();
 
@@ -71,13 +68,13 @@ describe('ComunidadDialogo', () => {
     http.expectOne(contar(22)).flush(pagina(202));
     await actualizar();
 
-    const inputs = html.querySelectorAll<HTMLInputElement>('input, textarea');
-    expect((html.querySelector('.c-dialogo__titulo-campo') as HTMLInputElement).value).toContain('Aragón');
-    expect(inputs[1].value).toBe('02');
-    expect(inputs[0].value).toBe('Aragón');
-    const datos = html.querySelectorAll<HTMLInputElement>('[hgFormularioDatos] input');
-    expect(datos[0].value).toBe('2');
-    expect(datos[1].value).toBe('438');
+    const inputs = html.querySelectorAll<HTMLInputElement>('input');
+    expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
+    expect(inputs[0].value).toBe('02');
+    expect(inputs[1].value).toBe('Aragón');
+    // Los totales son texto, no cajas
+    expect(html.querySelector('input[disabled]')).toBeNull();
+    expect(valoresDato()).toEqual(['438', '2']);
     expect(html.querySelector('tbody')?.textContent).toContain('Teruel');
   });
 
@@ -86,7 +83,7 @@ describe('ComunidadDialogo', () => {
     await actualizar();
     http.expectOne(contar(44)).flush(pagina(236));
     await actualizar();
-    const municipios = () => html.querySelectorAll<HTMLInputElement>('[hgFormularioDatos] input')[1].value;
+    const municipios = () => valoresDato()[0];
     expect(municipios()).toBe('');
 
     http.expectOne(contar(22)).flush(pagina(202));
@@ -96,8 +93,8 @@ describe('ComunidadDialogo', () => {
 
   it('al guardar envía el código y el nombre, y sigue usando el id', async () => {
     http.expectOne(URL_PROVINCIAS).flush([]);
-    await escribir(1, '03');
-    await escribir(0, 'Nueva');
+    await escribir(0, '03');
+    await escribir(1, 'Nueva');
     boton('Guardar').click();
 
     const put = http.expectOne('/api/comunidades/2');
@@ -105,15 +102,17 @@ describe('ComunidadDialogo', () => {
     expect(put.request.body).toEqual({ codigo: '03', nombre: 'Nueva' });
     put.flush({ id: 2, codigo: '03', nombre: 'Nueva' });
     await actualizar();
-    expect((html.querySelector('.c-dialogo__titulo-campo') as HTMLInputElement).value).toContain('Nueva');
+    expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
+    // Al editar, el panel avisa de que se ha actualizado
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma ha sido actualizada.');
     // Las provincias no se vuelven a pedir: su URL lleva el id, que no cambia
     http.expectNone(URL_PROVINCIAS);
 
-    boton('Borrar comunidad').click();
+    boton('Borrar comunidad autónoma').click();
     await actualizar();
     expect(confirmacion.confirmar).toHaveBeenCalledWith({
-      titulo: 'Borrar comunidad',
-      mensaje: '¿Borrar la comunidad "Nueva"?',
+      titulo: 'Borrar comunidad autónoma',
+      mensaje: '¿Borrar la comunidad autónoma "Nueva"?',
       textoBoton: 'Borrar',
     });
     const delete_ = http.expectOne('/api/comunidades/2');
@@ -129,20 +128,113 @@ describe('ComunidadDialogo', () => {
     await actualizar();
 
     html.querySelector<HTMLElement>('tbody tr')!.click();
-    expect(provinciaDialogo.abrir).toHaveBeenCalledWith(teruel);
+    // Se abre encima, con su comunidad fija
+    expect(provinciaDialogo.abrir).toHaveBeenCalledWith({ provincia: teruel });
     await actualizar();
     http.expectOne(URL_PROVINCIAS).flush([teruel]);
     await actualizar();
     http.expectOne(contar(44)).flush(pagina(230));
   });
 
-  it('«Añadir provincia» abre el alta en esa comunidad y, al guardar, vuelve a pedir la tabla', async () => {
+  it('«Añadir provincia» abre la provincia nueva en esa comunidad, con la comunidad fija, y al cerrarse vuelve a pedir la tabla', async () => {
     http.expectOne(URL_PROVINCIAS).flush([]);
     await actualizar();
 
     boton('Añadir provincia').click();
-    expect(provinciaFormulario.abrir).toHaveBeenCalledWith(2);
+    expect(provinciaDialogo.abrir).toHaveBeenCalledWith({ comunidadId: 2 });
     await actualizar();
     http.expectOne(URL_PROVINCIAS).flush([]);
+  });
+
+  it('«Restablecer» restaura el código y el nombre guardados sin cerrar', async () => {
+    http.expectOne(URL_PROVINCIAS).flush([]);
+    await actualizar();
+    expect(boton('Restablecer').disabled).toBe(true);
+
+    await escribir(1, 'Otro nombre');
+    expect(boton('Restablecer').disabled).toBe(false);
+    boton('Restablecer').click();
+    await actualizar();
+
+    expect(html.querySelectorAll<HTMLInputElement>('input')[1].value).toBe('Aragón');
+    expect(ref.close).not.toHaveBeenCalled();
+    // Pregunta antes de restablecer
+    expect(confirmacion.confirmarRestablecer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ComunidadDialogo (nueva)', () => {
+  let fixture: ComponentFixture<ComunidadDialogo>;
+  let html: HTMLElement;
+  let http: HttpTestingController;
+
+  const boton = (texto: string) =>
+    Array.from(html.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === texto)!;
+  const actualizar = async () => {
+    await new Promise((resolver) => setTimeout(resolver));
+    fixture.detectChanges();
+  };
+  const escribir = async (indice: number, valor: string) => {
+    const input = html.querySelectorAll<HTMLInputElement>('input')[indice];
+    input.value = valor;
+    input.dispatchEvent(new Event('input'));
+    await actualizar();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ComunidadDialogo],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MAT_DIALOG_DATA, useValue: {} },
+        { provide: MatDialogRef, useValue: { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY } },
+        { provide: ConfirmacionService, useValue: { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) } },
+        { provide: ProvinciaDialogoService, useValue: { abrir: vi.fn(() => of(undefined)) } },
+      ],
+    }).compileComponents();
+
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ComunidadDialogo);
+    html = fixture.nativeElement;
+    await actualizar();
+  });
+
+  it('es la misma pantalla con los campos vacíos, los contadores a 0 y lo que depende del registro apagado', () => {
+    expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
+    const inputs = html.querySelectorAll<HTMLInputElement>('input');
+    expect(inputs[0].value).toBe('');
+    expect(inputs[1].value).toBe('');
+    expect(Array.from(html.querySelectorAll('[hgFormularioDatos] .c-dato__valor')).map((d) => d.textContent!.trim())).toEqual(['0', '0']);
+    expect(boton('Borrar comunidad autónoma').disabled).toBe(true);
+    expect(boton('Añadir provincia').disabled).toBe(true);
+    expect(html.querySelector('table')).toBeNull();
+    http.expectNone(URL_PROVINCIAS);
+  });
+
+  it('el código es opcional: sin código crea la comunidad sin mandarlo, y después el diálogo pasa a edición', async () => {
+    await escribir(1, 'Nueva');
+    boton('Guardar').click();
+
+    const post = http.expectOne('/api/comunidades');
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ nombre: 'Nueva' });
+    post.flush({ id: 20, codigo: '20', nombre: 'Nueva' });
+    await actualizar();
+
+    expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
+    expect(html.querySelectorAll<HTMLInputElement>('input')[0].value).toBe('20');
+    expect(boton('Borrar comunidad autónoma').disabled).toBe(false);
+    expect(boton('Añadir provincia').disabled).toBe(false);
+    // El panel confirma la creación con el registro guardado: código y nombre
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la comunidad autónoma «20 - Nueva».');
+    http.expectOne('/api/comunidades/20/provincias').flush([]);
+  });
+
+  it('«Restablecer» deja los campos vacíos', async () => {
+    await escribir(1, 'Nueva');
+    boton('Restablecer').click();
+    await actualizar();
+    expect(html.querySelectorAll<HTMLInputElement>('input')[1].value).toBe('');
   });
 });

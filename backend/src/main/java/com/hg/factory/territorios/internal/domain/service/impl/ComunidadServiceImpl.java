@@ -51,7 +51,7 @@ public class ComunidadServiceImpl implements ComunidadService {
             throw new ComunidadNotFoundException(id);
         }
         if (provinciaRepository.existsInComunidad(id)) {
-            throw new TerritorioHasChildrenException("La comunidad", "provincias");
+            throw new TerritorioHasChildrenException("La comunidad autónoma", "provincias");
         }
         repository.delete(id);
     }

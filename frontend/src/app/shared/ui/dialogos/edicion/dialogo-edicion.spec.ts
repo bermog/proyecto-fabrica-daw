@@ -2,12 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
 import { of, Subject, throwError } from 'rxjs';
-import { AvisoService } from '../aviso/aviso-service';
 import { ConfirmacionService } from '../confirmacion/confirmacion-service';
 import { MatDialogRef } from '@angular/material/dialog';
 import { DialogoEdicion } from './dialogo-edicion';
 
 interface Elemento {
+  id: number;
   codigo: string;
   nombre: string;
 }
@@ -18,11 +18,10 @@ describe('DialogoEdicion', () => {
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Subject<void>; keydownEvents: () => Subject<{ key: string }> };
   let clicFuera: Subject<void>;
   let teclas: Subject<{ key: string }>;
-  let aviso: { mostrar: ReturnType<typeof vi.fn> };
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; descartarCambios: ReturnType<typeof vi.fn> };
-  let guardar: ReturnType<typeof vi.fn>;
+  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarRestablecer: ReturnType<typeof vi.fn> };
+  let crear: ReturnType<typeof vi.fn>;
+  let editar: ReturnType<typeof vi.fn>;
   let borrar: ReturnType<typeof vi.fn>;
-  let guardados: Elemento[];
 
   const boton = (texto: string) =>
     Array.from(html.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === texto)!;
@@ -37,23 +36,22 @@ describe('DialogoEdicion', () => {
     clicFuera = new Subject<void>();
     teclas = new Subject<{ key: string }>();
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => clicFuera, keydownEvents: () => teclas };
-    aviso = { mostrar: vi.fn() };
-    confirmacion = { confirmar: vi.fn(() => of(true)), descartarCambios: vi.fn(() => of(true)) };
-    guardar = vi.fn(() => of({ codigo: '02', nombre: 'Aragón guardado' }));
+    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) };
+    crear = vi.fn(() => of({ id: 5, codigo: '05', nombre: 'Nueva' }));
+    editar = vi.fn(() => of({ id: 2, codigo: '02', nombre: 'Aragón guardado' }));
     borrar = vi.fn(() => of(null));
-    guardados = [];
 
     await TestBed.configureTestingModule({
       imports: [DialogoEdicion],
       providers: [
         { provide: MatDialogRef, useValue: ref },
-        { provide: AvisoService, useValue: aviso },
         { provide: ConfirmacionService, useValue: confirmacion },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent<DialogoEdicion<Elemento>>(DialogoEdicion);
-    fixture.componentRef.setInput('titulo', 'Aragón');
+    fixture.componentRef.setInput('entidad', { nombre: 'comunidad autónoma', femenina: true });
+    fixture.componentRef.setInput('id', 2);
     fixture.componentRef.setInput('campos', [
       {
         nombre: 'nombre',
@@ -64,80 +62,146 @@ describe('DialogoEdicion', () => {
       },
     ]);
     fixture.componentRef.setInput('datos', [{ etiqueta: 'Provincias', valor: () => 3 }]);
-    fixture.componentRef.setInput('guardar', guardar);
+    fixture.componentRef.setInput('crear', crear);
+    fixture.componentRef.setInput('editar', editar);
     fixture.componentRef.setInput('borrar', borrar);
-    fixture.componentRef.setInput('confirmacionBorrado', () => ({
-      titulo: 'Borrar comunidad',
-      mensaje: '¿Borrar la comunidad "Aragón"?',
-      textoBoton: 'Borrar',
-    }));
-    fixture.componentInstance.guardado.subscribe((g) => guardados.push(g));
     html = fixture.nativeElement;
     await fixture.whenStable();
   });
 
   it('enseña el título, los campos, los datos y los botones', () => {
-    expect(html.querySelector('h2')?.textContent).toContain('Aragón');
+    // El título dice qué es el registro, no cómo se llama
+    expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
+    // El título es solo texto: no hay lápiz ni campo en la cabecera
+    expect(html.querySelector('header textarea, header input, header hg-icono[nombre=edit]')).toBeNull();
+    // El dato es texto, no una caja desactivada
+    expect(html.querySelector('hg-dato')?.textContent).toContain('Provincias');
+    expect(html.querySelector('input[disabled]')).toBeNull();
     expect(html.querySelector('input')?.value).toBe('Aragón');
     expect(html.querySelector('[hgFormularioDatos]')?.textContent).toContain('Provincias');
     expect(boton('Guardar').disabled).toBe(true);
-    expect(boton('Borrar')).toBeTruthy();
+    expect(boton('Borrar comunidad autónoma')).toBeTruthy();
   });
 
-  it('guardar bien: sigue abierto, Guardar se apaga y emite lo guardado', async () => {
+  it('guardar un registro que existe lo edita: sigue abierto, Guardar se apaga y el panel avisa de que se ha actualizado', async () => {
     await escribir('Aragón nuevo');
     expect(boton('Guardar').disabled).toBe(false);
 
     boton('Guardar').click();
     await fixture.whenStable();
 
-    expect(guardar).toHaveBeenCalledWith({ nombre: 'Aragón nuevo' });
-    expect(guardados).toEqual([{ codigo: '02', nombre: 'Aragón guardado' }]);
+    expect(editar).toHaveBeenCalledWith(2, { nombre: 'Aragón nuevo' });
+    expect(crear).not.toHaveBeenCalled();
     expect(html.querySelector('input')?.value).toBe('Aragón guardado');
     expect(boton('Guardar').disabled).toBe(true);
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma ha sido actualizada.');
     expect(ref.close).not.toHaveBeenCalled();
   });
 
-  it('guardar mal: sale el aviso con el motivo y no se pierde lo escrito', async () => {
-    guardar.mockReturnValue(throwError(() => new HttpErrorResponse({ error: { detail: 'Ya existe' }, status: 409 })));
+  it('guardar un registro nuevo lo crea, pasa su id a quien lo usa y el panel lo confirma con el código y el nombre', async () => {
+    fixture.componentRef.setInput('id', undefined);
+    await fixture.whenStable();
+    await escribir('Nueva');
+
+    boton('Guardar').click();
+    await fixture.whenStable();
+
+    expect(crear).toHaveBeenCalledWith({ nombre: 'Nueva' });
+    expect(editar).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.id()).toBe(5);
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la comunidad autónoma «05 - Nueva».');
+    expect(boton('Borrar comunidad autónoma').disabled).toBe(false);
+  });
+
+  it('el artículo y el participio de los mensajes siguen el género de la entidad', async () => {
+    fixture.componentRef.setInput('entidad', { nombre: 'municipio', femenina: false });
+    await escribir('Otro');
+
+    boton('Guardar').click();
+    await fixture.whenStable();
+
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('El municipio ha sido actualizado.');
+  });
+
+  it('guardar mal: sale el motivo en el panel de mensajes y no se pierde lo escrito', async () => {
+    editar.mockReturnValue(throwError(() => new HttpErrorResponse({ error: { detail: 'Ya existe' }, status: 409 })));
     await escribir('Aragón nuevo');
 
     boton('Guardar').click();
     await fixture.whenStable();
 
-    expect(aviso.mostrar).toHaveBeenCalledWith({ titulo: 'Error', mensaje: 'Ya existe' });
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Ya existe');
     expect(html.querySelector('input')?.value).toBe('Aragón nuevo');
     expect(boton('Guardar').disabled).toBe(false);
-    expect(guardados).toEqual([]);
+    expect(html.querySelector('.c-mensajes')?.textContent).not.toContain('actualizada');
   });
 
-  it('borrar bien: confirma, borra y cierra el diálogo', async () => {
-    boton('Borrar').click();
+  it('borrar bien: confirma con el nombre guardado, borra por id y cierra el diálogo', async () => {
+    boton('Borrar comunidad autónoma').click();
     await fixture.whenStable();
 
     expect(confirmacion.confirmar).toHaveBeenCalledWith({
-      titulo: 'Borrar comunidad',
-      mensaje: '¿Borrar la comunidad "Aragón"?',
+      titulo: 'Borrar comunidad autónoma',
+      mensaje: '¿Borrar la comunidad autónoma "Aragón"?',
       textoBoton: 'Borrar',
     });
-    expect(borrar).toHaveBeenCalled();
+    expect(borrar).toHaveBeenCalledWith(2);
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
-  it('borrar mal: sale el aviso y el diálogo sigue abierto', async () => {
-    borrar.mockReturnValue(throwError(() => new HttpErrorResponse({ error: { detail: 'Tiene provincias' }, status: 409 })));
-
-    boton('Borrar').click();
+  it('la confirmación del borrado usa el nombre guardado más reciente', async () => {
+    await escribir('Aragón nuevo');
+    boton('Guardar').click();
     await fixture.whenStable();
 
-    expect(aviso.mostrar).toHaveBeenCalledWith({ titulo: 'Error', mensaje: 'Tiene provincias' });
+    boton('Borrar comunidad autónoma').click();
+    await fixture.whenStable();
+
+    expect(confirmacion.confirmar).toHaveBeenCalledWith(
+      expect.objectContaining({ mensaje: '¿Borrar la comunidad autónoma "Aragón guardado"?' }),
+    );
+  });
+
+  it('borrar mal: sale el motivo en el panel y el diálogo sigue abierto', async () => {
+    borrar.mockReturnValue(throwError(() => new HttpErrorResponse({ error: { detail: 'Tiene provincias' }, status: 409 })));
+
+    boton('Borrar comunidad autónoma').click();
+    await fixture.whenStable();
+
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Tiene provincias');
     expect(ref.close).not.toHaveBeenCalled();
+  });
+
+  it('un registro nuevo tiene «Borrar» apagado hasta que existe', async () => {
+    fixture.componentRef.setInput('id', undefined);
+    await fixture.whenStable();
+    expect(boton('Borrar comunidad autónoma').disabled).toBe(true);
+
+    fixture.componentRef.setInput('id', 2);
+    await fixture.whenStable();
+    expect(boton('Borrar comunidad autónoma').disabled).toBe(false);
+  });
+
+  it('«Restablecer» está apagado sin cambios y, con cambios, restaura lo guardado sin cerrar', async () => {
+    expect(boton('Restablecer').disabled).toBe(true);
+
+    await escribir('Aragón nuevo');
+    expect(boton('Restablecer').disabled).toBe(false);
+
+    boton('Restablecer').click();
+    await fixture.whenStable();
+
+    expect(html.querySelector('input')?.value).toBe('Aragón');
+    expect(boton('Restablecer').disabled).toBe(true);
+    expect(ref.close).not.toHaveBeenCalled();
+    // Pregunta antes de restablecer
+    expect(confirmacion.confirmarRestablecer).toHaveBeenCalledTimes(1);
   });
 
   it('borrar cancelando la confirmación no llama a la API', async () => {
     confirmacion.confirmar.mockReturnValue(of(false));
 
-    boton('Borrar').click();
+    boton('Borrar comunidad autónoma').click();
     await fixture.whenStable();
 
     expect(borrar).not.toHaveBeenCalled();
@@ -159,7 +223,7 @@ describe('DialogoEdicion', () => {
       it(`${nombre} cierra sin preguntar si no hay cambios`, () => {
         cerrar();
 
-        expect(confirmacion.descartarCambios).not.toHaveBeenCalled();
+        expect(confirmacion.confirmarDescartarCambios).not.toHaveBeenCalled();
         expect(ref.close).toHaveBeenCalledTimes(1);
       });
 
@@ -168,17 +232,17 @@ describe('DialogoEdicion', () => {
 
         cerrar();
 
-        expect(confirmacion.descartarCambios).toHaveBeenCalledTimes(1);
+        expect(confirmacion.confirmarDescartarCambios).toHaveBeenCalledTimes(1);
         expect(ref.close).toHaveBeenCalledTimes(1);
       });
 
       it(`${nombre} pregunta si hay cambios y, si se cancela, el diálogo sigue abierto`, async () => {
-        confirmacion.descartarCambios.mockReturnValue(of(false));
+        confirmacion.confirmarDescartarCambios.mockReturnValue(of(false));
         await escribir('Aragón nuevo');
 
         cerrar();
 
-        expect(confirmacion.descartarCambios).toHaveBeenCalledTimes(1);
+        expect(confirmacion.confirmarDescartarCambios).toHaveBeenCalledTimes(1);
         expect(ref.close).not.toHaveBeenCalled();
       });
     }
@@ -191,76 +255,18 @@ describe('DialogoEdicion', () => {
 
     it('Escape o clic dos veces seguidas preguntan una sola vez', async () => {
       const respuesta = new Subject<boolean>();
-      confirmacion.descartarCambios.mockReturnValue(respuesta);
+      confirmacion.confirmarDescartarCambios.mockReturnValue(respuesta);
       await escribir('Aragón nuevo');
 
       teclas.next({ key: 'Escape' });
       teclas.next({ key: 'Escape' });
       clicFuera.next();
 
-      expect(confirmacion.descartarCambios).toHaveBeenCalledTimes(1);
+      expect(confirmacion.confirmarDescartarCambios).toHaveBeenCalledTimes(1);
 
       respuesta.next(false);
       teclas.next({ key: 'Escape' });
-      expect(confirmacion.descartarCambios).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  describe('título editable', () => {
-    beforeEach(async () => {
-      fixture.componentRef.setInput('campos', [
-        {
-          nombre: 'nombre',
-          etiqueta: 'Nombre',
-          valor: 'Aragón',
-          enTitulo: true,
-          validaciones: [Validators.required],
-          errores: { required: 'Escribe el nombre' },
-        },
-      ]);
-      await fixture.whenStable();
-    });
-
-    it('escribir en el título enciende «Guardar»', async () => {
-      expect(boton('Guardar').disabled).toBe(true);
-      const titulo = html.querySelector<HTMLInputElement>('.c-dialogo__titulo-campo')!;
-      titulo.value = 'Aragón nuevo';
-      titulo.dispatchEvent(new Event('input'));
-      await fixture.whenStable();
-
-      expect(boton('Guardar').disabled).toBe(false);
-    });
-  });
-
-  // jsdom no calcula posiciones, así que aquí se protege la estructura que hace posible la alineación:
-  // todo va en la misma rejilla (l-columns, con align-items: end). Las medidas reales se comprueban en el navegador.
-  describe('alineación de los campos', () => {
-    it('los campos y los datos son celdas de la misma rejilla', () => {
-      const rejilla = html.querySelector('.l-columns')!;
-      const celdas = Array.from(html.querySelectorAll('.l-columns__area'));
-      // Un dato desactivado y un campo editable comparten fila (el contenedor de los datos no pinta nada)
-      expect(celdas.length).toBeGreaterThan(1);
-      expect(celdas.every((celda) => celda.closest('.l-columns') === rejilla)).toBe(true);
-    });
-
-    it('«Borrar» y «Guardar» van en la misma fila, bajo los campos y sobre el contenido', () => {
-      const acciones = html.querySelector('form > .l-extremo')!;
-      expect(acciones.contains(boton('Borrar'))).toBe(true);
-      expect(acciones.contains(boton('Guardar'))).toBe(true);
-      // Orden en el documento: campos, fila de botones y, al final, el contenido
-      const antes = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(antes(html.querySelector('.l-columns')!, acciones)).toBe(true);
-      expect(antes(acciones, html.querySelector('.l-flex__area--oculto-vacio')!)).toBe(true);
-    });
-
-    it('sin lista, su hueco queda vacío del todo, para que se oculte', () => {
-      expect(html.querySelector('.l-flex__area--oculto-vacio')!.matches(':empty')).toBe(true);
-    });
-
-    it('los datos tienen el mismo aspecto que un campo, pero desactivados', () => {
-      const dato = html.querySelector<HTMLInputElement>('[hgFormularioDatos] .c-input')!;
-      expect(dato.disabled).toBe(true);
-      expect(dato.closest('.l-columns__area')?.querySelector('.c-form__etiqueta')).toBeTruthy();
+      expect(confirmacion.confirmarDescartarCambios).toHaveBeenCalledTimes(2);
     });
   });
 });

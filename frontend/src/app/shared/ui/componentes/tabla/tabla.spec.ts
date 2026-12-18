@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Columna } from '../columna/columna';
+import { Orden } from './orden';
 import { Tabla } from './tabla';
 
 interface Fila {
@@ -115,5 +116,91 @@ describe('Tabla', () => {
 
     await responder({ content: [filas[1]] });
     expect(textos('tbody .c-enlace')).toEqual(['Aragón']);
+  });
+});
+
+// Filas que no vienen de un httpResource sino de un cálculo (por ejemplo, con el nombre de la comunidad)
+@Component({
+  imports: [Tabla, Columna],
+  template: `
+    <hg-tabla [filas]="fuente" [(orden)]="orden">
+      <hg-columna campo="codigo" titulo="Código" ordenable />
+      <hg-columna campo="nombre" titulo="Nombre" ordenable click="true" />
+      <hg-columna campo="comunidad" titulo="Comunidad" />
+    </hg-tabla>
+  `,
+})
+class PruebaOrden {
+  readonly datos = signal<(Fila & { comunidad: string })[] | undefined>(undefined);
+  readonly fallo = signal(false);
+  readonly orden = signal<Orden | null>(null);
+  readonly fuente = {
+    hasValue: () => this.datos() !== undefined,
+    value: () => this.datos(),
+    error: () => this.fallo(),
+  };
+}
+
+describe('Tabla (fuente calculada y orden)', () => {
+  let fixture: ComponentFixture<PruebaOrden>;
+  const html = () => fixture.nativeElement as HTMLElement;
+  const cabecera = (i: number) => html().querySelectorAll('th')[i];
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(PruebaOrden);
+    await fixture.whenStable();
+  });
+
+  it('acepta filas calculadas: «Cargando…» hasta que hay datos y luego las pinta', async () => {
+    expect(html().textContent).toContain('Cargando…');
+    fixture.componentInstance.datos.set([{ codigo: '39', nombre: 'Cantabria', comunidad: 'Cantabria' }]);
+    await fixture.whenStable();
+    expect(html().querySelector('tbody')!.textContent).toContain('Cantabria');
+  });
+
+  it('si la fuente tiene error, dice el error', async () => {
+    fixture.componentInstance.fallo.set(true);
+    await fixture.whenStable();
+    expect(html().textContent).toContain('No se han podido cargar los datos');
+  });
+
+  describe('orden', () => {
+    beforeEach(async () => {
+      fixture.componentInstance.datos.set([{ codigo: '39', nombre: 'Cantabria', comunidad: 'Cantabria' }]);
+      await fixture.whenStable();
+    });
+
+    it('solo las columnas ordenables llevan botón y aria-sort', () => {
+      expect(cabecera(0).querySelector('button')).not.toBeNull();
+      expect(cabecera(2).querySelector('button')).toBeNull();
+      expect(cabecera(0).getAttribute('aria-sort')).toBe('none');
+      expect(cabecera(2).getAttribute('aria-sort')).toBeNull();
+    });
+
+    it('pulsar la cabecera emite ascendente, luego descendente y luego sin orden', async () => {
+      const boton = cabecera(1).querySelector('button')!;
+      boton.click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.orden()).toEqual({ campo: 'nombre', sentido: 'asc' });
+      expect(cabecera(1).getAttribute('aria-sort')).toBe('ascending');
+
+      boton.click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.orden()).toEqual({ campo: 'nombre', sentido: 'desc' });
+      expect(cabecera(1).getAttribute('aria-sort')).toBe('descending');
+
+      boton.click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.orden()).toBeNull();
+    });
+
+    it('ordenar por otra columna empieza en ascendente', async () => {
+      cabecera(1).querySelector('button')!.click();
+      await fixture.whenStable();
+      cabecera(0).querySelector('button')!.click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.orden()).toEqual({ campo: 'codigo', sentido: 'asc' });
+      expect(cabecera(1).getAttribute('aria-sort')).toBe('none');
+    });
   });
 });

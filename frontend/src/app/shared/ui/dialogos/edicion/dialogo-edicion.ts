@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, output, viewChild } from '@angular/core';
+import { Component, computed, inject, input, model, signal, viewChild } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 import { Dialogo } from '../../componentes/dialogo/dialogo';
+import { Dato } from '../../componentes/dato/dato';
 import { CampoFormulario, Formulario } from '../../componentes/formulario/formulario';
-import { AvisoService } from '../aviso/aviso-service';
+import { MensajeVista } from '../../componentes/mensajes/mensajes';
 import { ConfirmacionService } from '../confirmacion/confirmacion-service';
-import { DatosConfirmacion } from '../confirmacion/confirmacion';
-import { mensajeDeError } from '../mensaje-de-error';
+import { mensajesDeError } from '../mensaje-de-error';
 import { Boton } from '../../componentes/boton/boton';
 
 export interface DatoEdicion {
@@ -18,55 +18,86 @@ export interface DatoEdicion {
   columnas?: 1 | 2 | 3 | 4 | 5;
 }
 
-// Base común de los diálogos de edición (comunidad, provincia, municipio). Se usa dentro de la
-// plantilla del diálogo de cada entidad. Lo que se escribe dentro de la etiqueta (la tabla de lo
-// que contiene, con su título y su botón de alta) sale debajo de los botones.
+// Qué se edita, para escribir los textos del diálogo: el título, «Borrar …», la confirmación del borrado
+// y los mensajes del panel.
+export interface EntidadEdicion {
+  // En singular y en minúsculas: «comunidad autónoma».
+  nombre: string;
+  // Para el artículo («la comunidad», «el municipio») y el participio («actualizada», «actualizado»).
+  femenina: boolean;
+}
+
+// Lo mínimo que tiene que tener un registro para que el diálogo lo guarde y lo nombre.
+export interface RegistroEdicion {
+  id?: number;
+  codigo?: string;
+  nombre: string;
+}
+
+// El texto que identifica a un registro en los mensajes del panel: «20 - Nueva», o solo el nombre
+// si todavía no trae código.
+export function descripcionDeRegistro(registro: { codigo?: string; nombre: string }): string {
+  return registro.codigo ? `${registro.codigo} - ${registro.nombre}` : registro.nombre;
+}
+
+// Base común de los diálogos de edición (comunidad, provincia, municipio), tanto para editar como para
+// crear: «Nuevo» y «Editar» son la misma pantalla, con los mismos campos en los mismos sitios. Sin `id`
+// el registro es nuevo: los campos salen vacíos, «Guardar» llama a `crear` y «Borrar» está apagado. Con `id`
+// llama a `editar`. Al guardar, el `id` que devuelve la API pasa a `[(id)]`, y el diálogo es el de un registro
+// que existe. Se usa dentro de la plantilla del diálogo de cada entidad. Lo que se escribe dentro de la
+// etiqueta (la tabla de lo que contiene, con su título y su botón de alta) sale debajo de los botones.
+// Los mensajes del panel, también los de error de guardar y de borrar, los escribe este diálogo.
 @Component({
   selector: 'hg-dialogo-edicion',
-  imports: [Dialogo, Formulario, Boton],
+  imports: [Dialogo, Formulario, Boton, Dato],
   templateUrl: './dialogo-edicion.html',
   // Sin caja propia, para que hg-dialogo pueda llenar el alto de la ventana
   host: { class: 'l-contents' },
 })
-export class DialogoEdicion<T = unknown> {
-  private readonly avisoService = inject(AvisoService);
+export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
   private readonly confirmacionService = inject(ConfirmacionService);
   private readonly ref = inject<MatDialogRef<unknown, boolean>>(MatDialogRef);
   private readonly formulario = viewChild.required(Formulario);
   // Evita abrir una segunda pregunta si se pulsa Escape o se hace clic fuera otra vez
   private preguntando = false;
 
-  // El nombre guardado: quien usa el diálogo lo cambia al recibir lo guardado.
-  readonly titulo = input.required<string>();
-  // Qué es lo que se edita, sobre el título (por ejemplo, «Comunidad autónoma»)
-  readonly subtitulo = input<string>();
-  // El texto del botón que borra, con lo que se borra («Borrar comunidad»)
-  readonly textoBorrar = input('Borrar');
+  readonly entidad = input.required<EntidadEdicion>();
+  // El id del registro, o undefined si es nuevo. Quien usa el diálogo lo necesita para pedir lo que contiene.
+  readonly id = model<number | undefined>(undefined);
   readonly campos = input.required<CampoFormulario[]>();
   readonly datos = input<DatoEdicion[]>([]);
-  // La petición de guardar con los valores de los campos. Devuelve el objeto ya guardado.
-  readonly guardar = input.required<(valores: Record<string, string>) => Observable<T>>();
+  // Las peticiones de guardar con los valores de los campos. Devuelven el objeto ya guardado.
+  readonly crear = input.required<(valores: Record<string, string>) => Observable<T>>();
+  readonly editar = input.required<(id: number, valores: Record<string, string>) => Observable<T>>();
   // La petición de borrar.
-  readonly borrar = input.required<() => Observable<unknown>>();
-  // Una función, para que el mensaje use el nombre guardado más reciente.
-  readonly confirmacionBorrado = input.required<() => DatosConfirmacion>();
+  readonly borrar = input.required<(id: number) => Observable<unknown>>();
 
-  // Lo que devuelve la API al guardar.
-  readonly guardado = output<T>();
+  protected readonly mensajes = signal<MensajeVista[]>([]);
+  // El nombre guardado más reciente, para el mensaje de confirmación del borrado.
+  private readonly nombreGuardado = signal<string | undefined>(undefined);
+  private readonly nombre = computed(
+    () => this.nombreGuardado() ?? this.campos().find((campo) => campo.nombre === 'nombre')?.valor ?? '',
+  );
+
+  // El título dice qué es el registro, no cómo se llama: su nombre es un campo del formulario.
+  protected readonly titulo = computed(() => {
+    const nombre = this.entidad().nombre;
+    return nombre.charAt(0).toUpperCase() + nombre.slice(1);
+  });
+  protected readonly textoBorrar = computed(() => `Borrar ${this.entidad().nombre}`);
 
   constructor() {
-    // Material no cierra solo: la × (en la plantilla), el clic fuera y Escape pasan por cerrarDesdeUsuario.
+    // Material no cierra solo: la × (en la plantilla), el clic fuera y Escape pasan por intentarCerrar.
     this.ref.disableClose = true;
-    this.ref.backdropClick().subscribe(() => this.cerrarDesdeUsuario());
+    this.ref.backdropClick().subscribe(() => this.intentarCerrar());
     this.ref.keydownEvents().subscribe((evento) => {
       if (evento.key === 'Escape') {
-        this.cerrarDesdeUsuario();
+        this.intentarCerrar();
       }
     });
   }
 
-  // Sin cambios cierra; con cambios pregunta si se descartan y cierra solo si se confirma.
-  protected cerrarDesdeUsuario(): void {
+  protected intentarCerrar(): void {
     if (!this.formulario().hayCambios()) {
       this.ref.close();
       return;
@@ -75,16 +106,12 @@ export class DialogoEdicion<T = unknown> {
       return;
     }
     this.preguntando = true;
-    this.confirmacionService.descartarCambios().subscribe((descartar) => {
+    this.confirmacionService.confirmarDescartarCambios().subscribe((confirmado) => {
       this.preguntando = false;
-      if (descartar) {
+      if (confirmado) {
         this.ref.close();
       }
     });
-  }
-
-  protected hayCampoTitulo(): boolean {
-    return this.campos().some((c) => c.enTitulo);
   }
 
   // El valor de ahora de un campo, para un dato que depende de lo que se está eligiendo.
@@ -92,41 +119,62 @@ export class DialogoEdicion<T = unknown> {
     return this.formulario().valor(nombre);
   }
 
-  // Lo que se escribe en el título va al campo del formulario que tenga enTitulo.
-  protected alEscribirTitulo(texto: string): void {
-    const campo = this.campos().find((c) => c.enTitulo);
-    if (campo) this.formulario().poner(campo.nombre, texto);
-  }
-
-  protected alGuardar(valores: Record<string, string>): void {
-    const peticionGuardar = this.guardar();
-    peticionGuardar(valores).subscribe({
+  protected guardarRegistro(valores: Record<string, string>): void {
+    const id = this.id();
+    const peticion = id === undefined ? this.crear()(valores) : this.editar()(id, valores);
+    peticion.subscribe({
       next: (guardado) => {
         // Los campos pasan a mostrar lo guardado y «Guardar» se apaga.
-        this.formulario().marcarGuardado(guardado as Record<string, unknown>);
-        this.guardado.emit(guardado);
+        this.formulario().cargarGuardado(guardado as unknown as Record<string, unknown>);
+        this.nombreGuardado.set(guardado.nombre);
+        this.id.set(guardado.id);
+        this.mensajes.set([{ campo: null, mensaje: this.mensajeDeGuardado(guardado, id === undefined), tipo: 'info' }]);
       },
       // Los campos no se tocan: no se pierde lo escrito.
-      error: (error: HttpErrorResponse) => this.avisarError(error),
+      error: (error: HttpErrorResponse) => this.mostrarError(error),
     });
   }
 
-  protected alBorrar(): void {
-    const crearConfirmacion = this.confirmacionBorrado();
-    this.confirmacionService.confirmar(crearConfirmacion()).subscribe((confirmado) => {
-      if (confirmado) this.borrarYCerrar();
-    });
+  protected borrarRegistro(): void {
+    const id = this.id();
+    if (id === undefined) {
+      return;
+    }
+    const { nombre } = this.entidad();
+    this.confirmacionService
+      .confirmar({
+        titulo: `Borrar ${nombre}`,
+        mensaje: `¿Borrar ${this.articulo()} ${nombre} "${this.nombre()}"?`,
+        textoBoton: 'Borrar',
+      })
+      .subscribe((confirmado) => {
+        if (confirmado) this.borrarYCerrar(id);
+      });
   }
 
-  private borrarYCerrar(): void {
-    const peticionBorrar = this.borrar();
-    peticionBorrar().subscribe({
+  private borrarYCerrar(id: number): void {
+    this.borrar()(id).subscribe({
       next: () => this.ref.close(true),
-      error: (error: HttpErrorResponse) => this.avisarError(error),
+      error: (error: HttpErrorResponse) => this.mostrarError(error),
     });
   }
 
-  private avisarError(error: HttpErrorResponse): void {
-    this.avisoService.mostrar({ titulo: 'Error', mensaje: mensajeDeError(error) });
+  private articulo(): 'la' | 'el' {
+    return this.entidad().femenina ? 'la' : 'el';
+  }
+
+  // Al crear, confirma con el registro guardado; al editar, avisa de que se ha actualizado.
+  private mensajeDeGuardado(guardado: T, creando: boolean): string {
+    const { nombre, femenina } = this.entidad();
+    if (creando) {
+      return `Se ha guardado ${this.articulo()} ${nombre} «${descripcionDeRegistro(guardado)}».`;
+    }
+    const articulo = femenina ? 'La' : 'El';
+    return `${articulo} ${nombre} ha sido ${femenina ? 'actualizada' : 'actualizado'}.`;
+  }
+
+  // El error de la API sale en el panel de mensajes del formulario.
+  private mostrarError(error: HttpErrorResponse): void {
+    this.mensajes.set(mensajesDeError(error));
   }
 }

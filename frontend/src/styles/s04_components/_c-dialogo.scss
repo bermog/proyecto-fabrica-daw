@@ -1,34 +1,19 @@
 .c-dialogo {
   // Tokens de diseño
   --dialogo-padding: var(--hg-sys-padding-4);
+  --dialogo-zona-padding-superior: var(--hg-sys-padding-3); // algo menos de aire que el resto del diálogo entre las acciones y la lista
   --dialogo-color-titulo: var(--hg-sem-color-texto-1);
   --dialogo-titulo-font-size: var(--hg-sys-font-size-4);
   --dialogo-titulo-font-weight: var(--hg-sys-font-weight-semibold);
   --dialogo-titulo-interlineado: var(--hg-sys-interlineado-1); // 1.25
   --dialogo-titulo-margin: var(--hg-sys-margin-0);
-  --dialogo-padding-0: var(--hg-sys-padding-0); // 0px
-  --dialogo-padding-1: var(--hg-sys-padding-1); // 4px
-  --dialogo-width-1: var(--hg-sys-width-1); // 1px
-  --dialogo-color-borde: var(--hg-sem-color-texto-8);
-  --dialogo-color-foco: var(--hg-sem-color-principal-6);
-  --dialogo-color-subtitulo: var(--hg-sem-color-texto-4);
-  --dialogo-subtitulo-font-size: var(--hg-sys-font-size-1);
-  --dialogo-subtitulo-letter-spacing: var(--hg-sys-espaciado-letra-1); // 0.06em
 
   padding: var(--dialogo-padding);
 
   // La parte de abajo, con lo que contiene: se separa de los datos por el espacio
   &__zona {
     padding: var(--dialogo-padding);
-  }
-
-  &__subtitulo {
-    margin: var(--dialogo-titulo-margin);
-    font-size: var(--dialogo-subtitulo-font-size);
-    font-weight: var(--dialogo-titulo-font-weight);
-    letter-spacing: var(--dialogo-subtitulo-letter-spacing);
-    text-transform: uppercase;
-    color: var(--dialogo-color-subtitulo);
+    padding-block-start: var(--dialogo-zona-padding-superior);
   }
 
   &__titulo {
@@ -37,44 +22,5 @@
     font-weight: var(--dialogo-titulo-font-weight);
     line-height: var(--dialogo-titulo-interlineado);
     color: var(--dialogo-color-titulo);
-  }
-
-  // El título cuando se puede editar: parece el título, con un lápiz al lado, y se subraya al pasar el ratón o al escribir
-  &__titulo-edicion {
-    max-width: 100%;
-    line-height: var(--dialogo-titulo-interlineado);
-    border-bottom: var(--dialogo-width-1) solid transparent;
-
-    &:hover {
-      border-bottom-color: var(--dialogo-color-borde);
-    }
-
-    &:focus-within {
-      border-bottom-color: var(--dialogo-color-foco);
-    }
-  }
-
-  &__titulo-campo {
-    // El campo mide lo que mide el texto, para que el lápiz quede pegado al nombre;
-    // si no cabe en una línea, crece hacia abajo
-    field-sizing: content;
-    resize: none;
-    overflow: hidden;
-    max-width: 100%;
-    padding: var(--dialogo-padding-1) var(--dialogo-padding-0);
-    border: none;
-    background: transparent;
-    font: inherit;
-    font-size: var(--dialogo-titulo-font-size);
-    font-weight: var(--dialogo-titulo-font-weight);
-    color: var(--dialogo-color-titulo);
-
-    &:focus-visible {
-      outline: none;
-    }
-  }
-
-  &__icono-editar {
-    color: var(--dialogo-color-subtitulo);
   }
 }

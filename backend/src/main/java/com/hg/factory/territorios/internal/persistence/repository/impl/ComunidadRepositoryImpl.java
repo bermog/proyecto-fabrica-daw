@@ -59,7 +59,7 @@ public class ComunidadRepositoryImpl implements ComunidadRepository {
         } catch (DataIntegrityViolationException ex) {
             if (ex.getCause() instanceof ConstraintViolationException cause
                     && cause.getKind() == ConstraintKind.UNIQUE) {
-                throw new CodigoAlreadyExistsException("la comunidad", comunidad.getCodigo().valor());
+                throw new CodigoAlreadyExistsException("la comunidad autónoma", comunidad.getCodigo().valor());
             }
             throw ex;
         }

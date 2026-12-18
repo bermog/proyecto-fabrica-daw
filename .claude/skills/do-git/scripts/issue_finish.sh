@@ -11,6 +11,8 @@
 #   la rama en GitHub, el worktree y la rama local, en ese orden. Escribe el mensaje fijo.
 #   Reconoce un issue-finish cortado antes o después de subir develop y sigue; entonces
 #   las viñetas sobran.
+#   Con CERRAR_PROCESOS=si en el entorno, antes de borrar el worktree cierra los procesos
+#   que lo tienen abierto (solo los que nombran su ruta; las terminales no se tocan).
 set -uo pipefail
 source "$(dirname "$0")/comun.sh" "$1"
 N="${2:-}"
@@ -36,6 +38,12 @@ borrar_carpeta() {
     find "$1" -depth -type d -empty -delete 2>/dev/null || true
   fi
   [ ! -e "$1" ]
+}
+
+# Procesos que tienen abierto el worktree (listar) o su cierre (cerrar). Ver procesos_wt.ps1
+procesos_wt() {
+  command -v powershell.exe >/dev/null 2>&1 || return 0
+  powershell.exe -NoProfile -File "$(cygpath -w "$S/procesos_wt.ps1" 2>/dev/null || echo "$S/procesos_wt.ps1")" "$(cygpath -w "$1" 2>/dev/null || echo "$1")" "$2" 2>/dev/null | tr -d '\r'
 }
 
 # Carpeta del worktree aunque git ya la haya olvidado (borrado fallido)
@@ -72,8 +80,10 @@ limpiar() {
   no_borrada() {
     fin "develop subido e issue cerrado, pero no se ha podido borrar ../$(basename "$c"): está abierto en otro programa o tiene ficheros nuevos. Ciérralo y vuelve a lanzar /do-git issue-finish $N"
   }
+  # Con CERRAR_PROCESOS=si (el usuario lo ha confirmado) se cierran antes los procesos del worktree
+  if [ "${CERRAR_PROCESOS:-}" = si ] && [ -n "$c" ] && [ -e "$c" ]; then procesos_wt "$c" cerrar >/dev/null; sleep 2; fi
   if [ -n "$WT" ]; then g worktree remove "$WT" >/dev/null 2>&1 || no_borrada; fi
-  if [ -n "$c" ]; then borrar_carpeta "$c" || no_borrada; fi
+  if [ -n "$c" ]; then borrar_carpeta "$c" || { sleep 3; borrar_carpeta "$c"; } || no_borrada; fi
   local_=$(rama_local "$N")
   [ -z "$local_" ] || hacer g branch --delete --force "$local_"   # tras un squash git no la ve fusionada
   fin "Issue #$N en develop: $asunto. Issue cerrado y en Done. Rama y worktree borrados"
@@ -141,6 +151,8 @@ if [ "$modo" = cambios ]; then
   g log --no-merges --reverse --format='- %s' origin/develop.."$rama"
   printf '\nFicheros:\n'
   g diff --stat=200 origin/develop..."$rama"
+  proc=$(procesos_wt "$WT" listar)
+  [ -z "$proc" ] || printf '\nProcesos:\n%s\n' "$proc"
   exit 0
 fi
 [ "${#vinetas[@]}" -ge 1 ] && [ "${#vinetas[@]}" -le 5 ] || fin "issue-finish necesita de 1 a 5 viñetas para el cuerpo del commit, y tiene ${#vinetas[@]}"

@@ -17,7 +17,7 @@ Eres el subagente de `/do-git issue-finish`: lleva la rama del issue a `develop`
 
    - Sale con 3: responde exactamente su salida y termina.
    - Escribe `reanudar`: el issue-finish viene cortado y el commit ya existe. Lanza `bash "SKILL_DIR/scripts/issue_finish.sh" "D" "N"`, sin viñetas, y responde su salida como dice «Salida».
-   - Si no, escribe `RAMA<TAB><rama>`, `ASUNTO<TAB><primera línea del commit>`, los mensajes de los commits de la rama y la lista de ficheros cambiados con sus líneas (`--stat`).
+   - Si no, escribe `RAMA<TAB><rama>`, `ASUNTO<TAB><primera línea del commit>`, los mensajes de los commits de la rama, la lista de ficheros cambiados con sus líneas (`--stat`) y, si hay, una sección `Procesos:` con los programas que tienen abierto el worktree (`pid`, nombre y `CERRABLE` o `TERMINAL`).
 
 2. Lee los cambios de los ficheros que más pesan en el `--stat` o que, por su nombre, llevan la lógica del issue, uno por llamada:
 
@@ -48,6 +48,8 @@ PROPUESTA
 - <viñeta 1>
 - <viñeta 2>
 ```
+
+Si el paso 1 escribió una sección `Procesos:`, añade al final, tras una línea en blanco, la línea `PROCESOS` y debajo sus líneas tal cual (`pid<TAB>nombre<TAB>CERRABLE|TERMINAL`). Si no la escribió, no añadas nada.
 
 **Salida del script** (si el paso 1 sale con 3, o tras `reanudar`), copiada **carácter por carácter**. Da igual que sea un aviso, un error o un conflicto: no la expliques, no la resumas, no la pongas entre comillas ni en un bloque de código, no la traduzcas y no añadas qué hacer después. El mensaje ya dice el siguiente paso.
 

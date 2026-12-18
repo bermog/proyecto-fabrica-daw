@@ -111,13 +111,15 @@ Tu respuesta al usuario es **exactamente** el texto del subagente: nada antes ni
 
 Si la respuesta del subagente de `issue-finish` empieza por la línea `PROPUESTA`, aún no se ha tocado nada: el resto es el mensaje del commit propuesto (la primera línea y, tras una línea en blanco, de 1 a 5 viñetas).
 
-1. Enseña solo `Mensaje del commit en develop:` y, debajo, el mensaje en un bloque `text`, sin la línea `PROPUESTA`.
-2. **MUST** llamar a `AskUserQuestion` (si está diferida, cárgala antes con `ToolSearch` `select:AskUserQuestion`) con dos opciones: `Confirmar (Recomendada)`, que hace el commit con este mensaje, y `Cancelar`, que no toca nada. Por «Other» el usuario puede pedir cambios.
-3. Según la respuesta:
-   - **Confirmar**: lanza el script con cada viñeta, sin el guion, como un argumento entre comillas dobles, en una sola llamada:
+1. Enseña solo `Mensaje del commit en develop:` y, debajo, el mensaje en un bloque `text`, sin la línea `PROPUESTA` ni lo que venga tras la línea `PROCESOS`.
+2. Si la propuesta trae una sección `PROCESOS`, enseña también `Programas que tienen abierto el worktree:` con una línea por proceso (nombre y pid). Los `CERRABLE` se cerrarán al borrar el worktree si el usuario confirma; los `TERMINAL` no se tocan: avisa de que debe cerrarlos él, porque impiden borrar la carpeta.
+3. **MUST** llamar a `AskUserQuestion` (si está diferida, cárgala antes con `ToolSearch` `select:AskUserQuestion`) con las opciones `Confirmar (Recomendada)`, que hace el commit con este mensaje, y `Cancelar`, que no toca nada. Si hay procesos `CERRABLE`, la primera pasa a `Confirmar y cerrar los programas (Recomendada)` y se añade `Confirmar sin cerrarlos`. Por «Other» el usuario puede pedir cambios.
+4. Según la respuesta:
+   - **Confirmar**: lanza el script con cada viñeta, sin el guion, como un argumento entre comillas dobles, en una sola llamada. Con `Confirmar y cerrar los programas`, antepón `CERRAR_PROCESOS=si`; solo se cierran los que nombran la ruta del worktree, nunca los de otras carpetas ni la terminal de la sesión:
 
      ```bash
      bash "<SKILL_DIR>/scripts/issue_finish.sh" "<D>" "<N>" "<viñeta 1>" "<viñeta 2>" ...
+     CERRAR_PROCESOS=si bash "<SKILL_DIR>/scripts/issue_finish.sh" "<D>" "<N>" "<viñeta 1>" ...
      ```
 
      Tu respuesta al usuario es **exactamente** su salida, como la de un subagente, y **STOP**.

@@ -3,13 +3,12 @@ import { Columna } from '../columna/columna';
 import { Icono } from '../icono/icono';
 import { Orden } from './orden';
 
-// De una página solo hace falta su lista. shared/ui no puede usar el tipo de api/.
+// shared/ui no puede usar el tipo de página de api/.
 interface Pagina<T> {
   content: T[];
 }
 
-// De donde salen las filas: un httpResource entero (una lista o una página) o cualquier cosa que
-// sepa decir si tiene datos, cuáles son y si ha fallado, como unas filas calculadas con varias peticiones.
+// Un httpResource, o cualquier cosa con sus tres métodos, como unas filas calculadas con varias peticiones.
 export interface FuenteFilas<T> {
   hasValue(): boolean;
   value(): T[] | Pagina<T> | undefined;
@@ -23,15 +22,13 @@ export interface FuenteFilas<T> {
 })
 export class Tabla<T> {
   readonly filas = input.required<FuenteFilas<T>>();
-  // En un listado por páginas, las filas que tiene una página llena: con menos, se rellena con filas
-  // invisibles para que la tabla mida lo mismo y lo de debajo no se mueva.
+  // Se rellena con filas invisibles hasta este número para que la tabla no cambie de alto.
   readonly filasMinimas = input(0);
   readonly columnas = contentChildren(Columna);
 
-  // El orden elegido en la cabecera de una columna `ordenable`. La tabla no ordena: lo hace quien la usa.
+  // La tabla no ordena: lo hace quien la usa.
   readonly orden = model<Orden | null>(null);
 
-  // Se emite al pulsar en cualquier parte de la fila, una sola vez, con la fila.
   readonly enlace = output<T>();
 
   protected readonly ultimasFilas = signal<T[] | undefined>(undefined);
@@ -51,7 +48,6 @@ export class Tabla<T> {
     return !!this.filas().error();
   }
 
-  // Todavía no ha llegado ningún dato.
   protected cargando(): boolean {
     return this.ultimasFilas() === undefined;
   }
@@ -60,13 +56,11 @@ export class Tabla<T> {
     return fila[columna.campo() as keyof T];
   }
 
-  // Una posición por cada fila invisible que falta.
   protected filasDeRelleno(): number[] {
     const faltan = this.filasMinimas() - (this.ultimasFilas()?.length ?? 0);
     return Array.from({ length: Math.max(faltan, 0) }, (_, i) => i);
   }
 
-  // Un clic en una columna ordenable: ascendente, luego descendente y luego sin orden.
   protected alternarOrden(columna: Columna): void {
     const actual = this.orden();
     if (actual?.campo !== columna.campo()) {

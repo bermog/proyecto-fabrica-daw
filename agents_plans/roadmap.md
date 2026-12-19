@@ -2,13 +2,13 @@
 
 Cinco sprints de dos semanas, del miércoles 9 de diciembre de 2026 al martes 16 de febrero de 2027. El 16 de febrero tiene que estar todo implementado y desplegado, integraciones incluidas. El producto está en [el índice del wiki](../agents_wiki/index.md) y [Usuarios](../agents_wiki/domain/users.md).
 
-| Sprint | Fechas | Objetivo | Estado |
-|---|---|---|---|
-| 1 | 9 dic – 22 dic | Arquitectura básica y `territorios`, en local | En curso: tareas 1–8 hechas |
-| 2 | 23 dic – 5 ene | Primer despliegue, login real, tiendas, trabajadores y API key (`usuarios`) | Pendiente |
-| 3 | 6 ene – 19 ene | Catálogo, materiales y configuración de la planta (`catalogo`, `inventario`, `fabricacion`) | Pendiente |
-| 4 | 20 ene – 2 feb | Pedidos, pagos y facturas, con la API para tiendas y sus colas (`ventas`) | Pendiente |
-| 5 | 3 feb – 16 feb | Fabricar, compras, cuentas e integraciones de compras (`fabricacion`, `compras`, `contabilidad`) | Pendiente |
+| Sprint | Fechas         | Objetivo                                                                                         | Estado                      |
+| ------ | -------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
+| 1      | 9 dic – 22 dic | Arquitectura básica y `territorios`, en local                                                    | En curso: tareas 1–8 hechas |
+| 2      | 23 dic – 5 ene | Primer despliegue, login real, tiendas, trabajadores y API key (`usuarios`)                      | Pendiente                   |
+| 3      | 6 ene – 19 ene | Catálogo, materiales y configuración de la planta (`catalogo`, `inventario`, `fabricacion`)      | Pendiente                   |
+| 4      | 20 ene – 2 feb | Pedidos, pagos y facturas, con la API para tiendas y sus colas (`ventas`)                        | Pendiente                   |
+| 5      | 3 feb – 16 feb | Fabricar, compras, cuentas e integraciones de compras (`fabricacion`, `compras`, `contabilidad`) | Pendiente                   |
 
 Cada integración se hace en el mismo sprint que el módulo al que pertenece, no al final. Así, el último sprint no acumula todas las integraciones, y cada paso manual y su versión integrada se prueban juntos.
 
@@ -68,7 +68,6 @@ En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funci
 
 ### [x] Tarea 3: frontend base (`frontend-base`), Fernando, #3
 
-- [ ] Proyecto Angular con Sass y metodología BEM, y TypeScript en modo `strict`. Sass y BEM están, pero `tsconfig.json` no tiene `"strict": true`.
 - [x] Estructura mínima del panel del trabajador: barra, menú lateral y rutas.
 
 ### [x] Tarea 4: pantallas de `territorios` (`territorios-frontend`), Fernando, #5
@@ -115,10 +114,12 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 **Objetivo:** lo hecho en el sprint 1 está desplegado, el login funciona, con JWT y roles, las tiendas se registran y el trabajador les da su API key.
 
 **Despliegue (`despliegue`), lo primero del sprint (Damian):**
+
 - [ ] Añadir a `compose.yaml` nginx con el frontend y `/api` hacia Java (el servidor Java y MariaDB ya están).
 - [ ] Desplegado en el servidor del instituto, con `territorios` del sprint 1. Desde aquí, cada sprint se despliega al terminar.
 
 **Backend (Damian):**
+
 - [ ] `usuarios`: `Cliente` y `Trabajador`, `AuthUseCase`, `V2__usuarios.sql` con `admin`/`admin` cifrado con BCrypt.
 - [ ] `security/`: `SecurityConfig` con `@EnableMethodSecurity`, `JwtFilter`, `JwtService` y `ApiKeyFilter`.
 - [ ] `@PreAuthorize("hasRole('TRABAJADOR')")` en los endpoints de `territorios`, y `FabricaProperties` con `fabrica.*` en `application.yml`.
@@ -128,12 +129,14 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 - [ ] `SecurityArchitectureTest` y la regla «`security` solo en `usuarios`».
 
 **Frontend (Fernando):**
+
 - [ ] Pantalla de login: formulario de email y contraseña con su validación. Llama al backend, guarda el token y redirige según el rol.
 - [ ] Guardas de rutas: el panel solo para trabajadores.
 - [ ] Registro de la tienda y página «Mis datos».
 - [ ] Mantenimiento de trabajadores, y listado de clientes con el botón «Dar API key» (sin el número de pedidos, que llega con `ventas`).
 
 **Pendiente del sprint 1 (`territorios`):**
+
 - [ ] Error Prone y Pitest en el `pom.xml` (Damian).
 - [ ] Tests de API: CRUD de los tres recursos y los borrados rechazados (Damian).
 - [ ] Tests E2E (Fernando):
@@ -148,6 +151,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 **Objetivo:** la tienda ve el catálogo sin registrarse, y el trabajador lleva muebles, materiales, despieces y líneas de planta.
 
 **Backend (Damian):**
+
 - [ ] `shared`: `Dinero` y `contador/` con `ContadorService` y `V3__shared.sql`, que usa `catalogo` desde este sprint.
 - [ ] `catalogo`: muebles (con peso y medidas del bulto, y baja lógica), categorías y fotos.
   - [ ] `V4__catalogo.sql`.
@@ -160,6 +164,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 - [ ] `fabricacion`, primera parte: tipos de pieza, acabados, despieces y líneas de fabricación. `V6__fabricacion.sql` completo, también con `Fabricacion`, `LineaFabricada` y las piezas. `MueblePorMaterialProjection`.
 
 **Frontend (Fernando):**
+
 - [ ] Tienda: catálogo con filtros por categoría, nombre y precio, y ficha del mueble.
 - [ ] Panel: muebles con sus fotos, categorías, materiales con el filtro «bajo mínimo», tipos de pieza, acabados, despieces y líneas de planta.
 
@@ -170,6 +175,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 **Objetivo:** la tienda hace un pedido y lo paga, desde la web o desde su aplicación, y recibe los avisos por cola.
 
 **Backend (Damian):**
+
 - [ ] Carrito y pedido (`HG-PED-2026-0047`), con los precios y el IVA del momento. `V7__ventas.sql`.
 - [ ] Gastos de envío: fijos en `Configuracion` o pedidos a `POST /api/calculos` del transporte (`CalculoEnvioClient`, con `RestClient`).
 - [ ] Pagos, único o en dos plazos: apuntados a mano o recibidos por `comercio.transferencia.recibida.{CIF}`, sin procesar dos veces el mismo `idTransferencia`. El primero pasa el pedido a `RECIBIDO` y emite la factura (`HG-F-2026-0033`).
@@ -181,12 +187,14 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 - [ ] `PedidosPorClienteProjection` y `PagoDto` para `contabilidad`.
 
 **Frontend (Fernando):**
+
 - [ ] Tienda: carrito, hacer el pedido (dirección, forma de pago, envío y total), mis pedidos con lo pagado y lo pendiente, cancelar y descargar la factura.
 - [ ] Panel: pedidos filtrados por estado, apuntar pagos, gastos de envío y número de pedidos en el listado de clientes.
 
 **Despliegue (Damian):** RabbitMQ accesible desde el servidor Java, y las claves de los otros sistemas en `application.yml`.
 
 **Tests (API: Damian; E2E: Fernando):**
+
 - [ ] API: pedido por la API con API key, cancelación (`204`, `404`, `422`), transferencia repetida.
 - [ ] E2E: pedido desde la web hasta `RECIBIDO`, pago en dos plazos y descarga de la factura.
 
@@ -195,6 +203,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 **Objetivo:** el ciclo del pedido llega hasta `ENTREGADO`, con compras y cuentas, a mano y con integración.
 
 **Backend (Damian):**
+
 - [ ] `fabricacion`, segunda parte:
   - [ ] «Fabricar», con la comprobación del stock bloqueada y el aviso de falta de stock en el listado de pedidos;
   - [ ] la planta pieza a pieza (gasta el stock), acabados y montaje;
@@ -209,11 +218,13 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 - [ ] `contabilidad`: IVA trimestral y dinero que debería haber en el banco.
 
 **Frontend (Fernando):**
+
 - [ ] Panel: pantalla de la planta, compras, facturas recibidas con el filtro de pendientes, y cuentas.
 - [ ] Tienda: descarga del albarán.
 - [ ] Pantalla de materiales completa: cantidad pedida al proveedor y muebles que usan cada material.
 
 **Cierre (últimos días):**
+
 - [ ] Pruebas de carga con JMeter de los endpoints principales (Damian).
 - [ ] Prueba de punta a punta con las aplicaciones de los otros grupos, si están desplegadas (los 2).
 
@@ -224,7 +235,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 - **Sprint 5 es el más cargado**, y no puede pasar nada a después de febrero. Para aligerarlo:
   - `V6__fabricacion.sql` y la configuración de la planta se adelantan al sprint 3;
   - `contabilidad` solo consulta, así que se puede programar en paralelo desde el primer día del sprint, con datos de prueba.
-  Si al final del sprint 4 no está terminado `ventas`, hay que recortar alcance o añadir horas antes de empezar el 5, no al final.
+    Si al final del sprint 4 no está terminado `ventas`, hay que recortar alcance o añadir horas antes de empezar el 5, no al final.
 - **Sprint 2 en Navidad:** si no se completa, el registro de tiendas y la API key pasan al principio del sprint 3. El despliegue no se aplaza: es lo primero del sprint 2.
 - **Carga desigual entre los 2:** las integraciones, las colas y el despliegue son del backend, así que los sprints 4 y 5 cargan más a Damian. Si al final de un sprint Damian va atrasado y Fernando no, Fernando toma los tests de API del sprint siguiente o un módulo de solo consulta, como `contabilidad`, con su contrato ya aprobado.
 - **Aplicaciones de otros grupos:** puede que no estén listas a tiempo. Las integraciones se prueban contra servidores simulados, y cada paso tiene su versión manual.

@@ -12,7 +12,6 @@ function recurso(pagina = signal(0)) {
   return {
     datos,
     pagina,
-    // Llegan los datos de la página que se está pidiendo
     llegan: (nuevos: Datos) => {
       deLaPagina.set(pagina());
       datos.set(nuevos);

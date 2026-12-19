@@ -70,11 +70,8 @@ describe('DialogoEdicion', () => {
   });
 
   it('enseña el título, los campos, los datos y los botones', () => {
-    // El título dice qué es el registro, no cómo se llama
     expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
-    // El título es solo texto: no hay lápiz ni campo en la cabecera
     expect(html.querySelector('header textarea, header input, header hg-icono[nombre=edit]')).toBeNull();
-    // El dato es texto, no una caja desactivada
     expect(html.querySelector('hg-dato')?.textContent).toContain('Provincias');
     expect(html.querySelector('input[disabled]')).toBeNull();
     expect(html.querySelector('input')?.value).toBe('Aragón');
@@ -194,7 +191,6 @@ describe('DialogoEdicion', () => {
     expect(html.querySelector('input')?.value).toBe('Aragón');
     expect(boton('Deshacer cambios').disabled).toBe(true);
     expect(ref.close).not.toHaveBeenCalled();
-    // Pregunta antes de deshacer
     expect(confirmacion.confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
   });
 

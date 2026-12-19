@@ -1,6 +1,5 @@
 import { computed, effect, Signal, signal, WritableSignal } from '@angular/core';
 
-// De una página de la API solo hacen falta su lista y su total. shared/ui no puede usar el tipo de api/.
 interface RecursoPaginado {
   hasValue(): boolean;
   value(): { content: unknown[]; page: { totalElements: number } } | undefined;

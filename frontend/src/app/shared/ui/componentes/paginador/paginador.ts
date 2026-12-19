@@ -2,7 +2,6 @@ import { Component, computed, input, model } from '@angular/core';
 import { Icono } from '../icono/icono';
 import { Boton } from '../boton/boton';
 
-// Paginación de un listado: «1 – 20 de 266» con los botones de anterior y siguiente. La primera página es la 0.
 @Component({
   selector: 'hg-paginador',
   imports: [Icono, Boton],

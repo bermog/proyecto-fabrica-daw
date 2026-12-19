@@ -80,7 +80,6 @@ describe('ProvinciaListado', () => {
   });
 
   describe('paginación', () => {
-    // 20 provincias de una comunidad con 'P01'…'P20'
     const muchas = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, codigo: String(i + 1).padStart(2, '0'), nombre: `P${String(i + 1).padStart(2, '0')}`, comunidad: aragon }));
     const cargarMuchas = async () => {
       http.expectOne('/api/provincias').flush(muchas);

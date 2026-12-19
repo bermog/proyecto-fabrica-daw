@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 
-// Territorios es un menú desplegable con 3 páginas independientes, cada una con su URL.
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'comunidades' },
   {

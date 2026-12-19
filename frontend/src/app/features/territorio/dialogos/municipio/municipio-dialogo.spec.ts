@@ -32,7 +32,6 @@ describe('MunicipioDialogo', () => {
     await actualizar();
   };
 
-  // Crea el diálogo con los datos que se le pasen (por defecto, Albacete abierto desde la página)
   const crear = async (datos: DatosMunicipioDialogo = { municipio: { id: 1, codigo: '02001', nombre: 'Albacete', provincia: albacete } }) => {
     datosDialogo = datos;
     http = TestBed.inject(HttpTestingController);
@@ -102,7 +101,6 @@ describe('MunicipioDialogo', () => {
     await actualizar();
     expect(provincia().selectedOptions[0].textContent?.trim()).toBe('Alicante');
     expect(boton('Guardar').disabled).toBe(true);
-    // El panel avisa de la actualización
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('El municipio ha sido actualizado.');
   });
 
@@ -132,7 +130,6 @@ describe('MunicipioDialogo', () => {
     put.flush({ id: 1, codigo: '99999', nombre: 'Nuevo', provincia: albacete });
     await actualizar();
 
-    // Al guardar se queda abierto y el panel avisa de la actualización
     expect(ref.close).not.toHaveBeenCalled();
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('El municipio ha sido actualizado.');
   });
@@ -179,7 +176,6 @@ describe('MunicipioDialogo', () => {
     post.flush({ id: 9000, codigo: '02999', nombre: 'Nuevo', provincia: albacete });
     await actualizar();
 
-    // Al crearlo se queda abierto, con «Borrar» encendido y el panel confirmando con el registro guardado
     expect(boton('Borrar municipio').disabled).toBe(false);
     expect(ref.close).not.toHaveBeenCalled();
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado el municipio «02999 - Nuevo».');

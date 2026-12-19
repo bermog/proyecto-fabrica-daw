@@ -73,7 +73,6 @@ describe('ComunidadDialogo', () => {
     expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
     expect(inputs[0].value).toBe('02');
     expect(inputs[1].value).toBe('Aragón');
-    // Los totales son texto, no cajas
     expect(html.querySelector('input[disabled]')).toBeNull();
     expect(valoresDato()).toEqual(['438', '2']);
     expect(html.querySelector('tbody')?.textContent).toContain('Teruel');
@@ -104,7 +103,6 @@ describe('ComunidadDialogo', () => {
     put.flush({ id: 2, codigo: '03', nombre: 'Nueva' });
     await actualizar();
     expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
-    // Al editar, el panel avisa de que se ha actualizado
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma ha sido actualizada.');
     // Las provincias no se vuelven a pedir: su URL lleva el id, que no cambia
     http.expectNone(URL_PROVINCIAS);
@@ -129,7 +127,6 @@ describe('ComunidadDialogo', () => {
     await actualizar();
 
     html.querySelector<HTMLElement>('tbody tr')!.click();
-    // Se abre encima, con su comunidad fija
     expect(provinciaDialogo.abrir).toHaveBeenCalledWith({ provincia: teruel });
     await actualizar();
     http.expectOne(URL_PROVINCIAS).flush([teruel]);
@@ -159,7 +156,6 @@ describe('ComunidadDialogo', () => {
 
     expect(html.querySelectorAll<HTMLInputElement>('input')[1].value).toBe('Aragón');
     expect(ref.close).not.toHaveBeenCalled();
-    // Pregunta antes de deshacer
     expect(confirmacion.confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
   });
 });
@@ -232,7 +228,6 @@ describe('ComunidadDialogo (nueva)', () => {
     expect(html.querySelectorAll<HTMLInputElement>('input')[0].value).toBe('20');
     expect(boton('Borrar comunidad autónoma').disabled).toBe(false);
     expect(boton('Añadir provincia').disabled).toBe(false);
-    // El panel confirma la creación con el registro guardado: código y nombre
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la comunidad autónoma «20 - Nueva».');
     http.expectOne('/api/comunidades/20/provincias').flush([]);
   });

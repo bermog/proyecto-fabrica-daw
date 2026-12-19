@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-// Barra de arriba con el logo de la fábrica, que lleva a la pantalla de inicio
 @Component({
   imports: [RouterLink],
   selector: 'hg-cabecera',

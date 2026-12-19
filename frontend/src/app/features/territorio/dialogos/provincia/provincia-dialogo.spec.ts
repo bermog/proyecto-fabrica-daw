@@ -42,7 +42,6 @@ describe('ProvinciaDialogo', () => {
 
   const valoresDato = () => Array.from(html.querySelectorAll('[hgFormularioDatos] .c-dato__valor')).map((d) => d.textContent!.trim());
 
-  // Crea el diálogo con los datos que se le pasen (por defecto, la provincia de Albacete abierta desde la página)
   const crear = async (datos: DatosProvinciaDialogo = { provincia: provinciaAlbacete }) => {
     datosDialogo = datos;
     http = TestBed.inject(HttpTestingController);
@@ -115,7 +114,6 @@ describe('ProvinciaDialogo', () => {
     // La lista sigue marcando la comunidad, aunque la que devuelve la API es otra copia
     expect(html.querySelector('select')?.selectedOptions[0].textContent?.trim()).toBe('Castilla-La Mancha');
     expect(boton('Guardar').disabled).toBe(true);
-    // Al editar, el panel avisa de que se ha actualizado
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('La provincia ha sido actualizada.');
 
     boton('Borrar provincia').click();
@@ -137,7 +135,6 @@ describe('ProvinciaDialogo', () => {
     await actualizar();
 
     html.querySelector<HTMLElement>('tbody tr')!.click();
-    // Se abre encima, con su provincia fija
     expect(municipioDialogo.abrir).toHaveBeenCalledWith({ municipio: albacete });
     await actualizar();
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 1));
@@ -330,7 +327,6 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
 
       expect(boton('Borrar provincia').disabled).toBe(false);
       expect(boton('Añadir municipio').disabled).toBe(false);
-      // El panel confirma la creación con el registro guardado: código y nombre
       expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la provincia «60 - Nueva».');
       http.expectOne('/api/provincias/60/municipios?page=0&size=8').flush(pagina([], 0));
     });

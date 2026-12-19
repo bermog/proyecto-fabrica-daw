@@ -10,10 +10,8 @@ import { Orden, ordenar } from '../../../../shared/ui/componentes/tabla/orden';
 import { FuenteFilas, Tabla } from '../../../../shared/ui/componentes/tabla/tabla';
 import { ProvinciaDialogoService } from '../../dialogos/provincia/provincia-dialogo-service';
 
-// Una fila de la tabla: la provincia y el nombre de su comunidad, que la tabla lee y ordena como un campo más.
 export type ProvinciaFila = Provincia & { nombreComunidad: string };
 
-// Todas las provincias, con su comunidad. En el diálogo de una comunidad la comunidad está fija; aquí se puede cambiar.
 @Component({
   imports: [Tabla, Columna, Boton, Paginador],
   templateUrl: './provincia-listado.html',
@@ -34,7 +32,6 @@ export class ProvinciaListado {
   private readonly filasVisibles = computed(() => ordenar(this.filasCompletas(), this.orden()));
 
   // La API da todas las provincias de una vez, así que se paginan aquí, ya ordenadas.
-  // La primera página es la 0. Al ordenar se vuelve a ella.
   protected readonly pagina = signal(0);
   protected readonly tamanoPagina = PAGE_SIZE_LISTADO;
   protected readonly total = computed(() => this.filasVisibles().length);
@@ -63,7 +60,6 @@ export class ProvinciaListado {
     });
   }
 
-  // Al cerrarse el diálogo (se haya borrado, editado o creado algo) se vuelve a pedir el listado.
   protected abrirProvincia(provincia?: Provincia): void {
     this.provinciaDialogoService.abrir({ provincia }).subscribe(() => this.provincias.reload());
   }

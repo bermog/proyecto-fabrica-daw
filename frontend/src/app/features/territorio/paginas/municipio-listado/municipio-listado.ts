@@ -10,10 +10,8 @@ import { Orden } from '../../../../shared/ui/componentes/tabla/orden';
 import { FuenteFilas, Tabla } from '../../../../shared/ui/componentes/tabla/tabla';
 import { MunicipioDialogoService } from '../../dialogos/municipio/municipio-dialogo-service';
 
-// Una fila de la tabla: el municipio y los nombres de su provincia y su comunidad, que la tabla lee como un campo más.
 export type MunicipioFila = Municipio & { nombreProvincia: string; nombreComunidad: string };
 
-// Todos los municipios (unos 8.100), por páginas, con su provincia y su comunidad.
 @Component({
   imports: [Tabla, Columna, Boton, Paginador],
   templateUrl: './municipio-listado.html',
@@ -21,7 +19,6 @@ export type MunicipioFila = Municipio & { nombreProvincia: string; nombreComunid
 export class MunicipioListado {
   private readonly municipioDialogoService = inject(MunicipioDialogoService);
 
-  // La primera página es la 0. Al cambiarla, los municipios se vuelven a pedir.
   protected readonly pagina = signal(0);
   protected readonly tamanoPagina = PAGE_SIZE_LISTADO;
   protected readonly municipios = inject(MunicipioApi).listPage(this.pagina);
@@ -49,7 +46,6 @@ export class MunicipioListado {
     error: () => this.municipios.error(),
   };
 
-  // Al cerrarse el diálogo (se haya borrado, editado o creado algo) se vuelve a pedir la misma página.
   protected abrirMunicipio(municipio?: Municipio): void {
     this.municipioDialogoService.abrir({ municipio }).subscribe(() => this.municipios.reload());
   }

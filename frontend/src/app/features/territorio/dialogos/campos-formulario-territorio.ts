@@ -27,7 +27,6 @@ export function campoNombre(valor?: string): CampoFormulario {
     etiqueta: 'Nombre',
     valor,
     columnas: 4,
-    // El patrón /\S/ pide al menos un carácter que no sea un espacio.
     validaciones: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)],
     errores: {
       required: 'El nombre es obligatorio',
@@ -37,7 +36,6 @@ export function campoNombre(valor?: string): CampoFormulario {
   };
 }
 
-// Las comunidades llegan de una petición: son una función para leerlas cuando ya están.
 export function campoComunidad(comunidades: () => Comunidad[], valor?: Comunidad): CampoFormulario {
   return {
     nombre: 'comunidad',

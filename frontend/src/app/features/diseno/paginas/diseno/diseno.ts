@@ -4,10 +4,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 
 // Sección TEMPORAL para enseñar la guía de estilos en el sprint del 22 de diciembre.
-// La guía es un HTML completo (con su letra y sus estilos dentro) que está en public/guia-estilos-documento.html
-// y se muestra entera en un iframe para que sus estilos no se mezclen con los de la aplicación.
-// La sección actual va en el fragmento de la URL (`/diseno#botones`) y se habla con el iframe por
-// postMessage: el menú lateral pide ir a una sección y el iframe avisa de la que se ve al hacer scroll.
 // Para quitarla: borrar esta carpeta, su ruta en app.routes.ts, su grupo «Diseño» en el menú lateral,
 // la clase c-marco, los iconos 'libro' y 'chevron_down' y public/guia-estilos-documento.html.
 @Component({

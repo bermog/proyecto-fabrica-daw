@@ -78,6 +78,8 @@ Cada campo ocupa 1 columna, y `columnas`, de 1 a 5, lo cambia. Los campos se pin
 3. Los campos con `alFinal`, que van detrás de los datos. Sirve para que un dato quede antes que un campo de la misma fila.
 4. En una fila entera, una lista sin `columnas`.
 
+`hg-formulario` proyecta 2 huecos: `hgFormularioDatos`, un `<div>` que va en la rejilla de los campos a continuación de ellos, y `hgFormularioAccionIzquierda`, un `<button hgBoton>` que va en la fila de botones, a la izquierda del todo. Con `textoSecundario` el botón secundario lleva ese texto, no se apaga y solo emite `cancelar`, sin tocar los campos; sin él es «Deshacer cambios» y se apaga mientras no hay cambios.
+
 Dónde va cada campo y cada dato en los diálogos de territorio está en [Arquitectura del frontend](architecture.md#colocación-de-los-campos-en-los-diálogos-de-territorio).
 
 `hayCambios` compara los valores de los campos con los últimos guardados, no con si se ha tocado el campo, así que volver a escribir el valor original apaga «Guardar». Quien recibe el resultado de guardar llama a `cargarGuardado(valores)`, que pone en los campos lo que devuelve la API, o a `confirmarGuardado()`, y los valores de ahora pasan a ser los guardados. `deshacerCambios()` es el camino de vuelta (en un formulario nuevo, a vacío): restaura los guardados en el `FormRecord`, pone `intentado` a `false` y vacía `mensajes`.

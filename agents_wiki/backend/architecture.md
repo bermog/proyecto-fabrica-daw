@@ -41,6 +41,7 @@ Cada módulo sigue la [plantilla de un módulo](module-structure.md):
 ## Convenciones de nombres
 
 - Los sustantivos del dominio van en español sin tildes, como en el enunciado: módulos, entidades, campos y value objects (`ventas`, `Pedido`, `Despiece`, `codigo`, `TerritorioNombre`). Los verbos y los términos técnicos van en inglés: capas, prefijos, sufijos y métodos (`application`, `PedidoRepository`, `PedidoCreateCommand`, `listByComunidad`, `pedido.registerPago(pago)`). Las preposiciones de un nombre también van en inglés (`existsInProvincia`, `listByComunidad`). `shared` va en inglés porque es técnico (ADR-03).
+- Un comentario es el último recurso: solo un «por qué» que el código no puede decir, en una línea, como en el frontend. Se conserva el Javadoc de la API pública de un módulo (`TerritoriosModule`) y el de `GlobalExceptionHandler`.
 - Los `operationId` del contrato OpenAPI siguen la misma regla: `listComunidades`, `getProvincia`, `createMunicipio`, `updateProvincia`, `deleteComunidad`.
 - Sufijos de cada capa:
 

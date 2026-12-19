@@ -3,7 +3,6 @@ import { Comunidad } from '../../../api/territorios/comunidad/comunidad.model';
 import { Provincia } from '../../../api/territorios/provincia/provincia.model';
 import { CampoFormulario } from '../../../shared/ui/componentes/formulario/formulario';
 
-// Los campos que comparten los formularios de comunidad, provincia y municipio.
 
 // El código del INE. Es opcional en un alta (sin él lo genera la API) y obligatorio al editar.
 export function campoCodigo(opciones: { digitos: number; valor?: string; opcional?: boolean }): CampoFormulario {
@@ -27,7 +26,6 @@ export function campoNombre(valor?: string): CampoFormulario {
     nombre: 'nombre',
     etiqueta: 'Nombre',
     valor,
-    // Con el código (1 columna) llena la primera fila de las 5 de la rejilla.
     columnas: 4,
     // El patrón /\S/ pide al menos un carácter que no sea un espacio.
     validaciones: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)],
@@ -51,7 +49,6 @@ export function campoComunidad(comunidades: () => Comunidad[], valor?: Comunidad
   };
 }
 
-// La provincia, igual que la comunidad.
 export function campoProvincia(provincias: () => Provincia[], valor?: Provincia): CampoFormulario {
   return {
     nombre: 'provincia',

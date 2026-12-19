@@ -8,7 +8,6 @@ import { DatoEdicion, DialogoEdicion, EntidadEdicion } from '../../../../shared/
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { campoCodigo, campoNombre, campoProvincia } from '../campos-formulario-territorio';
 
-// Sin municipio, el diálogo es para crear uno. Con `provincia` sale con esa provincia elegida.
 export interface DatosMunicipioDialogo {
   municipio?: Municipio;
   provincia?: Provincia;
@@ -25,20 +24,14 @@ export class MunicipioDialogo {
 
   protected readonly entidad: EntidadEdicion = { nombre: 'municipio', femenina: false };
 
-  // Un municipio nuevo no tiene id hasta que se guarda: entonces el diálogo pasa a ser el de un municipio que existe.
   protected readonly id = signal(this.municipio?.id);
 
-  // Todas las provincias, para la lista del campo. Llegan después de crear el formulario.
   private readonly provincias = inject(ProvinciaApi).list();
-  // El diálogo de la plantilla, para leer la provincia que se está eligiendo en la lista.
   private readonly dialogo = viewChild(DialogoEdicion);
 
-  // Sin código al crear: lo genera la API.
   protected readonly campos = [
     campoCodigo({ digitos: 5, valor: this.municipio?.codigo, opcional: !this.municipio }),
     campoNombre(this.municipio?.nombre),
-    // Detrás de la comunidad (alFinal): la comunidad bajo el código (1 columna) y la provincia bajo el nombre (4).
-    // Es igual se abra desde su página o desde su provincia.
     {
       ...campoProvincia(() => this.listaProvincias(), this.municipio?.provincia ?? this.datosDialogo.provincia),
       columnas: 4 as const,
@@ -49,7 +42,6 @@ export class MunicipioDialogo {
     { etiqueta: 'Comunidad autónoma', columnas: 1, valor: () => this.nombreDeComunidad() },
   ];
 
-  // Lista vacía mientras las provincias no han llegado.
   private listaProvincias(): Provincia[] {
     if (!this.provincias.hasValue()) {
       return [];

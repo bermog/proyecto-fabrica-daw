@@ -7,11 +7,7 @@ import { DatosMunicipioDialogo, MunicipioDialogo } from './municipio-dialogo';
 export class MunicipioDialogoService {
   private readonly dialog = inject(MatDialog);
 
-  // Sin municipio abre el diálogo para crear uno (la misma pantalla que para editar, con los campos vacíos).
-  // Con `provincia` (se abre desde ella) la lista sale con esa provincia elegida, igual que si se abriera desde su página.
-  // Emite cuando se cierra el diálogo: true si se ha borrado el municipio, undefined si no.
   abrir(datos: DatosMunicipioDialogo = {}): Observable<boolean | undefined> {
-    // 640px de ancho, con el token de sistema.
     return this.dialog.open<MunicipioDialogo, DatosMunicipioDialogo, boolean>(MunicipioDialogo, { data: datos, width: 'var(--hg-sys-width-15)' }).afterClosed();
   }
 }

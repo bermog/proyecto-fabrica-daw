@@ -1,7 +1,6 @@
 // Un dato de solo lectura: el valor como texto (la etiqueta es c-form__etiqueta, igual que la de los campos),
 // sin caja de texto, porque no se puede escribir en él.
 .c-dato {
-  // Tokens de diseño
   --dato-color-valor: var(--hg-sem-color-texto-1);
   --dato-font-size-valor: var(--hg-sys-font-size-2);
   --dato-font-weight-valor: var(--hg-sys-font-weight-normal);

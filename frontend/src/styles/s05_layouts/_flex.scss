@@ -2,7 +2,7 @@
 @use "../s01_utilities" as *;
 
 .l-flex {
-  --flex-width-0: var(--hg-sys-width-0); // 0px
+  --flex-width-0: var(--hg-sys-width-0);
 
   display: flex;
 

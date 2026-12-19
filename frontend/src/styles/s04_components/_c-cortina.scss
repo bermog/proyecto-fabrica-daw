@@ -2,8 +2,6 @@
 // (opción backdropClass de app.config.ts). Es transparente, no oscurece ni desenfoca: solo impide pulsar lo de
 // atrás. La ventana se destaca con borde y sombra.
 .cdk-overlay-backdrop.c-cortina {
-  // Tokens de diseño
-  // Estado privado
   --cortina-privateState-background-color: transparent;
 
   background-color: var(--cortina-privateState-background-color);

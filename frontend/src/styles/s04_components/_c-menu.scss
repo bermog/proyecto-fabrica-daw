@@ -1,5 +1,4 @@
 .c-menu {
-  // Tokens de diseño
   --menu-color-fondo: var(--hg-sem-color-fondo-9);
   --menu-color-item: var(--hg-sem-color-texto-3);
   --menu-color-item-hover-fondo: var(--hg-sem-color-fondo-4);
@@ -29,7 +28,6 @@
   border-right: var(--menu-border-width) solid var(--menu-color-linea);
 
   &__item {
-    // Estado privado
     --menu-privateState-item-color: var(--menu-color-item);
     --menu-privateState-item-background-color: transparent;
     --menu-privateState-item-font-weight: var(--menu-item-font-weight);

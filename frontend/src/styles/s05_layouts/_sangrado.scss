@@ -2,7 +2,7 @@
 // compensando un relleno de 24px (el de c-dialogo).
 .l-sangrado {
   --sangrado-margin: var(--hg-sys-margin-4);
-  --sangrado-margin-0: var(--hg-sys-margin-0); // 0px
+  --sangrado-margin-0: var(--hg-sys-margin-0);
 
   margin: var(--sangrado-margin-0) calc(-1 * var(--sangrado-margin)) calc(-1 * var(--sangrado-margin));
 }

@@ -1,11 +1,10 @@
 .c-dialogo {
-  // Tokens de diseño
   --dialogo-padding: var(--hg-sys-padding-4);
   --dialogo-zona-padding-superior: var(--hg-sys-padding-3); // algo menos de aire que el resto del diálogo entre las acciones y la lista
   --dialogo-color-titulo: var(--hg-sem-color-texto-1);
   --dialogo-titulo-font-size: var(--hg-sys-font-size-3);
   --dialogo-titulo-font-weight: var(--hg-sys-font-weight-semibold);
-  --dialogo-titulo-interlineado: var(--hg-sys-interlineado-1); // 1.25
+  --dialogo-titulo-interlineado: var(--hg-sys-interlineado-1);
   --dialogo-titulo-margin: var(--hg-sys-margin-0);
 
   padding: var(--dialogo-padding);

@@ -2,8 +2,8 @@
 @use "../s01_utilities" as *;
 
 .l-columns {
-  --columns-width-0: var(--hg-sys-width-0); // 0px
-  --columns-primera-width: var(--hg-sys-width-12); // 240px
+  --columns-width-0: var(--hg-sys-width-0);
+  --columns-primera-width: var(--hg-sys-width-12);
 
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));

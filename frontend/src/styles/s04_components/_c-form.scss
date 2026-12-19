@@ -1,5 +1,4 @@
 .c-form {
-  // Tokens de diseño
   --form-color-etiqueta: var(--hg-sem-color-texto-2);
   --form-color-error: var(--hg-sem-color-peligroso-4);
   --form-max-width: var(--hg-sys-width-13);
@@ -8,7 +7,6 @@
   --form-etiqueta-font-weight: var(--hg-sys-font-weight-medium);
   --form-error-font-size: var(--hg-sys-font-size-1);
 
-  // Estado privado
   --form-privateState-max-width: var(--form-max-width);
 
   max-width: var(--form-privateState-max-width);

@@ -1,20 +1,17 @@
 // Un botón con aspecto de enlace, en verde. Los nombres de las tablas usan c-enlace--dato: son datos y no llevan marca.
 .c-enlace {
-  // Tokens de diseño
   --enlace-color-normal: var(--hg-sem-color-principal-5);
   --enlace-color-hover: var(--hg-sem-color-principal-2);
   --enlace-color-foco: var(--hg-sem-color-principal-6);
-  --enlace-padding-0: var(--hg-sys-padding-0); // 0px
-  --enlace-width-1: var(--hg-sys-width-1); // 1px
-  --enlace-width-2: var(--hg-sys-width-2); // 2px
-  --enlace-border-radius-1: var(--hg-sys-border-radius-1); // 4px
+  --enlace-padding-0: var(--hg-sys-padding-0);
+  --enlace-width-1: var(--hg-sys-width-1);
+  --enlace-width-2: var(--hg-sys-width-2);
+  --enlace-border-radius-1: var(--hg-sys-border-radius-1);
   --enlace-font-weight-semibold: var(--hg-sys-font-weight-semibold);
   --enlace-duracion: var(--hg-sys-duracion-1);
 
-  // Estado privado: cambia al pasar el ratón por encima
   --enlace-privateState-color: var(--enlace-color-normal);
 
-  // Propiedades CSS
   padding: var(--enlace-padding-0);
   border: none;
   background: none;

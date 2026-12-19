@@ -1,5 +1,4 @@
 .c-input {
-  // Tokens de diseño
   --input-color-fondo: var(--hg-sem-color-fondo-9);
   --input-color-fondo-desactivado: var(--hg-sem-color-fondo-3);
   --input-color-texto: var(--hg-sem-color-texto-1);
@@ -18,7 +17,6 @@
   --input-border-radius: var(--hg-sys-border-radius-2);
   --input-duracion: var(--hg-sys-duracion-1);
 
-  // Estado privado
   --input-privateState-border-color: var(--input-color-borde-normal);
   --input-privateState-background-color: var(--input-color-fondo);
   --input-privateState-border-color-hover: var(--input-color-borde-hover);

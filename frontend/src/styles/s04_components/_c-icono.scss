@@ -1,11 +1,9 @@
 .c-icono {
-  // Tokens de diseño
   --icono-size-s: var(--hg-sys-width-4);
   --icono-size-m: var(--hg-sys-width-5);
-  --icono-size-l: var(--hg-sys-width-6); // 24px
-  --icono-trazo-1: var(--hg-sys-trazo-1); // 1.75
+  --icono-size-l: var(--hg-sys-width-6);
+  --icono-trazo-1: var(--hg-sys-trazo-1);
 
-  // Estado privado
   --icono-privateState-size: var(--icono-size-m);
 
   width: var(--icono-privateState-size);

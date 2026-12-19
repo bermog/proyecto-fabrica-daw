@@ -1,7 +1,6 @@
 // El panel de mensajes de un formulario: una lista con un icono por tipo y una × que la vacía.
 // El color del panel es el del mensaje más grave.
 .c-mensajes {
-  // Tokens de diseño
   --mensajes-color-fondo-info: var(--hg-sem-color-principal-9);
   --mensajes-color-borde-info: var(--hg-sem-color-principal-7);
   --mensajes-color-texto-info: var(--hg-sem-color-principal-3);
@@ -17,7 +16,6 @@
   --mensajes-font-size: var(--hg-sys-font-size-2);
   --mensajes-interlineado: var(--hg-sys-interlineado-2);
 
-  // Estado privado: cambia con el tipo
   --mensajes-privateState-color-fondo: var(--mensajes-color-fondo-info);
   --mensajes-privateState-color-borde: var(--mensajes-color-borde-info);
   --mensajes-privateState-color-texto: var(--mensajes-color-texto-info);

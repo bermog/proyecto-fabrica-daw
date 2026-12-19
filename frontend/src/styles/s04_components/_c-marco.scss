@@ -1,8 +1,7 @@
 // Un marco: un iframe sin borde que ocupa el cuerpo de la pantalla.
 // Solo se usa en la sección temporal de la guía de estilos.
 .c-marco {
-  // Tokens de diseño
-  --marco-border-width: var(--hg-sys-width-0); // 0px
+  --marco-border-width: var(--hg-sys-width-0);
   --marco-resta-alto: calc(var(--hg-sys-width-10) + 2 * var(--hg-sys-padding-5)); // cabecera y hueco del cuerpo
 
   display: block;

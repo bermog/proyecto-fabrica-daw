@@ -5,7 +5,6 @@
 // Decisión del proyecto: sin menú responsive (si algún día se quiere, se añadiría
 // un modificador dinámico con el ancho de la ventana, no un media query aquí).
 .l-app {
-  // Tokens de diseño
   --app-cabecera-height: var(--hg-sys-width-10);
   --app-lateral-width: var(--hg-sys-width-12);
   --app-cuerpo-padding-estrecho: var(--hg-sys-padding-3);
@@ -13,7 +12,6 @@
   --app-cabecera-top: var(--hg-sys-margin-0);
   --app-cuerpo-min-width: var(--hg-sys-width-0);
 
-  // Estado privado: lo único que cambia con el ancho es el hueco del cuerpo
   --app-privateState-cuerpo-padding: var(--app-cuerpo-padding-estrecho);
 
   display: grid;

@@ -1,5 +1,4 @@
 .c-tabla {
-  // Tokens de diseño
   --tabla-color-texto: var(--hg-sem-color-texto-1);
   --tabla-color-cabecera: var(--hg-sem-color-texto-4);
   --tabla-color-separador: var(--hg-sem-color-texto-8);
@@ -15,8 +14,8 @@
   --tabla-border-width: var(--hg-sys-width-1);
   --tabla-duracion: var(--hg-sys-duracion-1);
   --tabla-cursor-fila: pointer;
-  --tabla-orden-padding: var(--hg-sys-padding-0); // 0px
-  --tabla-orden-outline-width: var(--hg-sys-width-2); // 2px
+  --tabla-orden-padding: var(--hg-sys-padding-0);
+  --tabla-orden-outline-width: var(--hg-sys-width-2);
   --tabla-orden-color-foco: var(--hg-sem-color-principal-6);
 
   width: 100%;
@@ -25,7 +24,6 @@
   color: var(--tabla-color-texto);
 
   &__fila {
-    // Estado privado
     --tabla-privateState-fila-background-color: transparent;
     --tabla-privateState-fila-visibility: visible;
     --tabla-privateState-fila-cursor: auto;
@@ -50,7 +48,6 @@
   }
 
   &__celda {
-    // Estado privado
     --tabla-privateState-celda-color: var(--tabla-color-texto);
     --tabla-privateState-celda-font-size: var(--tabla-font-size);
     --tabla-privateState-celda-font-weight: var(--tabla-celda-font-weight);

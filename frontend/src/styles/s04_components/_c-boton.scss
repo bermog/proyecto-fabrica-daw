@@ -1,5 +1,4 @@
 .c-boton {
-  // Tokens de diseño
   --boton-color-normal: var(--hg-sem-color-principal-5);
   --boton-color-normal-hover: var(--hg-sem-color-principal-4);
   --boton-color-alternativa: var(--hg-sem-color-alternativo-5);
@@ -22,10 +21,10 @@
   --boton-padding-vertical-m: var(--hg-sys-padding-2);
   --boton-padding-horizontal-m: var(--hg-sys-padding-3);
   --boton-min-height-m: var(--hg-sys-width-8);
-  --boton-lado-icono: var(--hg-sys-width-7); // 32px, el lado de un botón de solo icono
-  --boton-padding-0: var(--hg-sys-padding-0); // 0px
+  --boton-lado-icono: var(--hg-sys-width-7); // El lado de un botón de solo icono
+  --boton-padding-0: var(--hg-sys-padding-0);
   --boton-border-width: var(--hg-sys-width-1);
-  --boton-border-radius: var(--hg-sys-border-radius-2); // 6px
+  --boton-border-radius: var(--hg-sys-border-radius-2);
   --boton-outline-width: var(--hg-sys-width-2);
   --boton-sombra-primaria: var(--hg-sys-sombra-1);
   --boton-opacidad: var(--hg-sys-opacidad-2);
@@ -33,7 +32,6 @@
   --boton-interlineado: var(--hg-sys-interlineado-1);
   --boton-duracion: var(--hg-sys-duracion-1);
 
-  // Estado privado
   --boton-privateState-color: var(--boton-color-normal);
   --boton-privateState-color-hover: var(--boton-color-normal-hover);
   --boton-privateState-background-color: var(--boton-privateState-color);

@@ -3,14 +3,13 @@
 // Lleva un borde fino y la sombra del nivel 2 (la de las tarjetas).
 // Ocupa el ancho disponible hasta un máximo y queda a la izquierda.
 .c-tarjeta {
-  // Tokens de diseño
   --tarjeta-color-fondo: var(--hg-sem-color-fondo-9);
-  --tarjeta-border-radius: var(--hg-sys-border-radius-4); // 12px, como la ventana
+  --tarjeta-border-radius: var(--hg-sys-border-radius-4); // Como la ventana
   --tarjeta-color-borde: var(--hg-sem-color-texto-8);
   --tarjeta-border-width: var(--hg-sys-width-1);
   --tarjeta-padding: var(--hg-sys-padding-4);
   --tarjeta-sombra: var(--hg-sys-sombra-2);
-  --tarjeta-max-width: var(--hg-sys-width-16); // 720px
+  --tarjeta-max-width: var(--hg-sys-width-16);
 
   width: 100%;
   max-width: var(--tarjeta-max-width);

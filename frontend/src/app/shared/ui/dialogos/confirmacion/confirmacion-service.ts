@@ -12,12 +12,13 @@ export class ConfirmacionService {
     return this.dialog.open<Confirmacion, DatosConfirmacion, boolean>(Confirmacion, { data: datos, role: 'alertdialog' }).afterClosed();
   }
 
-  // true si se confirma perder lo escrito y no guardado.
-  confirmarRestablecer(): Observable<boolean | undefined> {
+  // true si se confirma deshacer los cambios y volver a lo último guardado.
+  confirmarDeshacerCambios(): Observable<boolean | undefined> {
     return this.confirmar({
-      titulo: '¿Restablecer el formulario?',
-      mensaje: 'Se perderá lo que has escrito y no has guardado.',
-      textoBoton: 'Restablecer',
+      titulo: '¿Deshacer los cambios?',
+      mensaje: 'Volverás a lo último que guardaste.',
+      textoBoton: 'Deshacer cambios',
+      textoBotonSecundario: 'Seguir editando',
     });
   }
 
@@ -27,6 +28,7 @@ export class ConfirmacionService {
       titulo: '¿Descartar los cambios?',
       mensaje: 'Se perderán los cambios que no has guardado.',
       textoBoton: 'Descartar',
+      textoBotonSecundario: 'Seguir editando',
     });
   }
 }

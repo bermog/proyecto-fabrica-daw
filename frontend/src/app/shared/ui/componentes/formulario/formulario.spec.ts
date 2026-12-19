@@ -12,7 +12,7 @@ describe('Formulario', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Formulario],
-      providers: [{ provide: ConfirmacionService, useValue: { confirmarRestablecer: () => of(true) } }],
+      providers: [{ provide: ConfirmacionService, useValue: { confirmarDeshacerCambios: () => of(true) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent<Formulario>(Formulario);
@@ -74,14 +74,14 @@ describe('Formulario (cambios, lista, mensajes e id)', () => {
   const guardar = (fixture: ComponentFixture<Formulario>) =>
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type=submit]')!;
 
-  const confirmarRestablecer = vi.fn(() => of<boolean | undefined>(true));
+  const confirmarDeshacerCambios = vi.fn(() => of<boolean | undefined>(true));
 
   beforeEach(() => {
-    confirmarRestablecer.mockClear();
-    confirmarRestablecer.mockReturnValue(of(true));
+    confirmarDeshacerCambios.mockClear();
+    confirmarDeshacerCambios.mockReturnValue(of(true));
     TestBed.configureTestingModule({
       imports: [Formulario],
-      providers: [{ provide: ConfirmacionService, useValue: { confirmarRestablecer } }],
+      providers: [{ provide: ConfirmacionService, useValue: { confirmarDeshacerCambios } }],
     });
   });
 
@@ -207,10 +207,10 @@ describe('Formulario (cambios, lista, mensajes e id)', () => {
     });
   });
 
-  describe('mensajes y restablecer', () => {
-    const botonRestablecer = (fixture: ComponentFixture<Formulario>) =>
+  describe('mensajes y deshacer cambios', () => {
+    const botonDeshacerCambios = (fixture: ComponentFixture<Formulario>) =>
       Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(
-        (b) => b.textContent?.trim() === 'Restablecer',
+        (b) => b.textContent?.trim() === 'Deshacer cambios',
       )!;
 
     it('con errores en los campos, el panel los lista, y al corregirlos y guardar se vacía', async () => {
@@ -231,23 +231,23 @@ describe('Formulario (cambios, lista, mensajes e id)', () => {
       expect(html.querySelector('.c-mensajes')).toBeNull();
     });
 
-    it('«Restablecer» está apagado sin cambios', async () => {
+    it('«Deshacer cambios» está apagado sin cambios', async () => {
       const fixture = await crear([texto()]);
-      expect(botonRestablecer(fixture).disabled).toBe(true);
+      expect(botonDeshacerCambios(fixture).disabled).toBe(true);
     });
 
-    it('«Restablecer» pregunta antes y, si se cancela, no toca nada', async () => {
+    it('«Deshacer cambios» pregunta antes y, si se cancela, no toca nada', async () => {
       const fixture = await crear([texto()]);
       await escribir(fixture, 'Luis');
-      confirmarRestablecer.mockReturnValue(of(false));
-      botonRestablecer(fixture).click();
+      confirmarDeshacerCambios.mockReturnValue(of(false));
+      botonDeshacerCambios(fixture).click();
       await fixture.whenStable();
-      expect(confirmarRestablecer).toHaveBeenCalledTimes(1);
+      expect(confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
       expect((fixture.nativeElement as HTMLElement).querySelector('input')!.value).toBe('Luis');
       expect(fixture.componentInstance.hayCambios()).toBe(true);
     });
 
-    it('«Restablecer» vuelve a lo guardado y limpia errores y mensajes', async () => {
+    it('«Deshacer cambios» vuelve a lo guardado y limpia errores y mensajes', async () => {
       const fixture = await crear([texto()]);
       const html: HTMLElement = fixture.nativeElement;
       await escribir(fixture, '');
@@ -255,9 +255,9 @@ describe('Formulario (cambios, lista, mensajes e id)', () => {
       await fixture.whenStable();
       expect(html.querySelector('.c-mensajes')).not.toBeNull();
 
-      botonRestablecer(fixture).click();
+      botonDeshacerCambios(fixture).click();
       await fixture.whenStable();
-      expect(confirmarRestablecer).toHaveBeenCalledTimes(1);
+      expect(confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
       expect(html.querySelector('input')!.value).toBe('Ana');
       expect(html.querySelector('.c-mensajes')).toBeNull();
       expect(html.querySelector('.c-input--estado-error')).toBeNull();
@@ -265,22 +265,61 @@ describe('Formulario (cambios, lista, mensajes e id)', () => {
       expect(fixture.componentInstance.hayCambios()).toBe(false);
     });
 
-    it('en un formulario nuevo, «Restablecer» deja los campos vacíos', async () => {
+    it('en un formulario nuevo, «Deshacer cambios» deja los campos vacíos', async () => {
       const fixture = await crear([texto('')]);
       await escribir(fixture, 'Luis');
-      botonRestablecer(fixture).click();
+      botonDeshacerCambios(fixture).click();
       await fixture.whenStable();
       expect((fixture.nativeElement as HTMLElement).querySelector('input')!.value).toBe('');
     });
 
-    it('después de marcar un guardado, restablecer vuelve a ese valor', async () => {
+    it('después de marcar un guardado, deshacer cambios vuelve a ese valor', async () => {
       const fixture = await crear([texto()]);
       await escribir(fixture, 'Luis');
       fixture.componentInstance.confirmarGuardado();
       await escribir(fixture, 'Eva');
-      botonRestablecer(fixture).click();
+      botonDeshacerCambios(fixture).click();
       await fixture.whenStable();
       expect((fixture.nativeElement as HTMLElement).querySelector('input')!.value).toBe('Luis');
+    });
+
+    describe('con textoSecundario', () => {
+      const crearConTexto = async () => {
+        const fixture = await crear([texto()]);
+        fixture.componentRef.setInput('textoSecundario', 'Cancelar');
+        await fixture.whenStable();
+        return fixture;
+      };
+      const botones = (fixture: ComponentFixture<Formulario>) =>
+        Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'));
+      const botonCancelar = (fixture: ComponentFixture<Formulario>) =>
+        botones(fixture).find((b) => b.textContent?.trim() === 'Cancelar')!;
+
+      it('el botón se llama «Cancelar» y no hay «Deshacer cambios»', async () => {
+        const fixture = await crearConTexto();
+        expect(botonCancelar(fixture)).toBeTruthy();
+        expect(botonCancelar(fixture).type).toBe('button');
+        expect(botones(fixture).some((b) => b.textContent?.trim() === 'Deshacer cambios')).toBe(false);
+      });
+
+      it('está encendido con cambios y sin ellos', async () => {
+        const fixture = await crearConTexto();
+        expect(botonCancelar(fixture).disabled).toBe(false);
+        await escribir(fixture, 'Luis');
+        expect(botonCancelar(fixture).disabled).toBe(false);
+      });
+
+      it('al pulsarlo emite cancelar una vez, no pregunta y no toca los campos', async () => {
+        const fixture = await crearConTexto();
+        await escribir(fixture, 'Luis');
+        let emisiones = 0;
+        fixture.componentInstance.cancelar.subscribe(() => emisiones++);
+        botonCancelar(fixture).click();
+        await fixture.whenStable();
+        expect(emisiones).toBe(1);
+        expect(confirmarDeshacerCambios).not.toHaveBeenCalled();
+        expect((fixture.nativeElement as HTMLElement).querySelector('input')!.value).toBe('Luis');
+      });
     });
   });
 

@@ -105,7 +105,7 @@ No hay un diálogo de alta aparte: «Añadir …» abre el mismo diálogo de edi
 - El diálogo de un municipio se queda abierto al guardar, igual que los de comunidad y provincia, para que se vea la confirmación en el panel; no tiene lista debajo, así que solo caben los campos y los botones. Quien lo abrió vuelve a pedir su lista al cerrarse.
 - El código es opcional al crear y obligatorio al editar. Un alta sin código no lo envía, y lo genera la API según [Territorios](../domain/territorios.md). Si un registro recién creado se vacía de código, la API lo rechaza y el motivo sale en el panel.
 - `hg-dialogo-edicion` decide entre `crear` y `editar` por si tiene `id`, y escribe los textos y los mensajes. El diálogo de cada entidad solo dice sus campos, sus datos y cómo llama a su API.
-- «Restablecer» devuelve los campos a los últimos valores guardados (en nuevo, a vacío) sin cerrar el diálogo, y antes pregunta «¿Restablecer el formulario?» con `ConfirmacionService.restablecer()`. Es otra pregunta que la de cerrar con cambios, porque al crear no hay nada guardado que «descartar».
+- El botón secundario depende de si hay registro. Al crear es «Cancelar», siempre encendido, y cierra por el mismo camino que la × (ADR-18 de [las decisiones](ADR.md)). Al editar es «Deshacer cambios»: devuelve los campos a los últimos valores guardados sin cerrar el diálogo, y antes pregunta «¿Deshacer los cambios?» con «Seguir editando» y «Deshacer cambios», con `ConfirmacionService.confirmarDeshacerCambios()`. Es otra pregunta que la de cerrar con cambios, porque esa cierra. Al guardar en el alta, la etiqueta pasa sola de «Cancelar» a «Deshacer cambios».
 
 ### Diálogos de edición
 
@@ -129,12 +129,12 @@ Los 3 diálogos ponen **Código y Nombre** en la primera fila (1 + 4 columnas), 
 
 ### Cerrar con cambios sin guardar
 
-Hay 2 formas de cerrar un diálogo de edición:
+Hay 2 caminos para cerrar un diálogo de edición:
 
 - Desde el código, como tras borrar: `MatDialogRef.close(valor)`, que cierra sin preguntar.
-- Desde el usuario: la ×, pulsar fuera y Escape. `hg-dialogo-edicion` pone `disableClose` a `true`, para que Material no cierre solo, y hace que los 3 llamen a un solo método, `cerrarDesdeUsuario()`: la × por el `output` `cerrar` de `hg-dialogo`, y el clic fuera y Escape por `backdropClick()` y `keydownEvents()` del `MatDialogRef`.
+- Desde el usuario: «Cancelar» (solo al crear), la ×, pulsar fuera y Escape. `hg-dialogo-edicion` pone `disableClose` a `true`, para que Material no cierre solo, y hace que las 4 llamen a un solo método, `intentarCerrar()`: «Cancelar» por el `output` `cancelar` de `hg-formulario`, la × por el `output` `cerrar` de `hg-dialogo`, y el clic fuera y Escape por `backdropClick()` y `keydownEvents()` del `MatDialogRef`.
 
-`cerrarDesdeUsuario()` se lee en orden: sin cambios sin guardar, cierra. Con cambios, pregunta con `ConfirmacionService.descartarCambios()` («¿Descartar los cambios?», con «Cancelar» y «Descartar») y cierra solo si se confirma. Una bandera `preguntando` evita abrir una segunda pregunta si se pulsa Escape o se hace clic fuera mientras hay una abierta.
+`intentarCerrar()` se lee en orden: sin cambios sin guardar, cierra. Con cambios, pregunta con `ConfirmacionService.confirmarDescartarCambios()` («¿Descartar los cambios?», con «Seguir editando» y «Descartar») y cierra solo si se confirma. La pregunta no lleva un botón «Cancelar», porque se abre justo después de pulsar uno. Una bandera `preguntando` evita abrir una segunda pregunta si se pulsa «Cancelar», Escape o se hace clic fuera mientras hay una abierta.
 
 ## Carga y errores
 

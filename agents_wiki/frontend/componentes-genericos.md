@@ -33,7 +33,7 @@ Un botón es un `<button hgBoton>` con las clases del bloque `c-boton` (sin la b
 - Al pasar el ratón, el secundario, transparente y con borde, gana un fondo gris verdoso claro y el terciario se subraya, sin fondo, porque `c-boton--ras-izquierda` quita el relleno izquierdo y un fondo quedaría pegado al texto. Un botón terciario de solo icono no tiene texto que subrayar y casi no cambia.
 - El botón tiene esquina de 6 px y 4 estados: reposo, hover, foco y apagado. No tiene estado `:active` propio: al pulsar el ratón ya está encima y se ve el hover.
 - El host pone `type="button"` por defecto; el botón que envía un formulario lleva `tipo="submit"`.
-- Un botón de solo icono lleva `aria-label` y `title` escritos a mano, y dentro `<hg-icono class="c-icono" nombre="close" />`. El tamaño del icono sale de `c-icono` y su color, del texto del botón.
+- Un botón de solo icono lleva `aria-label` y `title` escritos a mano, y dentro `<hg-icono class="c-icono" nombre="close" />`. En vez de `c-boton--size-m` lleva `c-boton--size-icono`, un cuadrado de 32 px sin relleno (la × de los diálogos). El tamaño del icono sale de `c-icono` y su color, del texto del botón.
 - Apagado es el atributo nativo, `[disabled]="true"`.
 - Angular fusiona las clases del host (`c-boton` y las `l-flex` que colocan el icono y el texto en fila) con las que escribe quien lo usa, también las que cambian después con `[class.x]`. Las `c-boton*` dan el aspecto y las `l-*` colocan el botón, todas en el mismo `<button>`. Si se olvida importar `Boton`, sale un `<button>` sin estilos y sin error.
 - Para cerrar un diálogo desde un botón, el `(click)` llama a `ref.close(valor)` del `MatDialogRef`, que cierra sin preguntar. La × de `hg-dialogo` no cierra: emite `cerrar`, y el diálogo de edición lo atiende preguntando si hay cambios sin guardar.
@@ -69,7 +69,7 @@ En un listado por páginas, `filasMinimas` dice cuántas filas tiene una página
 
 ## Formularios
 
-`hg-formulario` pone los campos, sus errores, el panel de mensajes y los botones, y es la base de la creación y de la edición. Los campos van en una rejilla `l-columns` de 5 columnas en la que la primera es ancha, de 240 px (`l-columns--5-primera-ancha`), para que lo de la columna 1 y lo de las columnas 2 a 5 queden alineados en todos los diálogos (1 columna en una pantalla estrecha, por debajo del punto de corte `tablet`) con 16 px de hueco, el panel de mensajes encima de los botones y los botones en una fila `l-extremo`, según ADR-09. Los botones son «Restablecer» (secundario) y «Guardar» (primario), apagados los dos mientras no hay cambios, y un hueco `hgFormularioAccionIzquierda` a la izquierda del todo. El otro hueco, `hgFormularioDatos`, va dentro de la rejilla. Lo usa `hg-dialogo-edicion`.
+`hg-formulario` pone los campos, sus errores, el panel de mensajes y los botones, y es la base de la creación y de la edición. Los campos van en una rejilla `l-columns` de 5 columnas en la que la primera es ancha, de 240 px (`l-columns--5-primera-ancha`), para que lo de la columna 1 y lo de las columnas 2 a 5 queden alineados en todos los diálogos (1 columna en una pantalla estrecha, por debajo del punto de corte `tablet`) con 16 px de hueco, el panel de mensajes encima de los botones y los botones en una fila `l-extremo`, según ADR-09. Los botones son «Deshacer cambios» (secundario) y «Guardar» (primario), apagados los dos mientras no hay cambios, y un hueco `hgFormularioAccionIzquierda` a la izquierda del todo. «Deshacer cambios» pregunta «¿Deshacer los cambios?» con `ConfirmacionService.confirmarDeshacerCambios()` y vuelve a lo guardado sin cerrar. Con el input `textoSecundario`, el botón secundario lleva ese texto en vez de «Deshacer cambios», siempre está encendido y solo emite el output `cancelar`, sin preguntar ni tocar los campos; quien lo usa decide qué hacer. El otro hueco, `hgFormularioDatos`, va dentro de la rejilla. Lo usa `hg-dialogo-edicion`.
 
 Cada campo ocupa 1 columna, y `columnas`, de 1 a 5, lo cambia. Los campos se pintan en este orden:
 
@@ -80,7 +80,7 @@ Cada campo ocupa 1 columna, y `columnas`, de 1 a 5, lo cambia. Los campos se pin
 
 Dónde va cada campo y cada dato en los diálogos de territorio está en [Arquitectura del frontend](architecture.md#colocación-de-los-campos-en-los-diálogos-de-territorio).
 
-`hayCambios` compara los valores de los campos con los últimos guardados, no con si se ha tocado el campo, así que volver a escribir el valor original apaga «Guardar». Quien recibe el resultado de guardar llama a `cargarGuardado(valores)`, que pone en los campos lo que devuelve la API, o a `confirmarGuardado()`, y los valores de ahora pasan a ser los guardados. `restablecer()` es el camino de vuelta: restaura los guardados en el `FormRecord`, pone `intentado` a `false` y vacía `mensajes`.
+`hayCambios` compara los valores de los campos con los últimos guardados, no con si se ha tocado el campo, así que volver a escribir el valor original apaga «Guardar». Quien recibe el resultado de guardar llama a `cargarGuardado(valores)`, que pone en los campos lo que devuelve la API, o a `confirmarGuardado()`, y los valores de ahora pasan a ser los guardados. `deshacerCambios()` es el camino de vuelta (en un formulario nuevo, a vacío): restaura los guardados en el `FormRecord`, pone `intentado` a `false` y vacía `mensajes`.
 
 Las etiquetas (`c-form__etiqueta`, también las de `hg-dato`) van en mayúsculas, con el tamaño y el espaciado de letra de las cabeceras de la tabla: `text-transform: uppercase` en el estilo, y el texto en el HTML se escribe normal («Código»).
 
@@ -100,7 +100,7 @@ Los campos que se repiten entre pantallas se escriben una vez, como [campos-form
 `hg-mensajes` es el panel de avisos de un formulario. `[(mensajes)]` es una lista de `MensajeVista { campo: string | null, mensaje, tipo: 'info' | 'warning' | 'error' }`, un tipo que `shared/ui` define porque no puede importar de `api/` y que es igual al del contrato.
 
 - Sin mensajes no pinta nada ni ocupa sitio (`@if (mensajes().length)`).
-- Es un panel suave con un listado, un icono por tipo y la × que vacía la lista. El panel toma el color del mensaje más grave. No desaparece solo: lo quita la ×, un guardado correcto o «Restablecer».
+- Es un panel suave con un listado, un icono por tipo y la × que vacía la lista. El panel toma el color del mensaje más grave. No desaparece solo: lo quita la ×, un guardado correcto o «Deshacer cambios».
 - `campo` es el campo al que se refiere, o `null` si es del formulario entero. `hg-formulario` lo lleva debajo de los campos, así que ninguna pantalla se acuerda de ponerlo: el padre rellena `mensajes()` con `mensajesDeError()`, según [Arquitectura del frontend](architecture.md#carga-y-errores), o con los suyos propios, como la confirmación de que se ha guardado, que escribe `hg-dialogo-edicion`.
 
 ## Dato de solo lectura
@@ -109,7 +109,7 @@ Los campos que se repiten entre pantallas se escriben una vez, como [campos-form
 
 ## Diálogos de edición
 
-`hg-dialogo-edicion` es la base de los diálogos en los que se edita y se borra algo, según [ADR-06](ADR.md) y [Arquitectura del frontend](architecture.md#diálogos-de-edición). Se usa dentro de la plantilla del diálogo de cada entidad y pone `hg-dialogo`, `hg-formulario` en modo `edicion` y «Borrar».
+`hg-dialogo-edicion` es la base de los diálogos en los que se edita y se borra algo, según [ADR-06](ADR.md) y [Arquitectura del frontend](architecture.md#diálogos-de-edición). Se usa dentro de la plantilla del diálogo de cada entidad y pone `hg-dialogo`, `hg-formulario` y «Borrar».
 
 - `entidad` dice qué se edita: su `nombre` en singular («comunidad autónoma») y si es `femenina`. Con eso el diálogo escribe el título, «Borrar comunidad autónoma», la confirmación del borrado y los mensajes del panel, con el artículo y el participio que tocan. Cada diálogo de entidad solo dice sus campos, sus datos y cómo llama a la API.
 - `[(id)]` es el `id` del registro. Sin él el registro es nuevo: «Guardar» llama a `crear` y «Borrar» está apagado. Con él, «Guardar» llama a `editar(id, valores)`. `crear` y `editar` reciben los valores del formulario y devuelven la petición, con el objeto que devuelve la API (`id`, `codigo` y `nombre`), y `borrar(id)` devuelve la del borrado. Quien usa el diálogo guarda el `id` en una señal y la enlaza, porque la necesita para pedir lo que contiene el registro.
@@ -117,16 +117,17 @@ Los campos que se repiten entre pantallas se escriben una vez, como [campos-form
 - El título es solo texto y dice qué es el registro («Comunidad autónoma», «Provincia», «Municipio»), no su nombre, que es un campo del formulario; y el nombre es un campo del formulario, como el código: todo lo que se escribe es una caja.
 - Lo que se escribe dentro de la etiqueta, como la tabla de lo que contiene con su título y su botón de alta, sale debajo de los botones, fuera del formulario. Si no se escribe nada, como en el municipio, ese sitio no se pinta y no deja un hueco (`l-flex__area--oculto-vacio`). El título de la lista y su singular los escribe cada diálogo.
 - Al guardar bien, el diálogo sigue abierto, «Guardar» se apaga y el `id` que devuelve la API pasa a `[(id)]`. El panel de mensajes confirma con un mensaje de info que escribe el propio diálogo: al crear, con el registro guardado (Se ha guardado la comunidad autónoma «20 - Nueva»., con el texto de `claveGuardado()`: «código - nombre»); al editar (La comunidad autónoma ha sido actualizada.). Si falla, sale el motivo en el panel de mensajes y no se pierde lo escrito.
-- «Borrar» lleva lo que se borra (`Borrar` y el nombre de la entidad, por ejemplo «Borrar comunidad autónoma»). Va a la izquierda y «Restablecer» y «Guardar» a la derecha, en la misma fila, bajo los campos. Pide confirmación con el nombre guardado más reciente y, si va bien, cierra el diálogo con `true`. Si falla, sale el motivo en el panel y sigue abierto.
-- La ×, pulsar fuera y Escape cierran sin cambios y, con cambios sin guardar, preguntan «¿Descartar los cambios?», según [Arquitectura del frontend](architecture.md#cerrar-con-cambios-sin-guardar). Cerrar tras borrar no pregunta.
+- «Borrar» lleva lo que se borra (`Borrar` y el nombre de la entidad, por ejemplo «Borrar comunidad autónoma»). Va a la izquierda y el botón secundario y «Guardar» a la derecha, en la misma fila, bajo los campos. El secundario es «Cancelar» al crear y «Deshacer cambios» al editar (ADR-18 de [las decisiones](ADR.md)): `hg-dialogo-edicion` pasa `textoSecundario` al formulario solo mientras no hay `id`, y su `cancelar` llama al mismo método que la ×, así que al guardar en el alta la etiqueta pasa sola de «Cancelar» a «Deshacer cambios». «Cancelar» está siempre encendido; «Deshacer cambios» y «Guardar» se apagan mientras no hay cambios. Pide confirmación con el nombre guardado más reciente y, si va bien, cierra el diálogo con `true`. Si falla, sale el motivo en el panel y sigue abierto.
+- «Cancelar» (al crear), la ×, pulsar fuera y Escape cierran sin cambios y, con cambios sin guardar, preguntan «¿Descartar los cambios?» con «Seguir editando» y «Descartar», según [Arquitectura del frontend](architecture.md#cerrar-con-cambios-sin-guardar). Cerrar tras borrar no pregunta.
 
 ### Distribución
 
-El diálogo de edición va en 1 columna, de arriba abajo, con el título, los campos, los botones y la lista, sin líneas entre ellos (ADR-10 de [las decisiones](ADR.md)). Todo el diálogo va sobre blanco; la lista va en su zona (`c-dialogo__zona`), que llega hasta los bordes de la ventana (`l-sangrado`). Los grupos se distinguen por el espacio, que es mayor entre grupos que dentro de cada uno:
+El diálogo de edición va en 1 columna, de arriba abajo, con el título, los campos, los botones y la lista, sin líneas entre ellos (ADR-10 de [las decisiones](ADR.md)). Todo el diálogo va sobre blanco; la lista va en su zona (`c-dialogo__zona`), que llega hasta los bordes de la ventana (`l-sangrado`). La cabecera es compacta: el título mide 16 px y la × es un cuadrado de 32 px, así que mide 32 px de alto. Los grupos se distinguen por el espacio, que es mayor entre grupos que dentro de cada uno:
 
 | Entre | Hueco |
 |-------|-------|
-| El título, los campos, el panel de mensajes y los botones | 24 px |
+| La cabecera (el título y la ×) y los campos | 16 px |
+| Los campos, el panel de mensajes y los botones | 24 px |
 | Los botones y la zona de la lista, y dentro de él hasta su título | 24 px |
 | El título de la lista, la tabla y el paginador | 16 px |
 | Una etiqueta y su campo | 4 px |

@@ -42,7 +42,11 @@
       <ng-content select="[hgFormularioAccionIzquierda]" />
     </div>
     <div class="l-extremo__area-derecha l-flex l-flex--align-items-center l-flex--gap-3">
-      <button hgBoton class="c-boton--size-m c-boton--importancia-secundaria" [disabled]="!hayCambios()" (click)="confirmarYRestablecer()">Restablecer</button>
+      @if (textoSecundario(); as texto) {
+        <button hgBoton class="c-boton--size-m c-boton--importancia-secundaria" (click)="cancelar.emit()">{{ texto }}</button>
+      } @else {
+        <button hgBoton class="c-boton--size-m c-boton--importancia-secundaria" [disabled]="!hayCambios()" (click)="confirmarYDeshacerCambios()">Deshacer cambios</button>
+      }
       <button hgBoton tipo="submit" class="c-boton--size-m c-boton--importancia-primaria" [disabled]="!hayCambios()">Guardar</button>
     </div>
   </div>

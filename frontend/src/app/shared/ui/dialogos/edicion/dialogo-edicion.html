@@ -1,12 +1,12 @@
 <hg-dialogo class="l-flex__area l-flex__area--grow1" [titulo]="titulo()" (cerrar)="intentarCerrar()">
   <div class="l-flex l-flex--direction-column l-flex--gap-4 l-flex__area l-flex__area--grow1">
-    <hg-formulario [(mensajes)]="mensajes" [campos]="campos()" (guardar)="guardarRegistro($event)">
+    <hg-formulario [(mensajes)]="mensajes" [campos]="campos()" [textoSecundario]="textoSecundario()" (cancelar)="intentarCerrar()" (guardar)="guardarRegistro($event)">
       <div hgFormularioDatos class="l-contents">
         @for (dato of datos(); track dato.etiqueta) {
           <hg-dato class="l-columns__area" [class]="dato.columnas ? 'l-columns__area--span' + dato.columnas + '@tablet' : ''" [etiqueta]="dato.etiqueta" [valor]="dato.valor()" />
         }
       </div>
-      <!-- «Borrar» a la izquierda; «Restablecer» y «Guardar» a la derecha, bajo los campos -->
+      <!-- «Borrar» a la izquierda; «Cancelar» (al crear) o «Deshacer cambios» (al editar) y «Guardar» a la derecha, bajo los campos -->
       <button hgBoton hgFormularioAccionIzquierda class="c-boton--size-m c-boton--importancia-terciaria c-boton--funcion-peligrosa c-boton--ras-izquierda" [disabled]="id() === undefined" (click)="borrarRegistro()">
         {{ textoBorrar() }}
       </button>

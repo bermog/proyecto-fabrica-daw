@@ -7,6 +7,7 @@ export interface DatosConfirmacion {
   titulo: string;
   mensaje: string;
   textoBoton: string;
+  textoBotonSecundario?: string;
 }
 
 @Component({

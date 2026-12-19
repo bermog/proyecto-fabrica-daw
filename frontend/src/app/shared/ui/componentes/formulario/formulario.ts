@@ -42,8 +42,9 @@ export interface CampoFormulario {
 }
 
 // Formulario de campos de texto y listas para poner dentro de un diálogo: los campos en una rejilla de 5
-// columnas, el panel de mensajes (hg-mensajes) y los botones «Restablecer» y «Guardar», apagados
-// mientras no hay cambios. Se pueden proyectar dos huecos:
+// columnas, el panel de mensajes (hg-mensajes) y los botones «Deshacer cambios» y «Guardar», apagados
+// mientras no hay cambios. Con `textoSecundario` el botón secundario lleva ese texto, no se apaga y emite
+// `cancelar`. Se pueden proyectar dos huecos:
 //   <div hgFormularioDatos>...</div>  en la rejilla de los campos, a continuación de ellos
 //   <button hgBoton hgFormularioAccionIzquierda>...</button>  en la fila de botones, a la izquierda del todo
 @Component({
@@ -61,6 +62,11 @@ export class Formulario implements OnInit {
 
   // Los valores de todos los campos, solo cuando no hay errores.
   readonly guardar = output<ValoresFormulario>();
+
+  // Con texto, el botón secundario deja de ser «Deshacer cambios»: se llama así, está siempre encendido y
+  // solo emite `cancelar`, sin tocar los campos.
+  readonly textoSecundario = input<string | undefined>();
+  readonly cancelar = output<void>();
 
   protected readonly formulario = new FormRecord<FormControl<unknown>>({});
   protected readonly prefijo = `formulario-${++Formulario.contador}`;
@@ -113,16 +119,16 @@ export class Formulario implements OnInit {
     return this.valores()[nombre];
   }
 
-  protected confirmarYRestablecer(): void {
-    this.confirmacionService.confirmarRestablecer().subscribe((confirmado) => {
+  protected confirmarYDeshacerCambios(): void {
+    this.confirmacionService.confirmarDeshacerCambios().subscribe((confirmado) => {
       if (confirmado) {
-        this.restablecer();
+        this.deshacerCambios();
       }
     });
   }
 
   // En un formulario nuevo, los guardados son los de salida (vacíos).
-  restablecer(): void {
+  deshacerCambios(): void {
     this.formulario.reset(this.guardados());
     this.intentado.set(false);
     this.mensajes.set([]);

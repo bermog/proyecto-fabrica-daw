@@ -88,6 +88,10 @@ export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
     return nombre.charAt(0).toUpperCase() + nombre.slice(1);
   });
   protected readonly textoBorrar = computed(() => `Borrar ${this.entidad().nombre}`);
+  // Al crear, el botón secundario es «Cancelar» y sale por el mismo camino que la ×. Al guardar en el alta
+  // el `id` pasa a estar definido y el registro ya existe: no hay nada que cancelar, así que vuelve el
+  // «Deshacer cambios» por defecto del formulario (undefined).
+  protected readonly textoSecundario = computed(() => (this.id() === undefined ? 'Cancelar' : undefined));
 
   constructor() {
     // Material no cierra solo: la × (en la plantilla), el clic fuera y Escape pasan por intentarCerrar.

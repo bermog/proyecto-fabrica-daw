@@ -20,7 +20,7 @@ describe('ComunidadDialogo', () => {
   let html: HTMLElement;
   let http: HttpTestingController;
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarRestablecer: ReturnType<typeof vi.fn> };
+  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
   let provinciaDialogo: { abrir: ReturnType<typeof vi.fn> };
 
   const boton = (texto: string) =>
@@ -40,7 +40,7 @@ describe('ComunidadDialogo', () => {
 
   beforeEach(async () => {
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) };
+    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
     provinciaDialogo = { abrir: vi.fn(() => of(undefined)) };
 
     await TestBed.configureTestingModule({
@@ -147,20 +147,20 @@ describe('ComunidadDialogo', () => {
     http.expectOne(URL_PROVINCIAS).flush([]);
   });
 
-  it('«Restablecer» restaura el código y el nombre guardados sin cerrar', async () => {
+  it('«Deshacer cambios» restaura el código y el nombre guardados sin cerrar', async () => {
     http.expectOne(URL_PROVINCIAS).flush([]);
     await actualizar();
-    expect(boton('Restablecer').disabled).toBe(true);
+    expect(boton('Deshacer cambios').disabled).toBe(true);
 
     await escribir(1, 'Otro nombre');
-    expect(boton('Restablecer').disabled).toBe(false);
-    boton('Restablecer').click();
+    expect(boton('Deshacer cambios').disabled).toBe(false);
+    boton('Deshacer cambios').click();
     await actualizar();
 
     expect(html.querySelectorAll<HTMLInputElement>('input')[1].value).toBe('Aragón');
     expect(ref.close).not.toHaveBeenCalled();
-    // Pregunta antes de restablecer
-    expect(confirmacion.confirmarRestablecer).toHaveBeenCalledTimes(1);
+    // Pregunta antes de deshacer
+    expect(confirmacion.confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -182,15 +182,20 @@ describe('ComunidadDialogo (nueva)', () => {
     await actualizar();
   };
 
+  let refNueva: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
+  let confirmacionNueva: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
+
   beforeEach(async () => {
+    refNueva = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
+    confirmacionNueva = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
     await TestBed.configureTestingModule({
       imports: [ComunidadDialogo],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: MAT_DIALOG_DATA, useValue: {} },
-        { provide: MatDialogRef, useValue: { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY } },
-        { provide: ConfirmacionService, useValue: { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) } },
+        { provide: MatDialogRef, useValue: refNueva },
+        { provide: ConfirmacionService, useValue: confirmacionNueva },
         { provide: ProvinciaDialogoService, useValue: { abrir: vi.fn(() => of(undefined)) } },
       ],
     }).compileComponents();
@@ -232,10 +237,17 @@ describe('ComunidadDialogo (nueva)', () => {
     http.expectOne('/api/comunidades/20/provincias').flush([]);
   });
 
-  it('«Restablecer» deja los campos vacíos', async () => {
+  it('en el alta hay «Cancelar», siempre encendido, que no vacía los campos, y no hay «Deshacer cambios»', async () => {
+    expect(boton('Cancelar').disabled).toBe(false);
+    expect(boton('Deshacer cambios')).toBeUndefined();
+
     await escribir(1, 'Nueva');
-    boton('Restablecer').click();
+    confirmacionNueva.confirmarDescartarCambios.mockReturnValueOnce(of(false));
+    boton('Cancelar').click();
     await actualizar();
-    expect(html.querySelectorAll<HTMLInputElement>('input')[1].value).toBe('');
+
+    expect(html.querySelectorAll<HTMLInputElement>('input')[1].value).toBe('Nueva');
+    expect(refNueva.close).not.toHaveBeenCalled();
+    expect(boton('Deshacer cambios')).toBeUndefined();
   });
 });

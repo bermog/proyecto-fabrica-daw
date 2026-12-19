@@ -22,6 +22,7 @@
   --boton-padding-vertical-m: var(--hg-sys-padding-2);
   --boton-padding-horizontal-m: var(--hg-sys-padding-3);
   --boton-min-height-m: var(--hg-sys-width-8);
+  --boton-lado-icono: var(--hg-sys-width-7); // 32px, el lado de un botón de solo icono
   --boton-padding-0: var(--hg-sys-padding-0); // 0px
   --boton-border-width: var(--hg-sys-width-1);
   --boton-border-radius: var(--hg-sys-border-radius-2); // 6px
@@ -45,6 +46,7 @@
   --boton-privateState-padding-horizontal: var(--boton-padding-horizontal-m);
   --boton-privateState-padding-left: var(--boton-privateState-padding-horizontal);
   --boton-privateState-min-height: var(--boton-min-height-m);
+  --boton-privateState-min-width: auto;
   --boton-privateState-opacity: var(--boton-opacidad);
   --boton-privateState-pointer-events: auto;
   --boton-privateState-secundaria-borde: var(--boton-color-secundaria-borde);
@@ -53,6 +55,7 @@
   --boton-privateState-text-decoration-line: none;
 
   min-height: var(--boton-privateState-min-height);
+  min-width: var(--boton-privateState-min-width);
   padding: var(--boton-privateState-padding-vertical) var(--boton-privateState-padding-horizontal) var(--boton-privateState-padding-vertical) var(--boton-privateState-padding-left);
   border: var(--boton-border-width) solid var(--boton-privateState-border-color);
   border-radius: var(--boton-border-radius);
@@ -149,5 +152,13 @@
     --boton-privateState-padding-vertical: var(--boton-padding-vertical-m);
     --boton-privateState-padding-horizontal: var(--boton-padding-horizontal-m);
     --boton-privateState-min-height: var(--boton-min-height-m);
+  }
+
+  // Solo icono: un cuadrado sin relleno, para que la × no haga más alta la cabecera de un diálogo
+  &--size-icono {
+    --boton-privateState-padding-vertical: var(--boton-padding-0);
+    --boton-privateState-padding-horizontal: var(--boton-padding-0);
+    --boton-privateState-min-height: var(--boton-lado-icono);
+    --boton-privateState-min-width: var(--boton-lado-icono);
   }
 }

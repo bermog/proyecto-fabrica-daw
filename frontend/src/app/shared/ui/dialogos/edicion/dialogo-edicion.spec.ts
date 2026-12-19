@@ -18,7 +18,7 @@ describe('DialogoEdicion', () => {
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Subject<void>; keydownEvents: () => Subject<{ key: string }> };
   let clicFuera: Subject<void>;
   let teclas: Subject<{ key: string }>;
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarRestablecer: ReturnType<typeof vi.fn> };
+  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
   let crear: ReturnType<typeof vi.fn>;
   let editar: ReturnType<typeof vi.fn>;
   let borrar: ReturnType<typeof vi.fn>;
@@ -36,7 +36,7 @@ describe('DialogoEdicion', () => {
     clicFuera = new Subject<void>();
     teclas = new Subject<{ key: string }>();
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => clicFuera, keydownEvents: () => teclas };
-    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) };
+    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
     crear = vi.fn(() => of({ id: 5, codigo: '05', nombre: 'Nueva' }));
     editar = vi.fn(() => of({ id: 2, codigo: '02', nombre: 'Aragón guardado' }));
     borrar = vi.fn(() => of(null));
@@ -182,20 +182,46 @@ describe('DialogoEdicion', () => {
     expect(boton('Borrar comunidad autónoma').disabled).toBe(false);
   });
 
-  it('«Restablecer» está apagado sin cambios y, con cambios, restaura lo guardado sin cerrar', async () => {
-    expect(boton('Restablecer').disabled).toBe(true);
+  it('«Deshacer cambios» está apagado sin cambios y, con cambios, restaura lo guardado sin cerrar', async () => {
+    expect(boton('Deshacer cambios').disabled).toBe(true);
 
     await escribir('Aragón nuevo');
-    expect(boton('Restablecer').disabled).toBe(false);
+    expect(boton('Deshacer cambios').disabled).toBe(false);
 
-    boton('Restablecer').click();
+    boton('Deshacer cambios').click();
     await fixture.whenStable();
 
     expect(html.querySelector('input')?.value).toBe('Aragón');
-    expect(boton('Restablecer').disabled).toBe(true);
+    expect(boton('Deshacer cambios').disabled).toBe(true);
     expect(ref.close).not.toHaveBeenCalled();
-    // Pregunta antes de restablecer
-    expect(confirmacion.confirmarRestablecer).toHaveBeenCalledTimes(1);
+    // Pregunta antes de deshacer
+    expect(confirmacion.confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
+  });
+
+  it('sin id el botón se llama «Cancelar», está encendido sin cambios y no hay «Deshacer cambios»', async () => {
+    fixture.componentRef.setInput('id', undefined);
+    await fixture.whenStable();
+
+    expect(boton('Cancelar').disabled).toBe(false);
+    expect(boton('Deshacer cambios')).toBeUndefined();
+  });
+
+  it('tras guardar en el alta el botón pasa a «Deshacer cambios»: apagado sin cambios y, con cambios, deshace sin cerrar', async () => {
+    fixture.componentRef.setInput('id', undefined);
+    await fixture.whenStable();
+    await escribir('Nueva');
+    boton('Guardar').click();
+    await fixture.whenStable();
+
+    expect(boton('Cancelar')).toBeUndefined();
+    expect(boton('Deshacer cambios').disabled).toBe(true);
+
+    await escribir('Otra');
+    boton('Deshacer cambios').click();
+    await fixture.whenStable();
+
+    expect(confirmacion.confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
+    expect(ref.close).not.toHaveBeenCalled();
   });
 
   it('borrar cancelando la confirmación no llama a la API', async () => {
@@ -212,15 +238,22 @@ describe('DialogoEdicion', () => {
     expect(ref.disableClose).toBe(true);
   });
 
-  describe('cerrar desde la ×, el clic fuera o Escape', () => {
-    const formas: Record<string, () => void> = {
-      'la ×': () => html.querySelector<HTMLElement>('header button')!.click(),
-      'el clic fuera': () => clicFuera.next(),
-      Escape: () => teclas.next({ key: 'Escape' }),
+  describe('cerrar desde «Cancelar», la ×, el clic fuera o Escape', () => {
+    // «Cancelar» solo existe con el diálogo en alta: antes hay que quitarle el id.
+    const alta = async () => {
+      fixture.componentRef.setInput('id', undefined);
+      await fixture.whenStable();
+    };
+    const formas: Record<string, { preparar?: () => Promise<void>; cerrar: () => void }> = {
+      '«Cancelar»': { preparar: alta, cerrar: () => boton('Cancelar').click() },
+      'la ×': { cerrar: () => html.querySelector<HTMLElement>('header button')!.click() },
+      'el clic fuera': { cerrar: () => clicFuera.next() },
+      Escape: { cerrar: () => teclas.next({ key: 'Escape' }) },
     };
 
-    for (const [nombre, cerrar] of Object.entries(formas)) {
-      it(`${nombre} cierra sin preguntar si no hay cambios`, () => {
+    for (const [nombre, { preparar, cerrar }] of Object.entries(formas)) {
+      it(`${nombre} cierra sin preguntar si no hay cambios`, async () => {
+        await preparar?.();
         cerrar();
 
         expect(confirmacion.confirmarDescartarCambios).not.toHaveBeenCalled();
@@ -228,6 +261,7 @@ describe('DialogoEdicion', () => {
       });
 
       it(`${nombre} pregunta si hay cambios y cierra si se descartan`, async () => {
+        await preparar?.();
         await escribir('Aragón nuevo');
 
         cerrar();
@@ -238,6 +272,7 @@ describe('DialogoEdicion', () => {
 
       it(`${nombre} pregunta si hay cambios y, si se cancela, el diálogo sigue abierto`, async () => {
         confirmacion.confirmarDescartarCambios.mockReturnValue(of(false));
+        await preparar?.();
         await escribir('Aragón nuevo');
 
         cerrar();
@@ -253,14 +288,17 @@ describe('DialogoEdicion', () => {
       expect(ref.close).not.toHaveBeenCalled();
     });
 
-    it('Escape o clic dos veces seguidas preguntan una sola vez', async () => {
+    it('«Cancelar», Escape o clic dos veces seguidas preguntan una sola vez', async () => {
       const respuesta = new Subject<boolean>();
       confirmacion.confirmarDescartarCambios.mockReturnValue(respuesta);
+      await alta();
       await escribir('Aragón nuevo');
 
       teclas.next({ key: 'Escape' });
       teclas.next({ key: 'Escape' });
       clicFuera.next();
+      boton('Cancelar').click();
+      boton('Cancelar').click();
 
       expect(confirmacion.confirmarDescartarCambios).toHaveBeenCalledTimes(1);
 

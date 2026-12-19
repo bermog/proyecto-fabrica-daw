@@ -3,7 +3,7 @@
     <p>{{ datos.mensaje }}</p>
     <div class="l-extremo l-extremo--align-items-center">
       <div class="l-extremo__area-derecha l-flex l-flex--align-items-center">
-        <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria" (click)="ref.close(false)">Cancelar</button>
+        <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria" (click)="ref.close(false)">{{ datos.textoBotonSecundario || 'Cancelar' }}</button>
         <button hgBoton class="c-boton--size-m c-boton--importancia-primaria c-boton--funcion-peligrosa" (click)="ref.close(true)">
           {{ datos.textoBoton }}
         </button>

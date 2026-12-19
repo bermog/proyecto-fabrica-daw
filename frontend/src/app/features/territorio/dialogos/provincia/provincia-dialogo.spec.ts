@@ -23,7 +23,7 @@ describe('ProvinciaDialogo', () => {
   let http: HttpTestingController;
   let datosDialogo: DatosProvinciaDialogo;
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarRestablecer: ReturnType<typeof vi.fn> };
+  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
   let municipioDialogo: { abrir: ReturnType<typeof vi.fn> };
 
   const boton = (texto: string) =>
@@ -53,7 +53,7 @@ describe('ProvinciaDialogo', () => {
 
   beforeEach(async () => {
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) };
+    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
     municipioDialogo = { abrir: vi.fn(() => of(undefined)) };
 
     await TestBed.configureTestingModule({
@@ -271,7 +271,7 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
         provideHttpClientTesting(),
         { provide: MAT_DIALOG_DATA, useValue: datos },
         { provide: MatDialogRef, useValue: { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY } },
-        { provide: ConfirmacionService, useValue: { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarRestablecer: vi.fn(() => of(true)) } },
+        { provide: ConfirmacionService, useValue: { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) } },
         { provide: MunicipioDialogoService, useValue: { abrir: vi.fn(() => of(undefined)) } },
       ],
     }).compileComponents();

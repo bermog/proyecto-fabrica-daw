@@ -3,8 +3,6 @@ import { inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from './api';
 
-// Las operaciones que comparten los servicios de la API. Cada servicio solo dice su recurso.
-// T es el tipo de dato que devuelve y envía el servicio, como Comunidad.
 export abstract class BaseCrud<T> {
   protected readonly http = inject(HttpClient);
   private readonly url: string;

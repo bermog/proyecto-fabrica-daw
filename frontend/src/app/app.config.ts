@@ -16,7 +16,6 @@ registerLocaleData(localeEs);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // Los parámetros de la ruta, como :codigo, llegan a la página como inputs.
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(),
     // Las opciones de todos los diálogos, escritas una sola vez. Se parte de las de Material
@@ -25,7 +24,7 @@ export const appConfig: ApplicationConfig = {
       provide: MAT_DIALOG_DEFAULT_OPTIONS,
       useValue: {
         ...new MatDialogConfig(),
-        width: 'var(--hg-sys-width-13)', // 480px
+        width: 'var(--hg-sys-width-13)',
         maxWidth: '90vw',
         autoFocus: 'dialog',
         panelClass: 'c-ventana',

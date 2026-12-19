@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { AvisoService } from '../../../../shared/ui/dialogos/aviso/aviso-service';
 import { ConfirmacionService } from '../../../../shared/ui/dialogos/confirmacion/confirmacion-service';
+import { confirmacionFalsa } from '../../../../shared/ui/dialogos/confirmacion/confirmacion-falsa.testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ProvinciaDialogoService } from '../provincia/provincia-dialogo-service';
 import { ComunidadDialogo } from './comunidad-dialogo';
@@ -20,7 +21,7 @@ describe('ComunidadDialogo', () => {
   let html: HTMLElement;
   let http: HttpTestingController;
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
+  let confirmacion: ReturnType<typeof confirmacionFalsa>;
   let provinciaDialogo: { abrir: ReturnType<typeof vi.fn> };
 
   const boton = (texto: string) =>
@@ -40,7 +41,7 @@ describe('ComunidadDialogo', () => {
 
   beforeEach(async () => {
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
+    confirmacion = confirmacionFalsa();
     provinciaDialogo = { abrir: vi.fn(() => of(undefined)) };
 
     await TestBed.configureTestingModule({
@@ -179,11 +180,11 @@ describe('ComunidadDialogo (nueva)', () => {
   };
 
   let refNueva: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
-  let confirmacionNueva: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
+  let confirmacionNueva: ReturnType<typeof confirmacionFalsa>;
 
   beforeEach(async () => {
     refNueva = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacionNueva = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
+    confirmacionNueva = confirmacionFalsa();
     await TestBed.configureTestingModule({
       imports: [ComunidadDialogo],
       providers: [

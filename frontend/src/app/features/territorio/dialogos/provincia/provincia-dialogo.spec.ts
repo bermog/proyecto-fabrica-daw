@@ -10,9 +10,9 @@ import { MunicipioDialogoService } from '../municipio/municipio-dialogo-service'
 import { DatosProvinciaDialogo, ProvinciaDialogo } from './provincia-dialogo';
 
 const URL_MUNICIPIOS = '/api/provincias/2/municipios?page=0&size=8';
-const pagina = (content: object[], total: number) => ({
-  content,
-  page: { size: 8, number: 0, totalElements: total, totalPages: 2 },
+const pagina = (data: object[], total: number) => ({
+  data,
+  pagination: { size: 8, number: 0, totalElements: total, totalPages: 2 },
 });
 const castillaLaMancha = { id: 8, codigo: '08', nombre: 'Castilla-La Mancha' };
 const provinciaAlbacete = { id: 2, codigo: '02', nombre: 'Albacete', comunidad: castillaLaMancha };
@@ -73,10 +73,12 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('enseña sus campos, la lista de comunidades, el número de municipios y la tabla', async () => {
-    http.expectOne('/api/comunidades').flush([
-      { id: 8, codigo: '08', nombre: 'Castilla-La Mancha' },
-      { id: 1, codigo: '01', nombre: 'Andalucía' },
-    ]);
+    http.expectOne('/api/comunidades').flush({
+      data: [
+        { id: 8, codigo: '08', nombre: 'Castilla-La Mancha' },
+        { id: 1, codigo: '01', nombre: 'Andalucía' },
+      ],
+    });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 25));
     await actualizar();
 
@@ -92,7 +94,7 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('con un solo municipio, el título de la lista va en singular', async () => {
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 1));
     await actualizar();
 
@@ -100,7 +102,7 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('al guardar envía el código, el nombre y la comunidad, y sigue usando el id', async () => {
-    http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+    http.expectOne('/api/comunidades').flush({ data: [{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
     await escribir(0, '03');
     await escribir(1, 'Nueva');
@@ -109,13 +111,13 @@ describe('ProvinciaDialogo', () => {
     const put = http.expectOne('/api/provincias/2');
     expect(put.request.method).toBe('PUT');
     expect(put.request.body).toEqual({ codigo: '03', nombre: 'Nueva', comunidadId: 8 });
-    put.flush({ id: 2, codigo: '03', nombre: 'Nueva', comunidad: castillaLaMancha });
+    put.flush({ data: { id: 2, codigo: '03', nombre: 'Nueva', comunidad: castillaLaMancha }, messages: { info: 'Provincia actualizada' } });
     await actualizar();
     expect(html.querySelector('h2')?.textContent).toContain('Provincia');
     // La lista sigue marcando la comunidad, aunque la que devuelve la API es otra copia
     expect(html.querySelector('select')?.selectedOptions[0].textContent?.trim()).toBe('Castilla-La Mancha');
     expect(boton('Guardar').disabled).toBe(true);
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La provincia ha sido actualizada.');
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Provincia actualizada: «03 - Nueva».');
 
     boton('Borrar provincia').click();
     await actualizar();
@@ -126,12 +128,12 @@ describe('ProvinciaDialogo', () => {
     });
     const delete_ = http.expectOne('/api/provincias/2');
     expect(delete_.request.method).toBe('DELETE');
-    delete_.flush(null);
+    delete_.flush({ data: null, messages: { info: 'Provincia borrada' } });
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
   it('al pulsar un municipio abre su diálogo y, al cerrarse, vuelve a pedir la tabla', async () => {
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 1));
     await actualizar();
 
@@ -142,7 +144,7 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('si al cerrarse la página queda vacía y no es la primera, pasa a la anterior', async () => {
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 21));
     await actualizar();
 
@@ -160,7 +162,7 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('al borrar el único municipio de la última página, la tabla no se queda vacía mientras llega la anterior', async () => {
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 9));
     await actualizar();
 
@@ -185,7 +187,7 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('al borrar el único municipio de la provincia, la tabla se queda sin filas', async () => {
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 1));
     await actualizar();
 
@@ -197,7 +199,7 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('mientras carga otra página, el total no baja a 0', async () => {
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 25));
     await actualizar();
 
@@ -210,7 +212,7 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('al cambiar de página la tabla sigue en pantalla con las filas anteriores hasta que llegan las nuevas', async () => {
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 25));
     await actualizar();
     const tabla = html.querySelector('hg-tabla');
@@ -229,7 +231,7 @@ describe('ProvinciaDialogo', () => {
   });
 
   it('«Añadir municipio» abre el municipio nuevo en esa provincia, con la provincia fija, y al cerrarse vuelve a pedir la tabla', async () => {
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
     await actualizar();
 
@@ -241,7 +243,7 @@ describe('ProvinciaDialogo', () => {
 
   describe('la comunidad', () => {
     it('abierta desde la página, es una lista que se puede cambiar', async () => {
-      http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+      http.expectOne('/api/comunidades').flush({ data: [{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }] });
       http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
       await actualizar();
 
@@ -281,7 +283,7 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
 
   it('abierta desde su comunidad es igual que desde su página: la lista con esa comunidad elegida, que se puede cambiar', async () => {
     await crear({ provincia: provinciaAlbacete });
-    http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }, { id: 1, codigo: '01', nombre: 'Andalucía' }]);
+    http.expectOne('/api/comunidades').flush({ data: [{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }, { id: 1, codigo: '01', nombre: 'Andalucía' }] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
     await actualizar();
 
@@ -298,7 +300,7 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
   describe('provincia nueva', () => {
     it('es la misma pantalla vacía, con «Borrar», «Añadir municipio» y la lista apagados y 0 municipios', async () => {
       await crear({ comunidad: castillaLaMancha });
-      http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+      http.expectOne('/api/comunidades').flush({ data: [{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }] });
       await actualizar();
 
       expect(html.querySelector('h2')?.textContent).toContain('Provincia');
@@ -312,7 +314,7 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
 
     it('guarda con POST, con la comunidad de donde se abrió y sin código, y pasa a edición', async () => {
       await crear({ comunidad: castillaLaMancha });
-      http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+      http.expectOne('/api/comunidades').flush({ data: [{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }] });
       await actualizar();
       const nombre = html.querySelectorAll<HTMLInputElement>('input')[1];
       nombre.value = 'Nueva';
@@ -323,18 +325,18 @@ describe('ProvinciaDialogo (desde su comunidad)', () => {
       const post = http.expectOne('/api/provincias');
       expect(post.request.method).toBe('POST');
       expect(post.request.body).toEqual({ nombre: 'Nueva', comunidadId: 8 });
-      post.flush({ id: 60, codigo: '60', nombre: 'Nueva', comunidad: castillaLaMancha });
+      post.flush({ data: { id: 60, codigo: '60', nombre: 'Nueva', comunidad: castillaLaMancha }, messages: { info: 'Provincia creada' } });
       await actualizar();
 
       expect(boton('Borrar provincia').disabled).toBe(false);
       expect(boton('Añadir municipio').disabled).toBe(false);
-      expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la provincia «60 - Nueva».');
+      expect(html.querySelector('.c-mensajes')?.textContent).toContain('Provincia creada: «60 - Nueva».');
       http.expectOne('/api/provincias/60/municipios?page=0&size=8').flush(pagina([], 0));
     });
 
     it('desde la página, la comunidad es una lista vacía y obligatoria', async () => {
       await crear({});
-      http.expectOne('/api/comunidades').flush([{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }]);
+      http.expectOne('/api/comunidades').flush({ data: [{ id: 8, codigo: '08', nombre: 'Castilla-La Mancha' }] });
       await actualizar();
 
       const select = html.querySelector('select')!;

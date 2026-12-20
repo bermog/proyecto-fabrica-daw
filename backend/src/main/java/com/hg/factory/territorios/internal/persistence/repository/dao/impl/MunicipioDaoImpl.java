@@ -58,6 +58,29 @@ public class MunicipioDaoImpl implements MunicipioDao {
     }
 
     @Override
+    public List<MunicipioEntity> findPageByComunidad(Long comunidadId, int page, int size) {
+        return entityManager
+                .createQuery("""
+                        select m from MunicipioEntity m
+                        join fetch m.provincia p
+                        join fetch p.comunidad
+                        where p.comunidad.id = :comunidadId
+                        order by m.codigo""", MunicipioEntity.class)
+                .setParameter("comunidadId", comunidadId)
+                .setFirstResult(page * size)
+                .setMaxResults(size)
+                .getResultList();
+    }
+
+    @Override
+    public long countByComunidad(Long comunidadId) {
+        return entityManager
+                .createQuery("select count(m) from MunicipioEntity m where m.provincia.comunidad.id = :comunidadId", Long.class)
+                .setParameter("comunidadId", comunidadId)
+                .getSingleResult();
+    }
+
+    @Override
     public Optional<MunicipioEntity> findById(Long id) {
         return Optional.ofNullable(entityManager.find(MunicipioEntity.class, id));
     }

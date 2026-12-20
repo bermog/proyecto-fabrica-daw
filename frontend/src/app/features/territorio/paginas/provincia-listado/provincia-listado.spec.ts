@@ -36,7 +36,7 @@ describe('ProvinciaListado', () => {
   });
 
   async function cargar() {
-    http.expectOne('/api/provincias').flush(provincias);
+    http.expectOne('/api/provincias').flush({ data: provincias });
     await actualizar();
   }
 
@@ -67,7 +67,7 @@ describe('ProvinciaListado', () => {
     html().querySelector<HTMLElement>('tbody tr')!.click();
     expect(dialogo.abrir.mock.calls[0][0].provincia.nombre).toBe('Cantabria');
     await new Promise((resolver) => setTimeout(resolver));
-    http.expectOne('/api/provincias').flush(provincias);
+    http.expectOne('/api/provincias').flush({ data: provincias });
   });
 
   it('«Añadir provincia» abre una provincia nueva', async () => {
@@ -76,13 +76,13 @@ describe('ProvinciaListado', () => {
     boton.click();
     expect(dialogo.abrir).toHaveBeenCalledWith({ provincia: undefined });
     await new Promise((resolver) => setTimeout(resolver));
-    http.expectOne('/api/provincias').flush(provincias);
+    http.expectOne('/api/provincias').flush({ data: provincias });
   });
 
   describe('paginación', () => {
     const muchas = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, codigo: String(i + 1).padStart(2, '0'), nombre: `P${String(i + 1).padStart(2, '0')}`, comunidad: aragon }));
     const cargarMuchas = async () => {
-      http.expectOne('/api/provincias').flush(muchas);
+      http.expectOne('/api/provincias').flush({ data: muchas });
       await actualizar();
     };
 

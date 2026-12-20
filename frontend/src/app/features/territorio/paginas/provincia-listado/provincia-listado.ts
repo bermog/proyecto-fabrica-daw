@@ -24,7 +24,7 @@ export class ProvinciaListado {
     if (!this.provincias.hasValue()) {
       return [];
     }
-    return this.provincias.value().map((p) => ({ ...p, nombreComunidad: p.comunidad.nombre }));
+    return this.provincias.value().data.map((p) => ({ ...p, nombreComunidad: p.comunidad.nombre }));
   });
 
   // Son unas 52: el orden se hace aquí, en el navegador.
@@ -42,7 +42,7 @@ export class ProvinciaListado {
   });
   protected readonly filas: FuenteFilas<ProvinciaFila> = {
     hasValue: () => this.provincias.hasValue(),
-    value: () => this.filasDeLaPagina(),
+    value: () => ({ data: this.filasDeLaPagina() }),
     error: () => this.provincias.error(),
   };
 

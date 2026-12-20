@@ -38,6 +38,12 @@ public class MunicipioUseCaseImpl implements MunicipioUseCase {
 
     @Override
     @Transactional(readOnly = true)
+    public MunicipioPaginaResult listByComunidad(Long comunidadId, int page, int size) {
+        return mapper.toPaginaResult(service.listByComunidad(comunidadId, page, size));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public MunicipioResult get(Long id) {
         return mapper.toResult(service.get(id));
     }

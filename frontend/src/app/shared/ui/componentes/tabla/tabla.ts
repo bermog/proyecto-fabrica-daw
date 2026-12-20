@@ -3,15 +3,15 @@ import { Columna } from '../columna/columna';
 import { Icono } from '../icono/icono';
 import { Orden } from './orden';
 
-// shared/ui no puede usar el tipo de página de api/.
-interface Pagina<T> {
-  content: T[];
+// shared/ui no puede usar el tipo de respuesta de api/.
+interface Respuesta<T> {
+  data: T[];
 }
 
 // Un httpResource, o cualquier cosa con sus tres métodos, como unas filas calculadas con varias peticiones.
 export interface FuenteFilas<T> {
   hasValue(): boolean;
-  value(): T[] | Pagina<T> | undefined;
+  value(): Respuesta<T> | undefined;
   error(): unknown;
 }
 
@@ -37,9 +37,9 @@ export class Tabla<T> {
   private readonly recordarUltimasFilas = effect(() => {
     const recurso = this.filas();
     if (recurso.hasValue()) {
-      const datos = recurso.value();
-      if (datos !== undefined) {
-        this.ultimasFilas.set(this.leerFilas(datos));
+      const respuesta = recurso.value();
+      if (respuesta !== undefined) {
+        this.ultimasFilas.set(respuesta.data);
       }
     }
   });
@@ -86,12 +86,5 @@ export class Tabla<T> {
       return 'none';
     }
     return sentido === 'asc' ? 'ascending' : 'descending';
-  }
-
-  private leerFilas(datos: T[] | Pagina<T>): T[] {
-    if (Array.isArray(datos)) {
-      return datos;
-    }
-    return datos.content;
   }
 }

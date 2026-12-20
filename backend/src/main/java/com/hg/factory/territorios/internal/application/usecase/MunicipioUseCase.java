@@ -11,6 +11,8 @@ public interface MunicipioUseCase {
 
     MunicipioPaginaResult listByProvincia(Long provinciaId, int page, int size);
 
+    MunicipioPaginaResult listByComunidad(Long comunidadId, int page, int size);
+
     MunicipioResult get(Long id);
 
     MunicipioResult create(MunicipioCreateCommand command);

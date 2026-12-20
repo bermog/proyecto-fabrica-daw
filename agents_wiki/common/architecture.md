@@ -26,5 +26,5 @@ La aplicación corre en 3 contenedores:
 - MariaDB: la base de datos, con el esquema creado por Flyway.
 
 - El frontend solo usa la API REST del backend bajo /api. El contrato de cada módulo del backend es un fichero OpenAPI, y el backend genera desde él las interfaces de sus controllers.
-- Los errores del panel y de la tienda web llegan como `ProblemDetail`, según [Arquitectura del backend](../backend/architecture.md#errores).
+- Toda respuesta del panel y de la tienda web, también un error, llega en el envoltorio `{ data, messages, pagination }` (ADR-03 de [las decisiones comunes](ADR.md)), según [Arquitectura del backend](../backend/architecture.md#errores).
 - Las otras aplicaciones llegan a la fábrica por el mismo nginx, según [Integraciones del backend](../backend/integrations.md).

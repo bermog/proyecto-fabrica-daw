@@ -52,7 +52,7 @@ package com.hg.factory.catalogo.dto;
 - El código generado va en `target/generated-sources/openapi`, no en `src`: 1 interfaz por tag, en `api`, y los DTOs, en `dto`. No se generan ficheros de soporte ni tests.
 - Las opciones del generador `spring` para Spring Boot 4: `interfaceOnly`, `skipDefaultInterface`, `useTags`, `useBeanValidation`, `useResponseEntity`, `useSpringBoot4` y `useJackson3` en `true`, `openApiNullable=false`, y `documentationProvider` y `annotationLibrary` en `none`.
 - Con `interfaceOnly` y `skipDefaultInterface`, cada controller implementa todos los métodos de su interfaz, así que `SecurityArchitectureTest` los ve todos.
-- Los errores del contrato son `application/problem+json` con el schema `ProblemResponse`, y sus `errores` son una lista de `FieldErrorResponse`, con `campo` y `mensaje`.
+- Cada contrato declara los esquemas comunes `Messages`, `ErrorMessage` (con `code` como `enum` que solo documenta) y `Pagination`, y un envoltorio por respuesta (`ComunidadApiResponse`, `ComunidadListApiResponse`, `MunicipioPaginaApiResponse`, `EmptyApiResponse`, `ErrorApiResponse`…), porque OpenAPI 3.0 no tiene genéricos. Las respuestas, también las de error, son `application/json`. En `schemaMappings` de [backend/pom.xml](/backend/pom.xml), cada envoltorio se mapea a `ApiResponse<T>` de `shared.response`, y `Messages`, `ErrorMessage` y `Pagination` a sus records, así que el generador no crea una clase para ellos. Un envoltorio nuevo sin su `schemaMapping` genera una clase suelta.
 
 ## Pantallas con datos de varios módulos
 
@@ -72,6 +72,8 @@ El frontend las compone llamando a un endpoint de cada módulo, sin dependencias
 
 Código técnico común, sin lógica de negocio.
 
+- `OpenApiConfig`: sirve los contratos de `resources/openapi` en `/openapi/**` para Swagger UI, solo cuando `springdoc.swagger-ui.enabled` es `true`, según [Despliegue](../common/deployment.md#swagger-ui).
+- `response/`: los records del envoltorio de toda respuesta, `ApiResponse<T>`, `Messages`, `ErrorMessage` y `Pagination`, según [Errores](architecture.md#errores) y ADR-03 de [las decisiones comunes](../common/ADR.md).
 - `FabricaProperties`: nombre, CIF e IBAN de la fábrica, leídos de `application.yml` (`fabrica.nombre`, `fabrica.cif`, `fabrica.iban`). Los usan la factura, el detalle del pedido y los nombres de las colas (ADR-17 de [las decisiones del backend](ADR.md)).
 - `contador/`: tabla `contador` con una fila por serie y año (`PED-2026`), leída con bloqueo e incrementada en la misma transacción que crea el documento (ADR-16 de [las decisiones del backend](ADR.md)). `shared` aún no tiene migración y la tabla `contador` no existe todavía.
 - `RabbitConfig`: solo lo técnico, como el conversor JSON y la plantilla. Cada módulo declara las colas que lee en su `messaging/<Modulo>RabbitConfig`.
@@ -83,8 +85,9 @@ Los subpaquetes se agrupan por quién puede usarlos. La raíz solo tiene `packag
 | `domain/` | `domain` | Todas las capas, también `internal.domain`. |
 | `exception/` | `exception` | Todas las capas, también `internal.domain`. |
 | `mapper/` | `mapper` | Los mappers de `application`, `controller`, `persistence`, `client` y `messaging`. Nunca `internal.domain`. |
-| `config/` | `config` | `FabricaProperties` lo usan los módulos que necesitan los datos de la fábrica. `RabbitConfig` no lo usa ningún módulo. |
+| `config/` | `config` | `OpenApiConfig` no lo usa ningún módulo. `FabricaProperties` lo usan los módulos que necesitan los datos de la fábrica. `RabbitConfig` tampoco. |
 | `contador/` | `contador` | Los use cases que crean un documento numerado, a través de `ContadorService`. |
+| `response/` | `response` | Los controllers y los handlers de todos los módulos. |
 | `handler/` | Ninguna | Ningún otro módulo. |
 
 - shared/
@@ -105,6 +108,7 @@ Los subpaquetes se agrupan por quién puede usarlos. La raíz solo tiene `packag
 		- ValueObjectMapper.java
 	- config/
 		- package-info.java
+		- OpenApiConfig.java
 		- FabricaProperties.java
 		- RabbitConfig.java
 	- contador/
@@ -115,6 +119,12 @@ Los subpaquetes se agrupan por quién puede usarlos. La raíz solo tiene `packag
 		- ContadorDaoImpl.java
 	- handler/
 		- GlobalExceptionHandler.java
+	- response/
+		- package-info.java
+		- ApiResponse.java
+		- Messages.java
+		- ErrorMessage.java
+		- Pagination.java
 
 ### 1. `territorios`
 
@@ -223,12 +233,14 @@ Comunidades, provincias y municipios del INE.
 **Reglas:**
 
 - Los datos del INE los carga `V1__territorios.sql` al instalar, y cada padre se enlaza por su id.
-- Una comunidad se borra solo si no tiene provincias; una provincia, si no tiene municipios; un municipio, si no lo usa ninguna dirección. `ComunidadService` y `ProvinciaService` comprueban las provincias y los municipios hijos por id (409), y `ProvinciaService` y `MunicipioService`, que exista el padre al crear o al mover un hijo (404), `TerritoriosExceptionHandler` da a cada excepción de `domain.exception` su `title`: «Comunidad no encontrada», «Provincia no encontrada», «Municipio no encontrado», «Código repetido», «Códigos agotados» y «Borrado no permitido». La foreign key `RESTRICT` queda como red: `TerritoriosExceptionHandler` convierte cada `DataIntegrityViolationException` del módulo en 409 con un mensaje genérico y la deja en el log como aviso, porque también le llegan las carreras entre la comprobación y la escritura, como un padre borrado mientras se crea su hijo. Un código repetido no llega a ese 409 genérico: el `save` de cada `XxxRepositoryImpl` convierte la violación de la clave `UNIQUE` de `codigo` en `CodigoAlreadyExistsException` (ADR-25). Está en el módulo y no en `GlobalExceptionHandler` porque en territorios las foreign keys son una red prevista, y en otro módulo una violación de NOT NULL o de longitud es un fallo que debe dar 500 y quedar en el log.
+- Una comunidad se borra solo si no tiene provincias; una provincia, si no tiene municipios; un municipio, si no lo usa ninguna dirección. `ComunidadService` y `ProvinciaService` comprueban las provincias y los municipios hijos por id (409), y `ProvinciaService` y `MunicipioService`, que exista el padre al crear o al mover un hijo (404), cada excepción de `domain.exception` lleva su `code` (`COMUNIDAD_NOT_FOUND`, `PROVINCIA_NOT_FOUND`, `MUNICIPIO_NOT_FOUND`, `CODIGO_ALREADY_EXISTS`, `CODIGO_EXHAUSTED` y `TERRITORIO_HAS_CHILDREN`) y `TerritoriosExceptionHandler` la trata por su clase padre. La foreign key `RESTRICT` queda como red: `TerritoriosExceptionHandler` convierte cada `DataIntegrityViolationException` del módulo en 409 con `DATA_CONFLICT` y un mensaje genérico, y la deja en el log como aviso, porque también le llegan las carreras entre la comprobación y la escritura, como un padre borrado mientras se crea su hijo. Un código repetido no llega a ese 409 genérico: el `save` de cada `XxxRepositoryImpl` convierte la violación de la clave `UNIQUE` de `codigo` en `CodigoAlreadyExistsException` (ADR-25). Está en el módulo y no en `GlobalExceptionHandler` porque en territorios las foreign keys son una red prevista, y en otro módulo una violación de NOT NULL o de longitud es un fallo que debe dar 500 y quedar en el log.
 - Cada territorio se identifica por su `id`, y su `codigo` INE es una clave única que se puede cambiar. Crear con un código repetido da 409, y con un padre que no existe, 404. El código de un municipio no tiene que empezar por el de su provincia.
+- Las respuestas llevan su `info` fijo («Comunidad autónoma creada», «Provincia actualizada», «Municipio borrado»…). El DELETE da 200 con `data: null` y su `info`, no 204, según [Respuestas correctas](architecture.md#respuestas-correctas).
 - Las rutas llevan el `id` del recurso, los bodies llevan `comunidadId` o `provinciaId`, y las respuestas, la `comunidad` o la `provincia` enteras (ADR-27). Un `PUT` lleva en el cuerpo el código nuevo, el nombre y el id del padre, todos obligatorios. El `update` de cada service carga por id (404), comprueba que exista el padre (404), y la clave `UNIQUE` frena un código que ya tiene otro territorio (409), y actualiza la fila en su sitio, tenga hijos o no, que siguen apuntando al mismo id.
 - El código es opcional al crear. Si no llega, el service busca el último código (en un municipio, el último de los municipios de su provincia, por `provinciaId`) y le pide el siguiente a su value object, que conserva los 2 primeros dígitos del último: `first()` da el primero cuando no hay ninguno (`01`, o `<provincia>001` con `MunicipioCodigo.first(ProvinciaCodigo)`, con el código de la provincia que `MunicipioServiceImpl` ya ha cargado). Así `01059` da `01060`. Si el siguiente se sale del formato (después de `99` o de `<provincia>999`), `next()` lanza `CodigoExhaustedException`, un 409 con «No hay un código después de 99: indica un código libre». Si 2 altas a la vez calculan el mismo código, la segunda recibe el 409 de código repetido.
 - `Provincia` guarda su `Comunidad` y `Municipio` su `Provincia`, así que `ProvinciaService` y `MunicipioService` cargan el padre al crear o al mover un hijo; las respuestas llevan ese padre entero (ADR-26, ADR-27).
-- Los códigos y nombres son value objects de `domain.model.vo` (ADR-21). Solo `MunicipioRepository` pagina: devuelve `Pagina<Municipio>`, y `MunicipioUseCaseMapper` la convierte en `MunicipioPaginaResult` (ADR-22).
+- Los municipios se listan por páginas por provincia (`GET /api/provincias/{id}/municipios`), por comunidad (`GET /api/comunidades/{id}/municipios`, con `page` y `size`, ordenados por código; 404 si la comunidad no existe) y todos (`GET /api/municipios`). El de la comunidad existe para que el panel lea el total de los municipios de una comunidad con 1 petición.
+- Los códigos y nombres son value objects de `domain.model.vo` (ADR-21). Solo `MunicipioRepository` pagina: devuelve `Pagina<Municipio>`, `MunicipioUseCaseMapper` la convierte en `MunicipioPaginaResult` y `MunicipioMapper` del controller en `data` más `Pagination` (ADR-22).
 - `TerritoriosModule` ofrece `getComunidad`, `getProvincia` y `getMunicipio` por id, que devuelven `ComunidadSummary`, `ProvinciaSummary` y `MunicipioSummary`, con `id`, `codigo`, `nombre` y el resumen de su padre: la provincia de un municipio lleva también su comunidad (ADR-27). `TerritoriosModuleImpl` llama a `get` de cada use case y convierte el `XxxResult` con `toSummary` de su `XxxUseCaseMapper`, así que un id que no existe lanza `NotFoundException`. Los módulos que usen un municipio guardan su `municipio_id`, no su código.
 
 ### 2. `usuarios`

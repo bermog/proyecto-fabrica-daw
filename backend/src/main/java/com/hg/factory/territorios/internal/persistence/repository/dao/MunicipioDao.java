@@ -14,6 +14,10 @@ public interface MunicipioDao {
 
     long countByProvincia(Long provinciaId);
 
+    List<MunicipioEntity> findPageByComunidad(Long comunidadId, int page, int size);
+
+    long countByComunidad(Long comunidadId);
+
     Optional<MunicipioEntity> findById(Long id);
 
     boolean existsById(Long id);

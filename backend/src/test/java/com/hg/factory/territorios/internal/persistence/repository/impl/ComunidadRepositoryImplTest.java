@@ -80,7 +80,8 @@ class ComunidadRepositoryImplTest {
 
             assertThatThrownBy(() -> repository.save(comunidad))
                     .isInstanceOf(CodigoAlreadyExistsException.class)
-                    .hasMessage("Ya existe la comunidad 01");
+                    .hasMessage("Ya existe la comunidad autónoma 01")
+                    .hasFieldOrPropertyWithValue("code", "CODIGO_ALREADY_EXISTS");
         }
 
         @Test

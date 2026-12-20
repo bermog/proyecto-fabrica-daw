@@ -33,6 +33,7 @@ Nota sobre TypeScript: se fija la rama 6.x y no 7.0. El compilador nativo de TS 
 - Spring AMQP (RabbitMQ): escucha y publica mensajes (`pedido.estado`, `factura.emitida`, `transferencia.recibida`…)
 - Flyway (migraciones; nada de `ddl-auto: update` en ningún entorno). Carga también las tablas del INE (comunidades, provincias, municipios) y el usuario inicial `admin`/`admin`
 - OpenAPI y validación con Bean Validation
+- springdoc (`springdoc-openapi-starter-webmvc-ui`): Swagger UI solo en desarrollo, que enseña los contratos OpenAPI del backend tal cual
 - Sass (SCSS) para los estilos del frontend
 - Spring Modulith 2.2.0 (la línea de Spring Boot 4.2): límites entre módulos y su test de arquitectura
 - MapStruct: conversiones entre las capas

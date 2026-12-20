@@ -2,7 +2,7 @@ import { Injector, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { filasMinimasDe, totalPaginado } from './paginacion';
 
-type Datos = { content: unknown[]; page: { totalElements: number } };
+type Datos = { data: unknown[]; pagination?: { totalElements: number } };
 
 // Recurso a mano como el real: al cambiar de página no tiene datos hasta que llegan los nuevos.
 function recurso(pagina = signal(0)) {
@@ -31,15 +31,25 @@ describe('paginacion', () => {
       TestBed.tick();
       expect(total()).toBe(0);
 
-      r.datos.set({ content: [{}], page: { totalElements: 81 } });
+      r.datos.set({ data: [{}], pagination: { totalElements: 81 } });
       TestBed.tick();
       expect(total()).toBe(81);
+    });
+
+    it('sin paginación, el total es el número de filas', () => {
+      const r = recurso();
+      const { total } = crear(r);
+
+      r.datos.set({ data: [{}, {}] });
+      TestBed.tick();
+
+      expect(total()).toBe(2);
     });
 
     it('mientras llega otra página conserva el total anterior', () => {
       const r = recurso();
       const { total } = crear(r);
-      r.datos.set({ content: [{}], page: { totalElements: 81 } });
+      r.datos.set({ data: [{}], pagination: { totalElements: 81 } });
       TestBed.tick();
 
       r.datos.set(undefined);
@@ -53,7 +63,7 @@ describe('paginacion', () => {
       const r = recurso(pagina);
       crear(r, pagina);
 
-      r.llegan({ content: [], page: { totalElements: 30 } });
+      r.llegan({ data: [], pagination: { totalElements: 30 } });
       TestBed.tick();
 
       expect(pagina()).toBe(2);
@@ -63,7 +73,7 @@ describe('paginacion', () => {
       const r = recurso();
       const { pagina, total } = crear(r);
 
-      r.llegan({ content: [], page: { totalElements: 0 } });
+      r.llegan({ data: [], pagination: { totalElements: 0 } });
       TestBed.tick();
 
       expect(pagina()).toBe(0);

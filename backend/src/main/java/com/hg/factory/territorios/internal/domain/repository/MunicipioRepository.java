@@ -11,6 +11,8 @@ public interface MunicipioRepository {
 
     Pagina<Municipio> listByProvincia(Long provinciaId, int page, int size);
 
+    Pagina<Municipio> listByComunidad(Long comunidadId, int page, int size);
+
     Optional<Municipio> find(Long id);
 
     boolean exists(Long id);

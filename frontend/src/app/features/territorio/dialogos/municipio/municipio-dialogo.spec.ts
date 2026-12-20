@@ -63,7 +63,7 @@ describe('MunicipioDialogo', () => {
   const provincia = () => html.querySelector('select')!;
   const comunidad = () => html.querySelector('[hgFormularioDatos] .c-dato__valor')!;
   const recibirProvincias = async () => {
-    http.expectOne('/api/provincias').flush([albacete, alicante]);
+    http.expectOne('/api/provincias').flush({ data: [albacete, alicante] });
     await actualizar();
   };
   const elegirProvincia = async (texto: string) => {
@@ -98,11 +98,11 @@ describe('MunicipioDialogo', () => {
     boton('Guardar').click();
     const put = http.expectOne('/api/municipios/1');
     expect(put.request.body).toEqual({ codigo: '02001', nombre: 'Albacete', provinciaId: 3 });
-    put.flush({ id: 1, codigo: '02001', nombre: 'Albacete', provincia: alicante });
+    put.flush({ data: { id: 1, codigo: '02001', nombre: 'Albacete', provincia: alicante }, messages: { info: 'Municipio actualizado' } });
     await actualizar();
     expect(provincia().selectedOptions[0].textContent?.trim()).toBe('Alicante');
     expect(boton('Guardar').disabled).toBe(true);
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('El municipio ha sido actualizado.');
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Municipio actualizado: «02001 - Albacete».');
   });
 
   it('no deja guardar sin provincia ni sin código', async () => {
@@ -128,11 +128,11 @@ describe('MunicipioDialogo', () => {
     expect(put.request.method).toBe('PUT');
     expect(put.request.body).toEqual({ codigo: '99999', nombre: 'Nuevo', provinciaId: 2 });
     expect(ref.close).not.toHaveBeenCalled();
-    put.flush({ id: 1, codigo: '99999', nombre: 'Nuevo', provincia: albacete });
+    put.flush({ data: { id: 1, codigo: '99999', nombre: 'Nuevo', provincia: albacete }, messages: { info: 'Municipio actualizado' } });
     await actualizar();
 
     expect(ref.close).not.toHaveBeenCalled();
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('El municipio ha sido actualizado.');
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Municipio actualizado: «99999 - Nuevo».');
   });
 
   it('«Borrar» pide confirmación, borra con el id y cierra el diálogo con true', async () => {
@@ -145,7 +145,7 @@ describe('MunicipioDialogo', () => {
     });
     const delete_ = http.expectOne('/api/municipios/1');
     expect(delete_.request.method).toBe('DELETE');
-    delete_.flush(null);
+    delete_.flush({ data: null, messages: { info: 'Municipio borrado' } });
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
@@ -174,11 +174,11 @@ describe('MunicipioDialogo', () => {
     const post = http.expectOne('/api/municipios');
     expect(post.request.method).toBe('POST');
     expect(post.request.body).toEqual({ nombre: 'Nuevo', provinciaId: 2 });
-    post.flush({ id: 9000, codigo: '02999', nombre: 'Nuevo', provincia: albacete });
+    post.flush({ data: { id: 9000, codigo: '02999', nombre: 'Nuevo', provincia: albacete }, messages: { info: 'Municipio creado' } });
     await actualizar();
 
     expect(boton('Borrar municipio').disabled).toBe(false);
     expect(ref.close).not.toHaveBeenCalled();
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado el municipio «02999 - Nuevo».');
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Municipio creado: «02999 - Nuevo».');
   });
 });

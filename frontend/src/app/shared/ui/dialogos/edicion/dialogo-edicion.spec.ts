@@ -38,8 +38,10 @@ describe('DialogoEdicion', () => {
     teclas = new Subject<{ key: string }>();
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => clicFuera, keydownEvents: () => teclas };
     confirmacion = confirmacionFalsa();
-    crear = vi.fn(() => of({ id: 5, codigo: '05', nombre: 'Nueva' }));
-    editar = vi.fn(() => of({ id: 2, codigo: '02', nombre: 'Aragón guardado' }));
+    crear = vi.fn(() => of({ data: { id: 5, codigo: '05', nombre: 'Nueva' }, messages: { info: 'Comunidad autónoma creada' } }));
+    editar = vi.fn(() =>
+      of({ data: { id: 2, codigo: '02', nombre: 'Aragón guardado' }, messages: { info: 'Comunidad autónoma actualizada' } }),
+    );
     borrar = vi.fn(() => of(null));
 
     await TestBed.configureTestingModule({
@@ -92,7 +94,7 @@ describe('DialogoEdicion', () => {
     expect(crear).not.toHaveBeenCalled();
     expect(html.querySelector('input')?.value).toBe('Aragón guardado');
     expect(boton('Guardar').disabled).toBe(true);
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma ha sido actualizada.');
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Comunidad autónoma actualizada: «02 - Aragón guardado».');
     expect(ref.close).not.toHaveBeenCalled();
   });
 
@@ -107,22 +109,23 @@ describe('DialogoEdicion', () => {
     expect(crear).toHaveBeenCalledWith({ nombre: 'Nueva' });
     expect(editar).not.toHaveBeenCalled();
     expect(fixture.componentInstance.id()).toBe(5);
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la comunidad autónoma «05 - Nueva».');
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Comunidad autónoma creada: «05 - Nueva».');
     expect(boton('Borrar comunidad autónoma').disabled).toBe(false);
   });
 
-  it('el artículo y el participio de los mensajes siguen el género de la entidad', async () => {
+  it('el aviso del panel es el que trae la respuesta, con el código y el nombre guardados', async () => {
     fixture.componentRef.setInput('entidad', { nombre: 'municipio', femenina: false });
+    editar.mockReturnValue(of({ data: { id: 2, codigo: '02', nombre: 'Otro' }, messages: { info: 'Municipio actualizado' } }));
     await escribir('Otro');
 
     boton('Guardar').click();
     await fixture.whenStable();
 
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('El municipio ha sido actualizado.');
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Municipio actualizado: «02 - Otro».');
   });
 
   it('guardar mal: sale el motivo en el panel de mensajes y no se pierde lo escrito', async () => {
-    editar.mockReturnValue(throwError(() => new HttpErrorResponse({ error: { detail: 'Ya existe' }, status: 409 })));
+    editar.mockReturnValue(throwError(() => new HttpErrorResponse({ error: { data: null, messages: { error: [{ code: 'CODIGO_ALREADY_EXISTS', description: 'Ya existe' }] } }, status: 409 })));
     await escribir('Aragón nuevo');
 
     boton('Guardar').click();
@@ -161,7 +164,7 @@ describe('DialogoEdicion', () => {
   });
 
   it('borrar mal: sale el motivo en el panel y el diálogo sigue abierto', async () => {
-    borrar.mockReturnValue(throwError(() => new HttpErrorResponse({ error: { detail: 'Tiene provincias' }, status: 409 })));
+    borrar.mockReturnValue(throwError(() => new HttpErrorResponse({ error: { data: null, messages: { error: [{ code: 'TIENE_PROVINCIAS', description: 'Tiene provincias' }] } }, status: 409 })));
 
     boton('Borrar comunidad autónoma').click();
     await fixture.whenStable();

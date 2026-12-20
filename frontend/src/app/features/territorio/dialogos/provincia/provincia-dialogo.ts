@@ -53,7 +53,7 @@ export class ProvinciaDialogo {
     if (!this.comunidades.hasValue()) {
       return [];
     }
-    return this.comunidades.value();
+    return this.comunidades.value().data;
   }
 
   protected readonly pagina = signal(0);

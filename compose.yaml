@@ -35,6 +35,7 @@ services:
       FABRICA_IBAN: ${FABRICA_IBAN:?}
       JWT_SECRET: ${JWT_SECRET:?}
       LOG_LEVEL_WEB: ${LOG_LEVEL_WEB:?}
+      SWAGGER_UI_ENABLED: ${SWAGGER_UI_ENABLED:?}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 

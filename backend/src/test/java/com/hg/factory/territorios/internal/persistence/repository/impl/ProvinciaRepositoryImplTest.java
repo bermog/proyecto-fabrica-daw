@@ -107,7 +107,8 @@ class ProvinciaRepositoryImplTest {
 
             assertThatThrownBy(() -> repository.save(provincia))
                     .isInstanceOf(CodigoAlreadyExistsException.class)
-                    .hasMessage("Ya existe la provincia 04");
+                    .hasMessage("Ya existe la provincia 04")
+                    .hasFieldOrPropertyWithValue("code", "CODIGO_ALREADY_EXISTS");
         }
 
         @Test

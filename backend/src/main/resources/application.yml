@@ -17,6 +17,15 @@ spring:
     username: ${RABBITMQ_USERNAME}
     password: ${RABBITMQ_PASSWORD}
 
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_UI_ENABLED}
+  swagger-ui:
+    enabled: ${SWAGGER_UI_ENABLED}
+    urls:
+      - name: territorios
+        url: /openapi/territorios.yaml
+
 logging:
   level:
     org.springframework.web: ${LOG_LEVEL_WEB}

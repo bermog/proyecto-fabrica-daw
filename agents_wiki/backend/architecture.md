@@ -1,5 +1,5 @@
 ---
-description: Los 8 módulos de negocio del monolito modular más shared, las capas de cada módulo y qué va en cada paquete, las reglas de nombres, qué módulo puede usar cuál, los DTOs y mappers de cada capa, las transacciones y los handlers de errores. Leer cuando añades, mueves o renombras una clase o un paquete, o cambias cómo depende un módulo de otro.
+description: Los 8 módulos de negocio del monolito modular más shared, las capas de cada módulo y qué va en cada paquete, las reglas de nombres, qué módulo puede usar cuál, los DTOs y mappers de cada capa, las transacciones, los handlers de errores con sus `code`, la forma de las respuestas y las convenciones HTTP que se siguen y las que se descartan. Leer cuando añades, mueves o renombras una clase o un paquete, cambias cómo depende un módulo de otro, añades un error o un endpoint o decides un estado HTTP.
 ---
 
 # Arquitectura del backend
@@ -8,11 +8,11 @@ El backend es un monolito modular con arquitectura limpia dentro de cada módulo
 
 ## Carpetas
 
-El backend es el proyecto Maven de [backend](/backend), con su fichero de build [pom.xml](/backend/pom.xml). El paquete base es `com.hg.factory`, con la clase [FabricaApplication](/backend/src/main/java/com/hg/factory/FabricaApplication.java) en su raíz y 1 paquete por módulo. La tabla es el diseño: en el código solo existen `shared` y `territorios`, y `shared` solo tiene los subpaquetes `domain`, `exception`, `mapper` y `handler`, sin `Dinero`, `config` ni `contador`.
+El backend es el proyecto Maven de [backend](/backend), con su fichero de build [pom.xml](/backend/pom.xml). El paquete base es `com.hg.factory`, con la clase [FabricaApplication](/backend/src/main/java/com/hg/factory/FabricaApplication.java) en su raíz y 1 paquete por módulo. La tabla es el diseño: en el código solo existen `shared` y `territorios`, y `shared` solo tiene los subpaquetes `domain`, `exception`, `mapper`, `handler`, `response` y `config`, este último solo con `OpenApiConfig`, sin `Dinero`, `FabricaProperties`, `RabbitConfig` ni `contador`.
 
 | Módulo | Contenido |
 |--------|-----------|
-| `shared` | Código técnico sin lógica de negocio, en subpaquetes según quién los usa: `domain` (`ValueObject`, `Dinero`, `Pagina`), `exception`, `mapper` (`MapStructConfig`, `ValueObjectMapper`), `config` (`FabricaProperties`, `RabbitConfig`), `contador` y `handler` (`GlobalExceptionHandler`). El detalle está en [Monolito modular](modular-monolith.md#0-shared). |
+| `shared` | Código técnico sin lógica de negocio, en subpaquetes según quién los usa: `domain` (`ValueObject`, `Dinero`, `Pagina`), `exception`, `mapper` (`MapStructConfig`, `ValueObjectMapper`), `config` (`OpenApiConfig`, `FabricaProperties`, `RabbitConfig`), `contador`, `handler` (`GlobalExceptionHandler`) y `response` (`ApiResponse`, `Messages`, `ErrorMessage`, `Pagination`). El detalle está en [Monolito modular](modular-monolith.md#0-shared). |
 | `territorios` | Comunidades autónomas, provincias y municipios del INE. |
 | `usuarios` | Tiendas (clientes), trabajadores, el login con JWT, las API keys y toda la configuración de seguridad. |
 | `catalogo` | Muebles, fotos y categorías. |
@@ -111,21 +111,48 @@ graph TD
 
 ### Errores
 
-- Cada módulo tiene `<Modulo>ExceptionHandler` en `internal.controller.handler`, un `@RestControllerAdvice(basePackages = "com.hg.factory.<modulo>")` con `@Order(Ordered.HIGHEST_PRECEDENCE)` (ADR-11).
-- `BusinessException` de `shared.exception` lleva un mensaje en español para el usuario, y `NotFoundException` y `DomainValidationException` la extienden. `DomainValidationException` es un dato que incumple una regla del dominio por sí mismo, que fallaría igual con cualquier estado guardado. `BusinessException` es una operación que choca con el estado guardado, como un código repetido o un borrado con hijos.
-- Cada error de negocio de un módulo es una excepción propia en `internal.domain.exception`, como `ProvinciaNotFoundException` o `CodigoAlreadyExistsException` en territorios, que arma su mensaje en el constructor a partir de los datos, así que el service solo escribe `throw new ProvinciaNotFoundException(id)`. Extiende `NotFoundException` o `BusinessException`, nunca `RuntimeException`. El `<Modulo>ExceptionHandler` del módulo trata cada una con su estado y su `title` propio, y es la única clase del controller que usa `internal.domain.exception`. Extienden las de `shared` porque el advice del módulo solo atiende a sus propios controllers: si la excepción llega a un controller de otro módulo, por ejemplo por `TerritoriosModule`, la trata `GlobalExceptionHandler` por su clase padre con el 404 o el 409 genérico, y no con el 500.
-- [GlobalExceptionHandler](/backend/src/main/java/com/hg/factory/shared/handler/GlobalExceptionHandler.java), en `shared.handler`, tiene `@Order(Ordered.LOWEST_PRECEDENCE)` y trata los errores comunes. Sus respuestas llevan `title` y `detail` en español:
+Toda respuesta de error es el envoltorio de [ADR-03 de las decisiones comunes](../common/ADR.md): `data` es `null` y `messages.error` es una lista de `{code, field, description}`. `ApiResponse`, `Messages`, `ErrorMessage` y `Pagination` son records de `shared.response`, expuesto con `@NamedInterface("response")`, y los usan los controllers y los handlers. No están en `shared.dto` porque `ArchitectureArchTest` solo deja usar el `dto` de otro módulo a `application.usecase` y `application.mapper`.
 
-| Error | Estado | Cuerpo |
-|-------|--------|--------|
-| `MethodArgumentNotValidException` | 400 | La propiedad `errores`, una lista de `{campo, mensaje}` con 1 elemento por campo que falla. El `mensaje` es el de Bean Validation. |
-| `ConstraintViolationException` | 400 | El mismo cuerpo, con 1 elemento de `errores` por parámetro de ruta o query que falla, con su nombre como `campo`. |
-| `DomainValidationException` | 400 | El mensaje de la excepción en `detail`, sin `errores`. |
-| `NotFoundException` | 404 | El mensaje de la excepción en `detail`. |
-| `BusinessException` que su módulo no trata | 409 | El mensaje de la excepción en `detail`. |
-| Cualquier otra `Exception` | 500 | Un mensaje genérico, sin traza. La traza va al log. |
+- Cada módulo tiene `<Modulo>ExceptionHandler` en `internal.controller.handler`, un `@RestControllerAdvice(basePackages = "com.hg.factory.<modulo>")` con `@Order(Ordered.HIGHEST_PRECEDENCE)` (ADR-11). Trata sus excepciones por su clase padre y lee `ex.getCode()` y `ex.getMessage()`: `NotFoundException` (404), `BusinessException` (409) y `DomainValidationException` (400). El de `DomainValidationException` hace falta en el handler de cualquier módulo, porque extiende `BusinessException` y el del módulo, de mayor precedencia, la recogería como 409.
+- `BusinessException` de `shared.exception` lleva un `code` y un mensaje en español para el usuario, y `NotFoundException` y `DomainValidationException` la extienden. El `code` es un `String` que declara cada excepción en su constructor, con `super(code, mensaje)`, no un enum, para que `shared` no conozca los `code` de los módulos. No hay una clase de constantes: cada `code` es un literal en su excepción o en su handler. `DomainValidationException` es un dato que incumple una regla del dominio por sí mismo, que fallaría igual con cualquier estado guardado. `BusinessException` es una operación que choca con el estado guardado, como un código repetido o un borrado con hijos.
+- Cada error de negocio de un módulo es una excepción propia en `internal.domain.exception`, como `ProvinciaNotFoundException` o `CodigoAlreadyExistsException` en territorios, que arma su `code` y su mensaje en el constructor a partir de los datos, así que el service solo escribe `throw new ProvinciaNotFoundException(id)`. Extiende `NotFoundException` o `BusinessException`, nunca `RuntimeException`. Los `code` de un módulo son su excepción en mayúsculas con guiones bajos y sin `Exception`: `PROVINCIA_NOT_FOUND`, `CODIGO_ALREADY_EXISTS`. Extienden las de `shared` porque el advice del módulo solo atiende a sus propios controllers: si la excepción llega a un controller de otro módulo, por ejemplo por `TerritoriosModule`, la trata `GlobalExceptionHandler` por su clase padre con el 404 o el 409 genérico, y no con el 500.
+- [GlobalExceptionHandler](/backend/src/main/java/com/hg/factory/shared/handler/GlobalExceptionHandler.java), en `shared.handler`, tiene `@Order(Ordered.LOWEST_PRECEDENCE)` y trata los errores comunes. Cada respuesta lleva su estado y estos `code`:
 
+| Error | Estado | `code` | `description` |
+|-------|--------|--------|---------------|
+| `MethodArgumentNotValidException` | 400 | `VALIDATION`, 1 error por campo, con `field` | El `x-pattern-message` o `x-size-message` del campo en el contrato o, sin ellos, el mensaje de Bean Validation en el idioma del `Accept-Language` del cliente |
+| `ConstraintViolationException` (parámetro de ruta o query) | 400 | `VALIDATION`, con `field` | El mismo |
+| `DomainValidationException` | 400 | `INVALID_DATA` | El mensaje de la excepción |
+| `NotFoundException` que su módulo no trata | 404 | `NOT_FOUND` | El mensaje de la excepción |
+| `BusinessException` que su módulo no trata | 409 | `BUSINESS_RULE` | El mensaje de la excepción |
+| Las 4xx de Spring MVC: ruta inexistente, método no admitido, JSON ilegible… | Su 4xx | `REQUEST_ERROR` | «La petición no es válida.» El `detail` de Spring, en inglés, va al log en `debug` |
+| Cualquier otra `Exception`, y cualquier 5xx de Spring MVC | 500 | `INTERNAL_ERROR` | «Se ha producido un error inesperado. Inténtalo de nuevo más tarde. (ref. 7f3a9c1e)» |
+
+- `field` solo va en `VALIDATION`, con la ruta completa del campo: `nombre` o `lineas[2].cantidad`. Para un parámetro de ruta o query, `parameterPath` une con «.» los nodos de la ruta que no son el método, así que `listMunicipios.size` da `size`.
+- La referencia del 500 son los 8 primeros caracteres de un `UUID` aleatorio. Sale en la `description` y en el log, `Error inesperado (ref. 7f3a9c1e)` con la traza, para que quien recibe el error pueda dar la referencia y se encuentre su traza. Las trazas no salen en la respuesta.
+- `TerritoriosExceptionHandler` tiene 4 métodos: `DomainValidationException` (400), `NotFoundException` (404), `BusinessException` (409) y `DataIntegrityViolationException` (409, `DATA_CONFLICT`, «La operación entra en conflicto con otros datos guardados», con la causa en el log como aviso).
 - Las interfaces `XxxApi` que genera OpenAPI llevan `@Validated` de clase, así que Spring valida los parámetros de ruta y query con un proxy AOP, que lanza `ConstraintViolationException`, y no con la validación propia de Spring MVC, que lanzaría `HandlerMethodValidationException`. Por eso el handler no trata `HandlerMethodValidationException`.
-- El handler extiende `ResponseEntityExceptionHandler`, así que las excepciones de Spring MVC, como una ruta que no existe, un método no admitido o un JSON ilegible, conservan su estado en vez de acabar en el 500. Las de estado 4xx que no están en la tabla llevan los `title` y `detail` de Spring, en inglés. Las de estado 5xx, como un fallo al escribir la respuesta, llevan el mismo mensaje genérico en español que el 500 y su traza va al log.
-- El panel y la tienda web reciben `ProblemDetail`. La API para las Tiendas tiene su propio formato, según [Integraciones](integrations.md).
+- El handler extiende `ResponseEntityExceptionHandler`, así que las excepciones de Spring MVC conservan su estado y sus cabeceras en vez de acabar en el 500.
+- El panel y la tienda web reciben el envoltorio (ADR-03 de [las decisiones comunes](../common/ADR.md)). La API para las Tiendas tiene su propio formato, según [Integraciones](integrations.md).
+- `UNAUTHORIZED` (401) y `FORBIDDEN` (403) son los `code` por convención para cuando exista Spring Security, según [Seguridad](security.md).
 - Un borrado que rechaza una foreign key `RESTRICT` se traduce en un error de negocio.
+
+### Respuestas correctas
+
+- El controller forma la respuesta: `ApiResponse.of(data)` en una lectura, `ApiResponse.of(data, info)` en un alta o una edición y `ApiResponse.page(data, pagination)` en un listado paginado, que convierte la `Pagina` del dominio en `data` más `Pagination` (ADR-22).
+- El `info` es un texto fijo por operación y entidad, escrito a mano en el controller con su género y sin punto final, como «Provincia creada», «Municipio actualizado» o «Comunidad autónoma borrada». El frontend le añade el registro. Las lecturas no llevan `info`.
+- Los estados HTTP son los de siempre: 200 en las lecturas y las ediciones, 201 en las altas, sin `Location`, y 200 en el DELETE, con `data: null` y su `info`.
+- `data` va siempre, también `null`. `messages` y `pagination` solo van si tienen contenido.
+
+## Convenciones HTTP
+
+Valen para el panel y la tienda web. La API para las Tiendas sigue el formato del enunciado, según [Integraciones](integrations.md).
+
+- Se siguen:
+  - Los recursos son sustantivos en plural, anidados cuando el hijo no existe sin su padre: `/api/provincias/{id}/municipios`.
+  - Cada método HTTP significa lo suyo: `GET` lee, `POST` crea, `PUT` reemplaza el recurso entero y `DELETE` lo borra.
+  - Un cambio de estado es un subrecurso, no un campo que se edita: `POST /pedidos/{id}/fabricacion`.
+  - 401 es no autenticado y 403 es sin permiso.
+  - `page`, `size` y `sort` y los filtros van como parámetros de la consulta.
+  - Las fechas son ISO 8601 y el dinero es `BigDecimal`.
+- Se descartan a propósito: `PATCH` (un `PUT` entero y un subrecurso para cada cambio de estado), `422` (los errores de validación son `400` con `VALIDATION` y los de negocio `409`), `ETag` e `If-Match`, HATEOAS y enlaces en las respuestas, y la versión en la URL.

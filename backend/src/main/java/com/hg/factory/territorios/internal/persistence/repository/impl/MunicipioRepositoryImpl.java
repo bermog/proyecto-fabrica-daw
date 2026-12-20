@@ -46,6 +46,15 @@ public class MunicipioRepositoryImpl implements MunicipioRepository {
     }
 
     @Override
+    public Pagina<Municipio> listByComunidad(Long comunidadId, int page, int size) {
+        return mapper.toPagina(
+                dao.findPageByComunidad(comunidadId, page, size),
+                page,
+                size,
+                dao.countByComunidad(comunidadId));
+    }
+
+    @Override
     public Optional<Municipio> find(Long id) {
         return dao.findById(id).map(mapper::toModel);
     }

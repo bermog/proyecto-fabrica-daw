@@ -5,6 +5,6 @@ import com.hg.factory.shared.exception.BusinessException;
 public class TerritorioHasChildrenException extends BusinessException {
 
     public TerritorioHasChildrenException(String territorio, String hijos) {
-        super(territorio + " tiene " + hijos);
+        super("TERRITORIO_HAS_CHILDREN", territorio + " tiene " + hijos);
     }
 }

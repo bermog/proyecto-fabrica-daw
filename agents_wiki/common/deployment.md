@@ -1,5 +1,5 @@
 ---
-description: Dónde se despliega la aplicación, el compose.yaml y el Dockerfile del backend, la rama de cada máquina, el .env con las variables y los perfiles de cada entorno, cómo arrancar en local desde la terminal o IntelliJ, y lo que el despliegue debe dar para las fotos, RabbitMQ y las claves. Leer cuando despliegas, arrancas la aplicación en local, cambias un contenedor o añades un ajuste que cambia entre entornos.
+description: Dónde se despliega la aplicación, el compose.yaml y el Dockerfile del backend, la rama de cada máquina, el .env con las variables y los perfiles de cada entorno, cómo arrancar en local desde la terminal o IntelliJ, dónde está Swagger UI y cuándo se desactiva, y lo que el despliegue debe dar para las fotos, RabbitMQ y las claves. Leer cuando despliegas, arrancas la aplicación en local, abres Swagger UI, cambias un contenedor o añades un ajuste que cambia entre entornos.
 ---
 
 # Despliegue
@@ -25,9 +25,10 @@ La pila y el servidor de despliegue están en [Tecnología común](technology.md
 - La máquina de producción tiene la rama `main`, a la que `develop` pasa al publicar. Una máquina de desarrollo tiene `develop` o la rama de un issue.
 - Lo que cambia entre máquinas está en el fichero `.env` de la raíz, que no se sube a git. Se crea copiando [.env.example](/.env.example), que tiene los valores de desarrollo. Si falta una variable, `docker compose` no arranca y dice cuál.
 - En desarrollo, `SPRING_PROFILES_ACTIVE=dev`. En producción, `SPRING_PROFILES_ACTIVE=prod`, y el `.env` tiene contraseñas propias una `JWT_SECRET` aleatoria y `LOG_LEVEL_WEB=INFO`. La clave del JWT y las contraseñas de producción solo están en ese `.env`.
-- [application.yml](/backend/src/main/resources/application.yml) lee de una variable de entorno, sin valor por defecto, cada valor que cambia entre entornos: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `RABBITMQ_HOST`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`, `FABRICA_NOMBRE`, `FABRICA_CIF`, `FABRICA_IBAN`, `JWT_SECRET` y `LOG_LEVEL_WEB`. La excepción es `RABBITMQ_PORT`, con 5672 por defecto en `application.yml`.
+- [application.yml](/backend/src/main/resources/application.yml) lee de una variable de entorno, sin valor por defecto, cada valor que cambia entre entornos: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `RABBITMQ_HOST`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`, `FABRICA_NOMBRE`, `FABRICA_CIF`, `FABRICA_IBAN`, `JWT_SECRET`, `LOG_LEVEL_WEB` y `SWAGGER_UI_ENABLED`. La excepción es `RABBITMQ_PORT`, con 5672 por defecto en `application.yml`.
 - `compose.yaml` pasa al backend esas variables menos las de RabbitMQ, y forma `DB_URL` con el nombre del servicio `mariadb` y `DB_NAME`. No hay un `application-<perfil>.yml` por entorno: todo valor que cambia entre entornos sale del `.env`, y el perfil solo nombra el entorno.
 - `LOG_LEVEL_WEB` es el nivel de log de `org.springframework.web`. Con `DEBUG`, el valor de desarrollo, el log del backend muestra cada petición, el controlador que la atiende y su respuesta. En producción es `INFO`, y las peticiones las registra nginx, así que el backend no tiene access log de Tomcat.
+- `SWAGGER_UI_ENABLED` activa Swagger UI y el endpoint de contratos: `true` en desarrollo y `false` en producción, donde `/swagger-ui.html` y `/openapi/**` dan 404. Gobierna `springdoc.swagger-ui.enabled`, `springdoc.api-docs.enabled` y la condición de `OpenApiConfig`, según [Swagger UI](#swagger-ui).
 - Para arrancar, el código solo necesita MariaDB. Sin Spring AMQP ni Spring Security en el `pom.xml`, nada lee las variables de RabbitMQ ni `JWT_SECRET`, y ninguna clase lee `FABRICA_NOMBRE`, `FABRICA_CIF` ni `FABRICA_IBAN`.
 - Un ajuste nuevo que cambia entre entornos lleva una variable de entorno en `application.yml`, una línea en el `environment` del servicio `backend` de `compose.yaml`, una línea en `.env.example` y otra en el `.env` de producción.
 
@@ -38,3 +39,10 @@ La pila y el servidor de despliegue están en [Tecnología común](technology.md
 3. `docker compose logs -f backend` muestra el log, y `docker compose down` para los contenedores sin borrar el volumen.
 
 En IntelliJ, la configuración de ejecución `Fabrica` de [.run/Fabrica.run.xml](/.run/Fabrica.run.xml) hace el paso 2: es de tipo Docker Compose, apunta a `compose.yaml` y lo levanta con `--build`. Necesita el plugin Docker de IntelliJ con una conexión a Docker llamada `Docker`.
+
+## Swagger UI
+
+Con `SWAGGER_UI_ENABLED=true`, el backend enseña sus contratos OpenAPI en Swagger UI. En local está en `http://localhost:8080/swagger-ui.html`, que redirige a `/swagger-ui/index.html`, o en el puerto `BACKEND_PORT` del `.env`.
+
+- Swagger UI lista 1 contrato por módulo, tal cual está en `resources/openapi`, en `springdoc.swagger-ui.urls` de [application.yml](/backend/src/main/resources/application.yml). Cada contrato se sirve en `/openapi/<modulo>.yaml`, por ejemplo `/openapi/territorios.yaml`, desde [OpenApiConfig](/backend/src/main/java/com/hg/factory/shared/config/OpenApiConfig.java).
+- Con `SWAGGER_UI_ENABLED=false`, `OpenApiConfig` no se crea y springdoc no publica nada: Swagger UI, `/v3/api-docs` y `/openapi/**` dan 404.

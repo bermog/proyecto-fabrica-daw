@@ -13,8 +13,8 @@ const URL_PROVINCIAS = '/api/comunidades/2/provincias';
 const aragon = { id: 2, codigo: '02', nombre: 'Aragón' };
 const teruel = { id: 44, codigo: '44', nombre: 'Teruel', comunidad: aragon };
 const huesca = { id: 22, codigo: '22', nombre: 'Huesca', comunidad: aragon };
-const contar = (id: number) => `/api/provincias/${id}/municipios?page=0&size=1`;
-const pagina = (total: number) => ({ content: [], page: { size: 1, number: 0, totalElements: total, totalPages: total } });
+const URL_MUNICIPIOS = '/api/comunidades/2/municipios?page=0&size=1';
+const pagina = (total: number) => ({ data: [], pagination: { size: 1, number: 0, totalElements: total, totalPages: total } });
 
 describe('ComunidadDialogo', () => {
   let fixture: ComponentFixture<ComunidadDialogo>;
@@ -64,10 +64,8 @@ describe('ComunidadDialogo', () => {
   });
 
   it('enseña sus campos, los totales y la tabla de provincias', async () => {
-    http.expectOne(URL_PROVINCIAS).flush([teruel, huesca]);
-    await actualizar();
-    http.expectOne(contar(44)).flush(pagina(236));
-    http.expectOne(contar(22)).flush(pagina(202));
+    http.expectOne(URL_PROVINCIAS).flush({ data: [teruel, huesca] });
+    http.expectOne(URL_MUNICIPIOS).flush(pagina(438));
     await actualizar();
 
     const inputs = html.querySelectorAll<HTMLInputElement>('input');
@@ -79,21 +77,25 @@ describe('ComunidadDialogo', () => {
     expect(html.querySelector('tbody')?.textContent).toContain('Teruel');
   });
 
-  it('no enseña el total de municipios hasta que han llegado todas las respuestas', async () => {
-    http.expectOne(URL_PROVINCIAS).flush([teruel, huesca]);
+  it('no enseña el total de municipios hasta que llega', async () => {
+    http.expectOne(URL_PROVINCIAS).flush({ data: [teruel, huesca] });
     await actualizar();
-    http.expectOne(contar(44)).flush(pagina(236));
-    await actualizar();
-    const municipios = () => valoresDato()[0];
-    expect(municipios()).toBe('');
+    expect(valoresDato()[0]).toBe('');
 
-    http.expectOne(contar(22)).flush(pagina(202));
+    http.expectOne(URL_MUNICIPIOS).flush(pagina(438));
     await actualizar();
-    expect(municipios()).toBe('438');
+    expect(valoresDato()[0]).toBe('438');
+  });
+
+  it('si falla el total de municipios, su campo sale vacío y el diálogo sigue funcionando', async () => {
+    http.expectOne(URL_PROVINCIAS).flush({ data: [teruel, huesca] });
+    http.expectOne(URL_MUNICIPIOS).flush(null, { status: 500, statusText: 'Error' });
+    await actualizar();
+    expect(valoresDato()).toEqual(['', '2']);
   });
 
   it('al guardar envía el código y el nombre, y sigue usando el id', async () => {
-    http.expectOne(URL_PROVINCIAS).flush([]);
+    http.expectOne(URL_PROVINCIAS).flush({ data: [] });
     await escribir(0, '03');
     await escribir(1, 'Nueva');
     boton('Guardar').click();
@@ -101,10 +103,10 @@ describe('ComunidadDialogo', () => {
     const put = http.expectOne('/api/comunidades/2');
     expect(put.request.method).toBe('PUT');
     expect(put.request.body).toEqual({ codigo: '03', nombre: 'Nueva' });
-    put.flush({ id: 2, codigo: '03', nombre: 'Nueva' });
+    put.flush({ data: { id: 2, codigo: '03', nombre: 'Nueva' }, messages: { info: 'Comunidad autónoma actualizada' } });
     await actualizar();
     expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma ha sido actualizada.');
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Comunidad autónoma actualizada: «03 - Nueva».');
     // Las provincias no se vuelven a pedir: su URL lleva el id, que no cambia
     http.expectNone(URL_PROVINCIAS);
 
@@ -117,36 +119,38 @@ describe('ComunidadDialogo', () => {
     });
     const delete_ = http.expectOne('/api/comunidades/2');
     expect(delete_.request.method).toBe('DELETE');
-    delete_.flush(null);
+    delete_.flush({ data: null, messages: { info: 'Comunidad autónoma borrada' } });
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
-  it('al pulsar una provincia abre su diálogo y, al cerrarse, vuelve a pedir la tabla y los totales', async () => {
-    http.expectOne(URL_PROVINCIAS).flush([teruel]);
-    await actualizar();
-    http.expectOne(contar(44)).flush(pagina(236));
+  it('al pulsar una provincia abre su diálogo y, al cerrarse, vuelve a pedir la tabla y el total de municipios', async () => {
+    http.expectOne(URL_PROVINCIAS).flush({ data: [teruel] });
+    http.expectOne(URL_MUNICIPIOS).flush(pagina(236));
     await actualizar();
 
     html.querySelector<HTMLElement>('tbody tr')!.click();
     expect(provinciaDialogo.abrir).toHaveBeenCalledWith({ provincia: teruel });
     await actualizar();
-    http.expectOne(URL_PROVINCIAS).flush([teruel]);
+    http.expectOne(URL_PROVINCIAS).flush({ data: [teruel] });
+    http.expectOne(URL_MUNICIPIOS).flush(pagina(230));
     await actualizar();
-    http.expectOne(contar(44)).flush(pagina(230));
+    expect(valoresDato()[0]).toBe('230');
   });
 
   it('«Añadir provincia» abre la provincia nueva en esa comunidad, con la comunidad fija, y al cerrarse vuelve a pedir la tabla', async () => {
-    http.expectOne(URL_PROVINCIAS).flush([]);
+    http.expectOne(URL_PROVINCIAS).flush({ data: [] });
+    http.expectOne(URL_MUNICIPIOS).flush(pagina(0));
     await actualizar();
 
     boton('Añadir provincia').click();
     expect(provinciaDialogo.abrir).toHaveBeenCalledWith({ comunidad: aragon });
     await actualizar();
-    http.expectOne(URL_PROVINCIAS).flush([]);
+    http.expectOne(URL_PROVINCIAS).flush({ data: [] });
+    http.expectOne(URL_MUNICIPIOS).flush(pagina(0));
   });
 
   it('«Deshacer cambios» restaura el código y el nombre guardados sin cerrar', async () => {
-    http.expectOne(URL_PROVINCIAS).flush([]);
+    http.expectOne(URL_PROVINCIAS).flush({ data: [] });
     await actualizar();
     expect(boton('Deshacer cambios').disabled).toBe(true);
 
@@ -222,15 +226,16 @@ describe('ComunidadDialogo (nueva)', () => {
     const post = http.expectOne('/api/comunidades');
     expect(post.request.method).toBe('POST');
     expect(post.request.body).toEqual({ nombre: 'Nueva' });
-    post.flush({ id: 20, codigo: '20', nombre: 'Nueva' });
+    post.flush({ data: { id: 20, codigo: '20', nombre: 'Nueva' }, messages: { info: 'Comunidad autónoma creada' } });
     await actualizar();
 
     expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
     expect(html.querySelectorAll<HTMLInputElement>('input')[0].value).toBe('20');
     expect(boton('Borrar comunidad autónoma').disabled).toBe(false);
     expect(boton('Añadir provincia').disabled).toBe(false);
-    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la comunidad autónoma «20 - Nueva».');
-    http.expectOne('/api/comunidades/20/provincias').flush([]);
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('Comunidad autónoma creada: «20 - Nueva».');
+    http.expectOne('/api/comunidades/20/provincias').flush({ data: [] });
+    http.expectOne('/api/comunidades/20/municipios?page=0&size=1').flush(pagina(0));
   });
 
   it('en el alta hay «Cancelar», siempre encendido, que no vacía los campos, y no hay «Deshacer cambios»', async () => {

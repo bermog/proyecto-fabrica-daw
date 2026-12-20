@@ -52,7 +52,8 @@ class ProvinciaServiceImplTest {
 
             assertThatThrownBy(() -> service.listByComunidad(99L))
                     .isInstanceOf(ComunidadNotFoundException.class)
-                    .hasMessage("No existe la comunidad con id 99");
+                    .hasMessage("No existe la comunidad autónoma con id 99")
+                    .hasFieldOrPropertyWithValue("code", "COMUNIDAD_NOT_FOUND");
             verify(provinciaRepository, never()).listByComunidad(anyLong());
         }
     }
@@ -69,7 +70,8 @@ class ProvinciaServiceImplTest {
 
             assertThatThrownBy(() -> service.get(99L))
                     .isInstanceOf(ProvinciaNotFoundException.class)
-                    .hasMessage("No existe la provincia con id 99");
+                    .hasMessage("No existe la provincia con id 99")
+                    .hasFieldOrPropertyWithValue("code", "PROVINCIA_NOT_FOUND");
         }
     }
 
@@ -85,7 +87,8 @@ class ProvinciaServiceImplTest {
 
             assertThatThrownBy(() -> service.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 99L))
                     .isInstanceOf(ComunidadNotFoundException.class)
-                    .hasMessage("No existe la comunidad con id 99");
+                    .hasMessage("No existe la comunidad autónoma con id 99")
+                    .hasFieldOrPropertyWithValue("code", "COMUNIDAD_NOT_FOUND");
             verify(provinciaRepository, never()).save(any());
         }
 
@@ -128,7 +131,8 @@ class ProvinciaServiceImplTest {
 
             assertThatThrownBy(() -> service.create(null, new TerritorioNombre("Nueva"), 1L))
                     .isInstanceOf(CodigoExhaustedException.class)
-                    .hasMessage("No hay un código después de 99: indica un código libre");
+                    .hasMessage("No hay un código después de 99: indica un código libre")
+                    .hasFieldOrPropertyWithValue("code", "CODIGO_EXHAUSTED");
             verify(provinciaRepository, never()).save(any());
         }
     }
@@ -145,7 +149,8 @@ class ProvinciaServiceImplTest {
 
             assertThatThrownBy(() -> service.update(99L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 1L))
                     .isInstanceOf(ProvinciaNotFoundException.class)
-                    .hasMessage("No existe la provincia con id 99");
+                    .hasMessage("No existe la provincia con id 99")
+                    .hasFieldOrPropertyWithValue("code", "PROVINCIA_NOT_FOUND");
             verify(provinciaRepository, never()).save(any());
         }
 
@@ -160,7 +165,8 @@ class ProvinciaServiceImplTest {
 
             assertThatThrownBy(() -> service.update(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 99L))
                     .isInstanceOf(ComunidadNotFoundException.class)
-                    .hasMessage("No existe la comunidad con id 99");
+                    .hasMessage("No existe la comunidad autónoma con id 99")
+                    .hasFieldOrPropertyWithValue("code", "COMUNIDAD_NOT_FOUND");
             verify(provinciaRepository, never()).save(any());
         }
 
@@ -197,7 +203,8 @@ class ProvinciaServiceImplTest {
 
             assertThatThrownBy(() -> service.delete(99L))
                     .isInstanceOf(ProvinciaNotFoundException.class)
-                    .hasMessage("No existe la provincia con id 99");
+                    .hasMessage("No existe la provincia con id 99")
+                    .hasFieldOrPropertyWithValue("code", "PROVINCIA_NOT_FOUND");
             verify(provinciaRepository, never()).delete(anyLong());
         }
 
@@ -210,7 +217,8 @@ class ProvinciaServiceImplTest {
 
             assertThatThrownBy(() -> service.delete(4L))
                     .isInstanceOf(TerritorioHasChildrenException.class)
-                    .hasMessage("La provincia tiene municipios");
+                    .hasMessage("La provincia tiene municipios")
+                    .hasFieldOrPropertyWithValue("code", "TERRITORIO_HAS_CHILDREN");
             verify(provinciaRepository, never()).delete(anyLong());
         }
 

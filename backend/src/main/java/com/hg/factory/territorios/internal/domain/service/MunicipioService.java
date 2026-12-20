@@ -11,6 +11,8 @@ public interface MunicipioService {
 
     Pagina<Municipio> listByProvincia(Long provinciaId, int page, int size);
 
+    Pagina<Municipio> listByComunidad(Long comunidadId, int page, int size);
+
     Municipio get(Long id);
 
     Municipio create(MunicipioCodigo codigo, TerritorioNombre nombre, Long provinciaId);

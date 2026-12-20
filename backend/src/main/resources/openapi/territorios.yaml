@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: API de territorios
   description: CRUD de comunidades autónomas, provincias y municipios del INE.
-  version: 1.0.0
+  version: 1.1.0
 tags:
   - name: Comunidades
     description: Comunidades autónomas
@@ -24,9 +24,9 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ComunidadResponse'
+                $ref: '#/components/schemas/ComunidadListApiResponse'
+        '500':
+          $ref: '#/components/responses/500'
     post:
       tags:
         - Comunidades
@@ -45,11 +45,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ComunidadResponse'
+                $ref: '#/components/schemas/ComunidadApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '409':
           $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
   /api/comunidades/{id}:
     get:
       tags:
@@ -65,11 +67,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ComunidadResponse'
+                $ref: '#/components/schemas/ComunidadApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
     put:
       tags:
         - Comunidades
@@ -90,13 +94,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ComunidadResponse'
+                $ref: '#/components/schemas/ComunidadApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
         '409':
           $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
     delete:
       tags:
         - Comunidades
@@ -106,14 +112,20 @@ paths:
       parameters:
         - $ref: '#/components/parameters/ComunidadId'
       responses:
-        '204':
+        '200':
           description: Comunidad borrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
         '409':
           $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
   /api/comunidades/{id}/provincias:
     get:
       tags:
@@ -129,13 +141,37 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ProvinciaResponse'
+                $ref: '#/components/schemas/ProvinciaListApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
+  /api/comunidades/{id}/municipios:
+    get:
+      tags:
+        - Municipios
+      operationId: listMunicipiosByComunidad
+      summary: Lista los municipios de una comunidad
+      description: Devuelve una página de municipios de la comunidad ordenados por código.
+      parameters:
+        - $ref: '#/components/parameters/ComunidadId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de municipios
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MunicipioPaginaApiResponse'
+        '400':
+          $ref: '#/components/responses/400'
+        '404':
+          $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
   /api/provincias:
     get:
       tags:
@@ -149,9 +185,9 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ProvinciaResponse'
+                $ref: '#/components/schemas/ProvinciaListApiResponse'
+        '500':
+          $ref: '#/components/responses/500'
     post:
       tags:
         - Provincias
@@ -170,13 +206,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProvinciaResponse'
+                $ref: '#/components/schemas/ProvinciaApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
         '409':
           $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
   /api/provincias/{id}:
     get:
       tags:
@@ -192,11 +230,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProvinciaResponse'
+                $ref: '#/components/schemas/ProvinciaApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
     put:
       tags:
         - Provincias
@@ -217,13 +257,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProvinciaResponse'
+                $ref: '#/components/schemas/ProvinciaApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
         '409':
           $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
     delete:
       tags:
         - Provincias
@@ -233,14 +275,20 @@ paths:
       parameters:
         - $ref: '#/components/parameters/ProvinciaId'
       responses:
-        '204':
+        '200':
           description: Provincia borrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
         '409':
           $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
   /api/provincias/{id}/municipios:
     get:
       tags:
@@ -258,11 +306,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MunicipioPaginaResponse'
+                $ref: '#/components/schemas/MunicipioPaginaApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
   /api/municipios:
     get:
       tags:
@@ -279,9 +329,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MunicipioPaginaResponse'
+                $ref: '#/components/schemas/MunicipioPaginaApiResponse'
         '400':
           $ref: '#/components/responses/400'
+        '500':
+          $ref: '#/components/responses/500'
     post:
       tags:
         - Municipios
@@ -300,13 +352,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MunicipioResponse'
+                $ref: '#/components/schemas/MunicipioApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
         '409':
           $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
   /api/municipios/{id}:
     get:
       tags:
@@ -322,11 +376,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MunicipioResponse'
+                $ref: '#/components/schemas/MunicipioApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
+        '500':
+          $ref: '#/components/responses/500'
     put:
       tags:
         - Municipios
@@ -347,13 +403,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MunicipioResponse'
+                $ref: '#/components/schemas/MunicipioApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
         '409':
           $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
     delete:
       tags:
         - Municipios
@@ -363,12 +421,20 @@ paths:
       parameters:
         - $ref: '#/components/parameters/MunicipioId'
       responses:
-        '204':
+        '200':
           description: Municipio borrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '500':
+          $ref: '#/components/responses/500'
 components:
   parameters:
     ComunidadId:
@@ -421,21 +487,27 @@ components:
     '400':
       description: Datos no válidos
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/ProblemResponse'
+            $ref: '#/components/schemas/ErrorApiResponse'
     '404':
       description: No encontrado
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/ProblemResponse'
+            $ref: '#/components/schemas/ErrorApiResponse'
     '409':
       description: Operación no permitida
       content:
-        application/problem+json:
+        application/json:
           schema:
-            $ref: '#/components/schemas/ProblemResponse'
+            $ref: '#/components/schemas/ErrorApiResponse'
+    '500':
+      description: Error inesperado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorApiResponse'
   schemas:
     ComunidadCreateRequest:
       type: object
@@ -445,11 +517,14 @@ components:
         codigo:
           type: string
           pattern: '^\d{2}$'
+          x-pattern-message: El código de la comunidad autónoma tiene que tener 2 dígitos
         nombre:
           type: string
           minLength: 1
           maxLength: 100
           pattern: '^.*\S.*$'
+          x-pattern-message: El nombre es obligatorio y tiene como máximo 100 caracteres
+          x-size-message: El nombre es obligatorio y tiene como máximo 100 caracteres
     ComunidadUpdateRequest:
       type: object
       required:
@@ -459,11 +534,14 @@ components:
         codigo:
           type: string
           pattern: '^\d{2}$'
+          x-pattern-message: El código de la comunidad autónoma tiene que tener 2 dígitos
         nombre:
           type: string
           minLength: 1
           maxLength: 100
           pattern: '^.*\S.*$'
+          x-pattern-message: El nombre es obligatorio y tiene como máximo 100 caracteres
+          x-size-message: El nombre es obligatorio y tiene como máximo 100 caracteres
     ProvinciaCreateRequest:
       type: object
       required:
@@ -473,11 +551,14 @@ components:
         codigo:
           type: string
           pattern: '^\d{2}$'
+          x-pattern-message: El código de la provincia tiene que tener 2 dígitos
         nombre:
           type: string
           minLength: 1
           maxLength: 100
           pattern: '^.*\S.*$'
+          x-pattern-message: El nombre es obligatorio y tiene como máximo 100 caracteres
+          x-size-message: El nombre es obligatorio y tiene como máximo 100 caracteres
         comunidadId:
           type: integer
           format: int64
@@ -492,11 +573,14 @@ components:
         codigo:
           type: string
           pattern: '^\d{2}$'
+          x-pattern-message: El código de la provincia tiene que tener 2 dígitos
         nombre:
           type: string
           minLength: 1
           maxLength: 100
           pattern: '^.*\S.*$'
+          x-pattern-message: El nombre es obligatorio y tiene como máximo 100 caracteres
+          x-size-message: El nombre es obligatorio y tiene como máximo 100 caracteres
         comunidadId:
           type: integer
           format: int64
@@ -510,11 +594,14 @@ components:
         codigo:
           type: string
           pattern: '^\d{5}$'
+          x-pattern-message: El código del municipio tiene que tener 5 dígitos
         nombre:
           type: string
           minLength: 1
           maxLength: 100
           pattern: '^.*\S.*$'
+          x-pattern-message: El nombre es obligatorio y tiene como máximo 100 caracteres
+          x-size-message: El nombre es obligatorio y tiene como máximo 100 caracteres
         provinciaId:
           type: integer
           format: int64
@@ -529,11 +616,14 @@ components:
         codigo:
           type: string
           pattern: '^\d{5}$'
+          x-pattern-message: El código del municipio tiene que tener 5 dígitos
         nombre:
           type: string
           minLength: 1
           maxLength: 100
           pattern: '^.*\S.*$'
+          x-pattern-message: El nombre es obligatorio y tiene como máximo 100 caracteres
+          x-size-message: El nombre es obligatorio y tiene como máximo 100 caracteres
         provinciaId:
           type: integer
           format: int64
@@ -586,30 +676,53 @@ components:
           type: string
         provincia:
           $ref: '#/components/schemas/ProvinciaResponse'
-    MunicipioPaginaResponse:
+    Messages:
       type: object
-      required:
-        - content
-        - page
       properties:
-        content:
+        info:
+          type: string
+        error:
           type: array
           items:
-            $ref: '#/components/schemas/MunicipioResponse'
-        page:
-          $ref: '#/components/schemas/PaginaMetadataResponse'
-    PaginaMetadataResponse:
+            $ref: '#/components/schemas/ErrorMessage'
+    ErrorMessage:
       type: object
       required:
-        - size
+        - code
+        - description
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION
+            - INVALID_DATA
+            - NOT_FOUND
+            - BUSINESS_RULE
+            - DATA_CONFLICT
+            - REQUEST_ERROR
+            - INTERNAL_ERROR
+            - COMUNIDAD_NOT_FOUND
+            - PROVINCIA_NOT_FOUND
+            - MUNICIPIO_NOT_FOUND
+            - CODIGO_ALREADY_EXISTS
+            - CODIGO_EXHAUSTED
+            - TERRITORIO_HAS_CHILDREN
+        field:
+          type: string
+        description:
+          type: string
+    Pagination:
+      type: object
+      required:
         - number
+        - size
         - totalElements
         - totalPages
       properties:
-        size:
+        number:
           type: integer
           format: int32
-        number:
+        size:
           type: integer
           format: int32
         totalElements:
@@ -618,28 +731,102 @@ components:
         totalPages:
           type: integer
           format: int32
-    ProblemResponse:
+    ComunidadApiResponse:
       type: object
+      required:
+        - data
       properties:
-        type:
-          type: string
-        title:
-          type: string
-        status:
-          type: integer
-          format: int32
-        detail:
-          type: string
-        instance:
-          type: string
-        errores:
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/ComunidadResponse'
+        messages:
+          $ref: '#/components/schemas/Messages'
+    ComunidadListApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
           type: array
+          nullable: true
           items:
-            $ref: '#/components/schemas/FieldErrorResponse'
-    FieldErrorResponse:
+            $ref: '#/components/schemas/ComunidadResponse'
+        messages:
+          $ref: '#/components/schemas/Messages'
+    ProvinciaApiResponse:
       type: object
+      required:
+        - data
       properties:
-        campo:
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/ProvinciaResponse'
+        messages:
+          $ref: '#/components/schemas/Messages'
+    ProvinciaListApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/ProvinciaResponse'
+        messages:
+          $ref: '#/components/schemas/Messages'
+    MunicipioApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MunicipioResponse'
+        messages:
+          $ref: '#/components/schemas/Messages'
+    MunicipioPaginaApiResponse:
+      type: object
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/MunicipioResponse'
+        messages:
+          $ref: '#/components/schemas/Messages'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    EmptyApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
           type: string
-        mensaje:
+          nullable: true
+          enum:
+            - null
+          description: Siempre null
+        messages:
+          $ref: '#/components/schemas/Messages'
+    ErrorApiResponse:
+      type: object
+      required:
+        - data
+        - messages
+      properties:
+        data:
           type: string
+          nullable: true
+          enum:
+            - null
+          description: Siempre null
+        messages:
+          $ref: '#/components/schemas/Messages'

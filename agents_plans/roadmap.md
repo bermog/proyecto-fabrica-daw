@@ -14,18 +14,18 @@ Cada integración se hace en el mismo sprint que el módulo al que pertenece, no
 
 ## Reparto
 
-Somos 2 personas, y cada una lleva una capa en todos los sprints:
+Somos 2 personas. Cada una se encarga sobre todo de una capa, pero ninguna está atada a ella: los 2 trabajan en el backend y en el frontend según lo que pida cada tarea. El nombre de una tarea o de un bloque dice quién la lleva, no quién puede tocar su código.
 
-- **Damian, backend:** el proyecto Maven, los módulos, las migraciones, los contratos OpenAPI, la seguridad, las integraciones, los tests unitarios, de arquitectura, de API y de carga, y el despliegue (`compose.yaml` de este repositorio y el servidor).
-- **Fernando, frontend:** el proyecto Angular, las pantallas de la tienda y del panel, los formularios con su validación, y los tests E2E.
+- **Damian, sobre todo backend:** el proyecto Maven, los módulos, las migraciones, los contratos OpenAPI, la seguridad, las integraciones, los tests unitarios, de arquitectura, de API y de carga, y el despliegue (`compose.yaml` de este repositorio y el servidor).
+- **Fernando, sobre todo frontend:** el proyecto Angular, las pantallas de la tienda y del panel, los formularios con su validación, y los tests E2E.
 
 Para trabajar cada uno por su lado:
 
-- **El contrato es la frontera.** Damian escribe el `<modulo>.yaml` de cada módulo al principio del sprint, antes que su código, y Fernando lo revisa en un PR pequeño. Cuando se aprueba, cada uno programa contra él sin esperar al otro.
+- **El contrato es la frontera.** Damian escribe el `<modulo>.yaml` de cada módulo al principio del sprint, antes que su código, y Fernando lo revisa antes de que nadie programe contra él. Cuando lo aprueba, cada uno programa contra él sin esperar al otro.
 - **Fernando no espera al backend:** programa contra un servidor simulado generado desde el contrato. Las dos partes se juntan al final del sprint, con los tests E2E contra el backend real.
-- **Un issue de GitHub y una rama por trabajo**, con `/do-git`, desde `develop`. Cada PR lo revisa la otra persona.
+- **Un issue de GitHub y una rama por trabajo**, con `/do-git`, desde `develop`. No hay PRs: `/do-git issue-finish` lleva el issue a `develop` en un solo commit.
 - **Cada uno planifica sus issues** con do-plan. Lo que cambie el contrato se acuerda entre los 2 antes de programarlo.
-- **Cambiar el contrato a mitad de sprint** se avisa y pasa por un PR que revisa el otro, porque rompe el trabajo de los 2.
+- **Cambiar el contrato a mitad de sprint** se avisa, y el otro revisa el contrato antes de programarlo, porque rompe el trabajo de los 2.
 - **La demo de cada sprint se hace juntos**, con el flujo completo en el servidor.
 
 ## Cómo se trabaja en cada sprint
@@ -45,7 +45,7 @@ Para trabajar cada uno por su lado:
 
 **Objetivo:** la estructura mínima del backend y del frontend funcionando en local, con un módulo de punta a punta: un CRUD de comunidades, provincias y municipios en el backend, y una SPA con una implementación sencilla de cada pantalla. Los tests se hacen al final, en una tarea aparte.
 
-El sprint se divide en 8 tareas. Las 4 primeras van en 2 líneas en paralelo: Damian hace la 1 y después la 2, y Fernando, la 3 y después la 4. Damian escribe el contrato `territorios.yaml` antes de que Fernando empiece la tarea 4. Después, Fernando hace la 5 (estilos), y Damian, la 6 (backend real), la 7 (tests) y la 8 (padre en las respuestas). Cada tarea tiene su propio issue de GitHub y su carpeta de plan `AAAA-MM-DD-<issue>`, con la cadena `especificacion.md` → `diseno.md` → `tareas.md`, y se planifica cuando su responsable termina la anterior.
+El sprint se divide en 9 tareas. Las 4 primeras van en 2 líneas en paralelo: Damian hace la 1 y después la 2, y Fernando, la 3 y después la 4. Damian escribe el contrato `territorios.yaml` antes de que Fernando empiece la tarea 4. Después, Fernando hace la 5 (estilos), y Damian, la 6 (backend real), la 7 (tests), la 8 (padre en las respuestas) y la 9 (envoltorio de las respuestas y Swagger UI, en el backend y en el frontend). Cada tarea tiene su propio issue de GitHub y su carpeta de plan `AAAA-MM-DD-<issue>`, con la cadena `especificacion.md` → `diseno.md` → `tareas.md`, y se planifica cuando su responsable termina la anterior.
 
 En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funciona desde la SPA. Al cerrar la tarea 7 también pasan los tests unitarios y de arquitectura del backend. El resto de la definición de hecho (Error Prone, Pitest, tests de API y E2E, y despliegue) se cumple en el sprint 2.
 
@@ -106,6 +106,24 @@ Las respuestas de provincias y municipios devuelven su padre completo, igual que
   - [x] el diálogo de municipio lee la comunidad de la provincia elegida y deja de pedirla con `ComunidadApi`.
 - [x] Tests: mappers, casos de uso y tests de API de las respuestas.
 - [x] Wiki: ADR del padre embebido en las respuestas, con los tipos que ya existen, y solo el id en las peticiones. Si `ProvinciaResponse` gana campos que solo necesita su propia pantalla, el padre embebido pasa a un tipo reducido con su sufijo en la convención.
+
+### [ ] Tarea 9: envoltorio de las respuestas y Swagger UI (`respuestas-envoltorio`), Damian, #21
+
+Todas las respuestas del backend usan el mismo envoltorio, que sustituye a `ProblemDetail` (RFC 9457) y al par `content`/`page` de los listados, y el frontend pasa a leerlo. El backend y el frontend se cambian en el mismo issue, para que la aplicación no quede rota entre medias. Plan: [20261219-214009-21-respuestas-envoltorio](20261219-214009-21-respuestas-envoltorio/tareas.md), en 2 fases.
+
+- [ ] Fase 1, Swagger UI y municipios por comunidad:
+  - [ ] Swagger UI con springdoc-openapi 3.3.0, solo en desarrollo con la variable `SWAGGER_UI_ENABLED`, que enseña los contratos de `resources/openapi` tal cual, servidos por `shared.config.OpenApiConfig`;
+  - [ ] `GET /api/comunidades/{id}/municipios` paginado, en espejo del de la provincia (404 si la comunidad no existe);
+  - [ ] el diálogo de la comunidad lee el total de municipios con 1 sola petición en lugar de 1 por provincia, y desaparece `countByProvincia`.
+- [ ] Fase 2, el envoltorio:
+  - [ ] `data` siempre, también `null` en los errores y los borrados; `pagination` solo en los listados paginados (`number`, `size`, `totalElements` y `totalPages`); `messages` solo cuando hay algo que decir;
+  - [ ] `messages.info` es 1 texto fijo por operación con su género («Provincia creada», «Comunidad autónoma actualizada», «Municipio borrado»), y el diálogo de edición enseña `${info}: «${código} - ${nombre}».`; el borrado no se enseña;
+  - [ ] `messages.error` es una lista de `{code, field, description}`, con `code` en texto (`MUNICIPIO_NOT_FOUND`, `VALIDATION`…), `field` solo en los errores de validación, con la ruta completa, y `description` en español; el `500` lleva una referencia de 8 caracteres que también va al log;
+  - [ ] los códigos de estado HTTP no cambian, salvo `DELETE`, que pasa de `204` a `200` para llevar el mensaje;
+  - [ ] backend: `ApiResponse`, `Messages`, `ErrorMessage` y `Pagination` en `shared.response`, mapeados desde el contrato con `schemaMappings`; cada excepción declara su `code`;
+  - [ ] frontend: todos los métodos de los servicios de `api/` devuelven el envoltorio tal cual, y las pantallas leen `data` y `pagination`; `mensajesDeError` lee `messages.error`.
+- [ ] Tests: unitarios, de arquitectura y del frontend adaptados. Los tests de API quedan para el sprint 2.
+- [ ] Wiki: ADR del envoltorio (inspirado en JSON:API y la guía JSON de Google, y por qué sustituye a RFC 9457), los errores de [Arquitectura](../agents_wiki/backend/architecture.md#errores), las convenciones HTTP que se siguen (subrecursos para los cambios de estado, `401` frente a `403`, `page`/`size`/`sort`, fechas ISO 8601, dinero en `BigDecimal`) y las que se descartan a propósito (PATCH, `422`, ETag, HATEOAS, versión en la URL).
 
 ## Sprint 2 (23 dic – 5 ene): login, `usuarios` y API key
 

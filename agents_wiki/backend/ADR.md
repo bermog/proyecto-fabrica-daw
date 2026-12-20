@@ -79,7 +79,7 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 ## ADR-11 · Cada módulo traduce sus excepciones con su propio handler
 
 **Contexto**: Cada módulo tiene sus excepciones de negocio. Un handler global las conocería todas y dependería de todos los módulos.
-**Decisión**: Cada módulo tiene su propio `@RestControllerAdvice`, con más prioridad que el global de `shared`, que solo trata los errores comunes. Las reglas están en [Arquitectura](architecture.md#errores).
+**Decisión**: Cada módulo tiene su propio `@RestControllerAdvice`, con más prioridad que el global de `shared`, que solo trata los errores comunes. Cada excepción declara su `code` en el constructor, y el handler del módulo trata sus excepciones por su clase padre y lee `getCode()`, también `DomainValidationException`, que extiende `BusinessException` y de otro modo saldría como 409. Las reglas están en [Arquitectura](architecture.md#errores).
 **Alternativas descartadas**: Un solo handler global, porque `shared` dependería de las excepciones de todos los módulos.
 **Consecuencias**: Las excepciones de un módulo no salen de él. Hay que mantener el orden con `@Order`, porque Spring usa el primer advice que sabe tratar la excepción.
 
@@ -151,14 +151,14 @@ Solo hay decisiones con una alternativa real descartada y un porqué que no se v
 **Contexto**: Los códigos del INE tienen un formato fijo (2 o 5 dígitos). Bean Validation los comprueba en el contrato, pero el dominio puede usarse sin pasar por el controller, y el controller no puede usar `internal.domain.model` (ADR-12).
 **Decisión**: Los códigos y nombres con reglas son records de `domain.model.vo` con la entidad primero en el nombre, que comprueban su formato en el constructor y lanzan `DomainValidationException`. Solo los usan los modelos, los repositories del dominio y los use cases, y el resto de capas usan `String`, según [Arquitectura](architecture.md#modelos-y-use-cases).
 **Alternativas descartadas**: Solo Bean Validation en el contrato, porque el dominio aceptaría códigos inválidos que no vinieran del controller. Value objects también en los DTOs de `application.usecase.dto`, porque el controller dependería de `domain.model` y habría que abrir una excepción en la regla de capas.
-**Consecuencias**: Un modelo no puede tener un código o un nombre inválido. Cada value object implementa `ValueObject` de `shared.domain`, y un único `ValueObjectMapper`, que `MapStructConfig` añade a todos los mappers, lo convierte en `String`. Un formato inválido que llegue al dominio da 400, como el que rechaza Bean Validation, pero sin la lista `errores`, porque el value object no sabe qué campo del contrato lo trae.
+**Consecuencias**: Un modelo no puede tener un código o un nombre inválido. Cada value object implementa `ValueObject` de `shared.domain`, y un único `ValueObjectMapper`, que `MapStructConfig` añade a todos los mappers, lo convierte en `String`. Un formato inválido que llegue al dominio da 400, como el que rechaza Bean Validation, pero sin `field`, porque el value object no sabe qué campo del contrato lo trae.
 
-## ADR-22 · Los listados paginados tienen la forma JSON de PagedModel con schemas propios
+## ADR-22 · Los listados paginados devuelven la página en data y sus metadatos en pagination
 
-**Contexto**: Los municipios son 8.132 y hay que paginarlos. El controller devuelve los tipos generados desde OpenAPI, y el dominio no puede usar Spring Data.
-**Decisión**: Cada listado paginado declara en su contrato un `XxxPaginaResponse` con `content` y `page` (`size`, `number`, `totalElements`, `totalPages`), la forma JSON de `PagedModel`. El use case recibe `page` y `size` como `int`, el DAO lee la página y el total, el `RepositoryImpl` devuelve una `Pagina<Modelo>` de `shared`, y el use case la convierte en su `XxxPaginaResult`, según [Persistencia](persistence.md#clases).
-**Alternativas descartadas**: Devolver `PagedModel` de Spring con `schemaMappings` y `x-spring-paginated`, porque el generador maneja mal los genéricos y `Pageable` llegaría a capas que no deben conocer Spring Data. Un formato de página con otra forma, porque la de `PagedModel` es la que conoce quien usa Spring.
-**Consecuencias**: El JSON coincide con el de Spring Data, y el dominio no depende de Spring Data. Cada listado paginado tiene su propio `XxxPaginaResult` y su propio response de página; `Pagina` es la misma para todos.
+**Contexto**: Los municipios son 8.132 y hay que paginarlos. El controller devuelve los tipos generados desde OpenAPI, y el dominio no puede usar Spring Data ni conocer HTTP.
+**Decisión**: El use case recibe `page` y `size` como `int`, el DAO lee la página y el total, el `RepositoryImpl` devuelve una `Pagina<Modelo>` de `shared.domain`, y el use case la convierte en su `XxxPaginaResult`, según [Persistencia](persistence.md#clases). El controller la convierte en `data` (la lista) más `Pagination` de `shared.response` (`number`, `size`, `totalElements`, `totalPages`), el envoltorio común de ADR-03 de [las decisiones comunes](../common/ADR.md).
+**Alternativas descartadas**: Devolver `PagedModel` de Spring con `schemaMappings` y `x-spring-paginated`, porque el generador maneja mal los genéricos y `Pageable` llegaría a capas que no deben conocer Spring Data. Un formato de página con otra forma, o la de `PagedModel` (`content` y `page`), porque el envoltorio común ya da 1 sola forma para toda respuesta. Que el repository devuelva `Pagination`, porque el dominio dependería de HTTP.
+**Consecuencias**: `Pagina` es la misma para todos los listados y `Pagination` es solo el bloque de metadatos del JSON. Cada listado paginado tiene su propio `XxxPaginaResult` y su envoltorio de página en el contrato.
 
 ## ADR-23 · Los use cases solo llaman a services, y solo los services llaman a los repositories
 

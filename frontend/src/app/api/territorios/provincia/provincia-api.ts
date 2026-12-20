@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Service } from '@angular/core';
-import { API_URL } from '../../api';
+import { API_URL, ApiResponse } from '../../api';
 import { BaseCrud } from '../../base-crud';
 import { Provincia } from './provincia.model';
 
@@ -15,7 +15,7 @@ export class ProvinciaApi extends BaseCrud<Provincia> {
   }
 
   listByComunidad(id: () => number | undefined) {
-    return httpResource<Provincia[]>(() => {
+    return httpResource<ApiResponse<Provincia[]>>(() => {
       const currentId = id();
       if (currentId === undefined) {
         return undefined;

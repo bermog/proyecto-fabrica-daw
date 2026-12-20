@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ComunidadApi } from '../../../../api/territorios/comunidad/comunidad-api';
 import { Comunidad } from '../../../../api/territorios/comunidad/comunidad.model';
 import { MunicipioApi } from '../../../../api/territorios/municipio/municipio-api';
@@ -38,29 +38,7 @@ export class ComunidadDialogo {
   ];
 
   protected readonly provincias = inject(ProvinciaApi).listByComunidad(() => this.id());
-  // El campo sale vacío hasta que han llegado todas las respuestas, para no enseñar una suma a medias.
-  private readonly totalMunicipios = signal(0);
-  private readonly respuestasPendientes = signal(0);
-
-  constructor() {
-    effect((onCleanup) => {
-      this.totalMunicipios.set(0);
-      if (!this.provincias.hasValue()) {
-        return;
-      }
-      this.respuestasPendientes.set(this.provincias.value().length);
-      const peticiones = this.provincias.value().map((provincia) =>
-        this.municipioApi.countByProvincia(provincia.id).subscribe({
-          next: (total) => this.totalMunicipios.update((suma) => suma + total),
-          // Cada petición termina una vez, con su respuesta o con un error: si una falla, queda la suma de las demás
-          error: () => this.respuestasPendientes.update((n) => n - 1),
-          complete: () => this.respuestasPendientes.update((n) => n - 1),
-        }),
-      );
-      // Si llega otra lista de provincias, se cancelan las peticiones anteriores
-      onCleanup(() => peticiones.forEach((peticion) => peticion.unsubscribe()));
-    });
-  }
+  private readonly municipios = this.municipioApi.listByComunidad(() => this.id());
 
   protected readonly datos: DatoEdicion[] = [
     { etiqueta: 'Municipios', columnas: 1, valor: () => this.numeroDeMunicipios() },
@@ -81,17 +59,17 @@ export class ComunidadDialogo {
     if (!this.provincias.hasValue()) {
       return '';
     }
-    return this.provincias.value().length;
+    return this.provincias.value().data.length;
   }
 
   private numeroDeMunicipios(): number | string {
     if (this.id() === undefined) {
       return 0;
     }
-    if (!this.provincias.hasValue() || this.respuestasPendientes() > 0) {
+    if (!this.municipios.hasValue()) {
       return '';
     }
-    return this.totalMunicipios();
+    return this.municipios.value().pagination?.totalElements ?? '';
   }
 
   // Sin código no se manda: undefined no viaja en el JSON y lo genera la API.
@@ -102,12 +80,17 @@ export class ComunidadDialogo {
   protected readonly editar = (id: number, valores: ValoresFormulario) => this.comunidadApi.update(id, valores as Comunidad);
   protected readonly borrar = (id: number) => this.comunidadApi.delete(id);
 
-  // La provincia se abre encima, con su comunidad fija. Al cerrarse (se haya borrado o editado algo) se vuelve a pedir
+  // Al cerrarse el diálogo de la provincia se recarga siempre: se puede haber borrado o editado algo.
   protected abrirProvincia(provincia: Provincia): void {
-    this.provinciaDialogoService.abrir({ provincia }).subscribe(() => this.provincias.reload());
+    this.provinciaDialogoService.abrir({ provincia }).subscribe(() => this.recargar());
   }
 
   protected nuevaProvincia(): void {
-    this.provinciaDialogoService.abrir({ comunidad: this.guardada() }).subscribe(() => this.provincias.reload());
+    this.provinciaDialogoService.abrir({ comunidad: this.guardada() }).subscribe(() => this.recargar());
+  }
+
+  private recargar(): void {
+    this.provincias.reload();
+    this.municipios.reload();
   }
 }

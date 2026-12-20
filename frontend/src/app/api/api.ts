@@ -5,12 +5,27 @@ export const PAGE_SIZE = 8;
 
 export const PAGE_SIZE_LISTADO = 10;
 
-export interface Pagina<T> {
-  content: T[];
-  page: {
-    size: number;
-    number: number;
-    totalElements: number;
-    totalPages: number;
-  };
+// La forma de toda respuesta de la API. `messages` solo va si hay algo que decir y `pagination`, en los listados paginados.
+export interface ApiResponse<T> {
+  data: T;
+  messages?: Messages;
+  pagination?: Pagination;
+}
+
+export interface Messages {
+  info?: string;
+  error?: ErrorMessage[];
+}
+
+export interface ErrorMessage {
+  code: string;
+  field?: string;
+  description: string;
+}
+
+export interface Pagination {
+  number: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }

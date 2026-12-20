@@ -33,7 +33,7 @@ describe('ComunidadListado', () => {
   it('«Añadir comunidad autónoma» abre el diálogo de una comunidad nueva y, al cerrarse, vuelve a pedir el listado', async () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
     await new Promise((resolver) => setTimeout(resolver));
     fixture.detectChanges();
 
@@ -42,12 +42,12 @@ describe('ComunidadListado', () => {
     boton.click();
     expect(dialogo.abrir).toHaveBeenCalledWith({ comunidad: undefined });
     await new Promise((resolver) => setTimeout(resolver));
-    http.expectOne('/api/comunidades').flush([]);
+    http.expectOne('/api/comunidades').flush({ data: [] });
   });
 
   it('las columnas son «Código» y «Comunidad»', async () => {
     fixture.detectChanges();
-    TestBed.inject(HttpTestingController).expectOne('/api/comunidades').flush([]);
+    TestBed.inject(HttpTestingController).expectOne('/api/comunidades').flush({ data: [] });
     await new Promise((resolver) => setTimeout(resolver));
     fixture.detectChanges();
 
@@ -59,14 +59,14 @@ describe('ComunidadListado', () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     const aragon = { id: 2, codigo: '02', nombre: 'Aragón' };
-    http.expectOne('/api/comunidades').flush([aragon]);
+    http.expectOne('/api/comunidades').flush({ data: [aragon] });
     await new Promise((resolver) => setTimeout(resolver));
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('tbody tr').click();
     expect(dialogo.abrir).toHaveBeenCalledWith({ comunidad: aragon });
     await new Promise((resolver) => setTimeout(resolver));
-    http.expectOne('/api/comunidades').flush([aragon]);
+    http.expectOne('/api/comunidades').flush({ data: [aragon] });
   });
 
   describe('orden en el navegador', () => {
@@ -83,7 +83,7 @@ describe('ComunidadListado', () => {
 
     beforeEach(async () => {
       fixture.detectChanges();
-      TestBed.inject(HttpTestingController).expectOne('/api/comunidades').flush(comunidades);
+      TestBed.inject(HttpTestingController).expectOne('/api/comunidades').flush({ data: comunidades });
       await actualizar();
     });
 

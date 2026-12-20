@@ -113,7 +113,8 @@ class MunicipioRepositoryImplTest {
 
             assertThatThrownBy(() -> repository.save(municipio))
                     .isInstanceOf(CodigoAlreadyExistsException.class)
-                    .hasMessage("Ya existe el municipio 04013");
+                    .hasMessage("Ya existe el municipio 04013")
+                    .hasFieldOrPropertyWithValue("code", "CODIGO_ALREADY_EXISTS");
         }
 
         @Test

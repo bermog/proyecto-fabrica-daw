@@ -6,7 +6,7 @@ import { MunicipioDialogoService } from '../../dialogos/municipio/municipio-dial
 import { MunicipioListado } from './municipio-listado';
 
 const URL = (pagina: number) => `/api/municipios?page=${pagina}&size=10`;
-const pagina = (content: object[], total: number) => ({ content, page: { size: 8, number: 0, totalElements: total, totalPages: 2 } });
+const pagina = (data: object[], total: number) => ({ data, pagination: { size: 8, number: 0, totalElements: total, totalPages: 2 } });
 const huesca = { id: 22, codigo: '22', nombre: 'Huesca', comunidad: { id: 2, codigo: '02', nombre: 'Aragón' } };
 const abiego = { id: 1, codigo: '22001', nombre: 'Abiego', provincia: huesca };
 

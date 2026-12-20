@@ -1,5 +1,6 @@
 package com.hg.factory.territorios.internal.controller;
 
+import com.hg.factory.shared.response.ApiResponse;
 import com.hg.factory.territorios.internal.application.usecase.ComunidadUseCase;
 import com.hg.factory.territorios.internal.controller.api.ComunidadesApi;
 import com.hg.factory.territorios.internal.controller.dto.ComunidadCreateRequest;
@@ -23,29 +24,29 @@ public class ComunidadController implements ComunidadesApi {
     }
 
     @Override
-    public ResponseEntity<List<ComunidadResponse>> listComunidades() {
-        return ResponseEntity.ok(mapper.toResponses(useCase.list()));
+    public ResponseEntity<ApiResponse<List<ComunidadResponse>>> listComunidades() {
+        return ResponseEntity.ok(ApiResponse.of(mapper.toResponses(useCase.list())));
     }
 
     @Override
-    public ResponseEntity<ComunidadResponse> getComunidad(Long id) {
-        return ResponseEntity.ok(mapper.toResponse(useCase.get(id)));
+    public ResponseEntity<ApiResponse<ComunidadResponse>> getComunidad(Long id) {
+        return ResponseEntity.ok(ApiResponse.of(mapper.toResponse(useCase.get(id))));
     }
 
     @Override
-    public ResponseEntity<ComunidadResponse> createComunidad(ComunidadCreateRequest request) {
+    public ResponseEntity<ApiResponse<ComunidadResponse>> createComunidad(ComunidadCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(mapper.toResponse(useCase.create(mapper.toCommand(request))));
+                .body(ApiResponse.of(mapper.toResponse(useCase.create(mapper.toCommand(request))), "Comunidad autónoma creada"));
     }
 
     @Override
-    public ResponseEntity<ComunidadResponse> updateComunidad(Long id, ComunidadUpdateRequest request) {
-        return ResponseEntity.ok(mapper.toResponse(useCase.update(id, mapper.toCommand(request))));
+    public ResponseEntity<ApiResponse<ComunidadResponse>> updateComunidad(Long id, ComunidadUpdateRequest request) {
+        return ResponseEntity.ok(ApiResponse.of(mapper.toResponse(useCase.update(id, mapper.toCommand(request))), "Comunidad autónoma actualizada"));
     }
 
     @Override
-    public ResponseEntity<Void> deleteComunidad(Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteComunidad(Long id) {
         useCase.delete(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.of(null, "Comunidad autónoma borrada"));
     }
 }

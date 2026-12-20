@@ -22,7 +22,7 @@ interface Fila {
 })
 class Prueba {
   readonly pagina = signal(0);
-  readonly recurso = httpResource<Fila[] | { content: Fila[] }>(() => `/filas/${this.pagina()}`);
+  readonly recurso = httpResource<{ data: Fila[]; pagination?: { totalElements: number } }>(() => `/filas/${this.pagina()}`);
   readonly pulsadas: Fila[] = [];
   readonly filasMinimas = signal(0);
 }
@@ -48,7 +48,7 @@ describe('Tabla', () => {
     fixture.detectChanges();
   });
 
-  async function responder(datos: Fila[] | { content: Fila[] }) {
+  async function responder(datos: { data: Fila[]; pagination?: { totalElements: number } }) {
     http.expectOne(`/filas/${component.pagina()}`).flush(datos);
     await fixture.whenStable();
   }
@@ -59,7 +59,7 @@ describe('Tabla', () => {
   }
 
   it('solo tiene las columnas pedidas, sin «Acciones»', async () => {
-    await responder(filas);
+    await responder({ data: filas });
 
     expect(textos('th')).toEqual(['Código', 'Comunidad']);
     expect(textos('tbody td')).toEqual(['01', 'Andalucía', '02', 'Aragón']);
@@ -67,14 +67,14 @@ describe('Tabla', () => {
   });
 
   it('pulsar la fila emite una vez con la fila', async () => {
-    await responder(filas);
+    await responder({ data: filas });
 
     fixture.nativeElement.querySelectorAll('tbody tr')[1].querySelector('td').click();
     expect(component.pulsadas).toEqual([filas[1]]);
   });
 
   it('pulsar el botón de la columna principal emite una sola vez', async () => {
-    await responder(filas);
+    await responder({ data: filas });
 
     fixture.nativeElement.querySelector('tbody .c-enlace').click();
     expect(component.pulsadas).toEqual([filas[0]]);
@@ -95,26 +95,26 @@ describe('Tabla', () => {
 
   it('rellena con filas invisibles hasta filasMinimas', async () => {
     component.filasMinimas.set(5);
-    await responder(filas);
+    await responder({ data: filas });
 
     expect(textos('.c-tabla__fila--cuerpo')).toHaveLength(2);
     expect(textos('.c-tabla__fila--relleno')).toHaveLength(3);
   });
 
   it('pinta las filas de una página', async () => {
-    await responder({ content: filas });
+    await responder({ data: filas, pagination: { totalElements: 2 } });
 
     expect(textos('tbody .c-enlace')).toEqual(['Andalucía', 'Aragón']);
   });
 
   it('mientras carga otra página siguen las filas anteriores', async () => {
-    await responder({ content: [filas[0]] });
+    await responder({ data: [filas[0]], pagination: { totalElements: 2 } });
 
     component.pagina.set(1);
     fixture.detectChanges();
     expect(textos('tbody .c-enlace')).toEqual(['Andalucía']);
 
-    await responder({ content: [filas[1]] });
+    await responder({ data: [filas[1]], pagination: { totalElements: 2 } });
     expect(textos('tbody .c-enlace')).toEqual(['Aragón']);
   });
 });
@@ -131,7 +131,7 @@ describe('Tabla', () => {
   `,
 })
 class PruebaOrden {
-  readonly datos = signal<(Fila & { comunidad: string })[] | undefined>(undefined);
+  readonly datos = signal<{ data: (Fila & { comunidad: string })[] } | undefined>(undefined);
   readonly fallo = signal(false);
   readonly orden = signal<Orden | null>(null);
   readonly fuente = {
@@ -153,7 +153,7 @@ describe('Tabla (fuente calculada y orden)', () => {
 
   it('acepta filas calculadas: «Cargando…» hasta que hay datos y luego las pinta', async () => {
     expect(html().textContent).toContain('Cargando…');
-    fixture.componentInstance.datos.set([{ codigo: '39', nombre: 'Cantabria', comunidad: 'Cantabria' }]);
+    fixture.componentInstance.datos.set({ data: [{ codigo: '39', nombre: 'Cantabria', comunidad: 'Cantabria' }] });
     await fixture.whenStable();
     expect(html().querySelector('tbody')!.textContent).toContain('Cantabria');
   });
@@ -166,7 +166,7 @@ describe('Tabla (fuente calculada y orden)', () => {
 
   describe('orden', () => {
     beforeEach(async () => {
-      fixture.componentInstance.datos.set([{ codigo: '39', nombre: 'Cantabria', comunidad: 'Cantabria' }]);
+      fixture.componentInstance.datos.set({ data: [{ codigo: '39', nombre: 'Cantabria', comunidad: 'Cantabria' }] });
       await fixture.whenStable();
     });
 

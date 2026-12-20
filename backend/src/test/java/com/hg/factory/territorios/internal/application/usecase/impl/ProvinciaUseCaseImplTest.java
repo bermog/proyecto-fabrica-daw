@@ -79,7 +79,8 @@ class ProvinciaUseCaseImplTest {
 
             assertThatThrownBy(() -> useCase.create(new ProvinciaCreateCommand("4", "Almería", 1L)))
                     .isInstanceOf(DomainValidationException.class)
-                    .hasMessage("El código de la provincia tiene que tener 2 dígitos");
+                    .hasMessage("El código de la provincia tiene que tener 2 dígitos")
+                    .hasFieldOrPropertyWithValue("code", "INVALID_DATA");
             verifyNoInteractions(service);
         }
 
@@ -90,7 +91,8 @@ class ProvinciaUseCaseImplTest {
 
             assertThatThrownBy(() -> useCase.create(new ProvinciaCreateCommand("04", " ", 1L)))
                     .isInstanceOf(DomainValidationException.class)
-                    .hasMessage("El nombre es obligatorio y tiene como máximo 100 caracteres");
+                    .hasMessage("El nombre es obligatorio y tiene como máximo 100 caracteres")
+                    .hasFieldOrPropertyWithValue("code", "INVALID_DATA");
             verifyNoInteractions(service);
         }
 
@@ -117,7 +119,8 @@ class ProvinciaUseCaseImplTest {
 
             assertThatThrownBy(() -> useCase.update(4L, new ProvinciaUpdateCommand(null, "Almería", 1L)))
                     .isInstanceOf(DomainValidationException.class)
-                    .hasMessage("El código de la provincia tiene que tener 2 dígitos");
+                    .hasMessage("El código de la provincia tiene que tener 2 dígitos")
+                    .hasFieldOrPropertyWithValue("code", "INVALID_DATA");
             verifyNoInteractions(service);
         }
 

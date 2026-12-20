@@ -45,7 +45,8 @@ class ComunidadServiceImplTest {
 
             assertThatThrownBy(() -> service.get(99L))
                     .isInstanceOf(ComunidadNotFoundException.class)
-                    .hasMessage("No existe la comunidad con id 99");
+                    .hasMessage("No existe la comunidad autónoma con id 99")
+                    .hasFieldOrPropertyWithValue("code", "COMUNIDAD_NOT_FOUND");
         }
     }
 
@@ -98,7 +99,8 @@ class ComunidadServiceImplTest {
 
             assertThatThrownBy(() -> service.create(null, new TerritorioNombre("Nueva")))
                     .isInstanceOf(CodigoExhaustedException.class)
-                    .hasMessage("No hay un código después de 99: indica un código libre");
+                    .hasMessage("No hay un código después de 99: indica un código libre")
+                    .hasFieldOrPropertyWithValue("code", "CODIGO_EXHAUSTED");
             verify(comunidadRepository, never()).save(any());
         }
     }
@@ -115,7 +117,8 @@ class ComunidadServiceImplTest {
 
             assertThatThrownBy(() -> service.update(99L, new ComunidadCodigo("02"), new TerritorioNombre("Aragón")))
                     .isInstanceOf(ComunidadNotFoundException.class)
-                    .hasMessage("No existe la comunidad con id 99");
+                    .hasMessage("No existe la comunidad autónoma con id 99")
+                    .hasFieldOrPropertyWithValue("code", "COMUNIDAD_NOT_FOUND");
             verify(comunidadRepository, never()).save(any());
         }
 
@@ -148,7 +151,8 @@ class ComunidadServiceImplTest {
 
             assertThatThrownBy(() -> service.delete(99L))
                     .isInstanceOf(ComunidadNotFoundException.class)
-                    .hasMessage("No existe la comunidad con id 99");
+                    .hasMessage("No existe la comunidad autónoma con id 99")
+                    .hasFieldOrPropertyWithValue("code", "COMUNIDAD_NOT_FOUND");
             verify(comunidadRepository, never()).delete(anyLong());
         }
 
@@ -161,7 +165,8 @@ class ComunidadServiceImplTest {
 
             assertThatThrownBy(() -> service.delete(1L))
                     .isInstanceOf(TerritorioHasChildrenException.class)
-                    .hasMessage("La comunidad tiene provincias");
+                    .hasMessage("La comunidad autónoma tiene provincias")
+                    .hasFieldOrPropertyWithValue("code", "TERRITORIO_HAS_CHILDREN");
             verify(comunidadRepository, never()).delete(anyLong());
         }
 

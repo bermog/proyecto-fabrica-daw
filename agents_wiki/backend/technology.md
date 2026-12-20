@@ -16,14 +16,15 @@ Las versiones están en [backend/pom.xml](/backend/pom.xml), y el papel de cada 
 - Spring Security: login con JWT y acceso por rol, más un filtro para la API key de la cabecera `X-API-Key`, según [Seguridad](security.md).
 - Spring AMQP con RabbitMQ: lee y publica mensajes, según [Integraciones](integrations.md).
 - `RestClient` de Spring: las llamadas HTTP a otros sistemas. `RestTemplate` está deprecated en Spring Boot 4.2.
-- `openapi-generator-maven-plugin` 7.28.0: las interfaces y los DTOs de los controllers, desde 1 contrato OpenAPI por módulo. Hoy solo está el de `territorios`.
+- `openapi-generator-maven-plugin` 7.28.0: las interfaces y los DTOs de los controllers, desde 1 contrato OpenAPI por módulo. Hoy solo está el de `territorios`. Su `schemaMappings` mapea cada envoltorio del contrato a `ApiResponse<T>` de `shared.response`, para que no genere una clase por envoltorio.
+- `springdoc-openapi-starter-webmvc-ui` 3.3.0: Swagger UI, solo en desarrollo, que enseña los contratos OpenAPI de `resources/openapi` tal cual, uno por módulo. Lo activa `SWAGGER_UI_ENABLED`, según [Despliegue](../common/deployment.md#swagger-ui).
 - Bean Validation: la validación de la entrada.
 - MapStruct: las conversiones entre las capas, según [Arquitectura](architecture.md).
 - OpenPDF: la factura y el albarán en PDF.
 - Google Error Prone: comprobaciones de compilación que hacen fallar el build.
 - JUnit 5, Mockito, ArchUnit y Pitest: los tests, según [Tests](testing.md).
 
-La lista es el diseño del backend. [backend/pom.xml](/backend/pom.xml) no tiene Spring Security, Spring AMQP, OpenPDF, Error Prone ni Pitest, así que el código no los usa.
+La lista es el diseño del backend. [backend/pom.xml](/backend/pom.xml) tiene springdoc y no tiene Spring Security, Spring AMQP, OpenPDF, Error Prone ni Pitest, así que el código no los usa.
 
 ## Comandos
 

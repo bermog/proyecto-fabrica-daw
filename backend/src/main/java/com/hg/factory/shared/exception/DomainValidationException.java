@@ -4,6 +4,6 @@ package com.hg.factory.shared.exception;
 public class DomainValidationException extends BusinessException {
 
     public DomainValidationException(String mensaje) {
-        super(mensaje);
+        super("INVALID_DATA", mensaje);
     }
 }

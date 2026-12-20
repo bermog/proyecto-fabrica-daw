@@ -2,7 +2,14 @@ package com.hg.factory.shared.exception;
 
 public class BusinessException extends RuntimeException {
 
-    public BusinessException(String mensaje) {
+    private final String code;
+
+    public BusinessException(String code, String mensaje) {
         super(mensaje);
+        this.code = code;
+    }
+
+    public String getCode() {
+        return code;
     }
 }

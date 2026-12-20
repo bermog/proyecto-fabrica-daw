@@ -74,7 +74,8 @@ class ComunidadUseCaseImplTest {
 
             assertThatThrownBy(() -> useCase.create(new ComunidadCreateCommand("1", "Galicia")))
                     .isInstanceOf(DomainValidationException.class)
-                    .hasMessage("El código de la comunidad tiene que tener 2 dígitos");
+                    .hasMessage("El código de la comunidad autónoma tiene que tener 2 dígitos")
+                    .hasFieldOrPropertyWithValue("code", "INVALID_DATA");
             verifyNoInteractions(service);
         }
 
@@ -85,7 +86,8 @@ class ComunidadUseCaseImplTest {
 
             assertThatThrownBy(() -> useCase.create(new ComunidadCreateCommand("12", " ")))
                     .isInstanceOf(DomainValidationException.class)
-                    .hasMessage("El nombre es obligatorio y tiene como máximo 100 caracteres");
+                    .hasMessage("El nombre es obligatorio y tiene como máximo 100 caracteres")
+                    .hasFieldOrPropertyWithValue("code", "INVALID_DATA");
             verifyNoInteractions(service);
         }
     }
@@ -101,7 +103,8 @@ class ComunidadUseCaseImplTest {
 
             assertThatThrownBy(() -> useCase.update(1L, new ComunidadUpdateCommand(null, "Aragón")))
                     .isInstanceOf(DomainValidationException.class)
-                    .hasMessage("El código de la comunidad tiene que tener 2 dígitos");
+                    .hasMessage("El código de la comunidad autónoma tiene que tener 2 dígitos")
+                    .hasFieldOrPropertyWithValue("code", "INVALID_DATA");
             verifyNoInteractions(service);
         }
 

@@ -33,6 +33,11 @@ export function descripcionDeRegistro(registro: { codigo?: string; nombre: strin
   return registro.codigo ? `${registro.codigo} - ${registro.nombre}` : registro.nombre;
 }
 
+export interface RespuestaGuardado<T> {
+  data: T;
+  messages?: { info?: string };
+}
+
 // Sin `id` es un registro nuevo; al guardar, el `id` que devuelve la API pasa a `[(id)]`.
 @Component({
   selector: 'hg-dialogo-edicion',
@@ -52,8 +57,8 @@ export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
   readonly id = model<number | undefined>(undefined);
   readonly campos = input.required<CampoFormulario[]>();
   readonly datos = input<DatoEdicion[]>([]);
-  readonly crear = input.required<(valores: ValoresFormulario) => Observable<T>>();
-  readonly editar = input.required<(id: number, valores: ValoresFormulario) => Observable<T>>();
+  readonly crear = input.required<(valores: ValoresFormulario) => Observable<RespuestaGuardado<T>>>();
+  readonly editar = input.required<(id: number, valores: ValoresFormulario) => Observable<RespuestaGuardado<T>>>();
   readonly borrar = input.required<(id: number) => Observable<unknown>>();
 
   readonly guardado = output<T>();
@@ -108,12 +113,16 @@ export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
     const id = this.id();
     const peticion = id === undefined ? this.crear()(valores) : this.editar()(id, valores);
     peticion.subscribe({
-      next: (guardado) => {
+      next: ({ data: guardado, messages }) => {
         this.formulario().cargarGuardado(guardado);
         this.nombreGuardado.set(guardado.nombre);
         this.id.set(guardado.id);
         this.guardado.emit(guardado);
-        this.mensajes.set([{ campo: null, mensaje: this.mensajeDeGuardado(guardado, id === undefined), tipo: 'info' }]);
+        this.mensajes.set(
+          messages?.info
+            ? [{ campo: null, mensaje: `${messages.info}: «${descripcionDeRegistro(guardado)}».`, tipo: 'info' }]
+            : [],
+        );
       },
       // Los campos no se tocan: no se pierde lo escrito.
       error: (error: HttpErrorResponse) => this.mostrarError(error),
@@ -146,15 +155,6 @@ export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
 
   private articulo(): 'la' | 'el' {
     return this.entidad().femenina ? 'la' : 'el';
-  }
-
-  private mensajeDeGuardado(guardado: T, creando: boolean): string {
-    const { nombre, femenina } = this.entidad();
-    if (creando) {
-      return `Se ha guardado ${this.articulo()} ${nombre} «${descripcionDeRegistro(guardado)}».`;
-    }
-    const articulo = femenina ? 'La' : 'El';
-    return `${articulo} ${nombre} ha sido ${femenina ? 'actualizada' : 'actualizado'}.`;
   }
 
   private mostrarError(error: HttpErrorResponse): void {

@@ -1,12 +1,14 @@
 package com.hg.factory.territorios.internal.domain.service.impl;
 
 import com.hg.factory.shared.domain.Pagina;
+import com.hg.factory.territorios.internal.domain.exception.ComunidadNotFoundException;
 import com.hg.factory.territorios.internal.domain.exception.MunicipioNotFoundException;
 import com.hg.factory.territorios.internal.domain.exception.ProvinciaNotFoundException;
 import com.hg.factory.territorios.internal.domain.model.Municipio;
 import com.hg.factory.territorios.internal.domain.model.Provincia;
 import com.hg.factory.territorios.internal.domain.model.vo.MunicipioCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
+import com.hg.factory.territorios.internal.domain.repository.ComunidadRepository;
 import com.hg.factory.territorios.internal.domain.repository.MunicipioRepository;
 import com.hg.factory.territorios.internal.domain.repository.ProvinciaRepository;
 import com.hg.factory.territorios.internal.domain.service.MunicipioService;
@@ -17,10 +19,15 @@ public class MunicipioServiceImpl implements MunicipioService {
 
     private final MunicipioRepository repository;
     private final ProvinciaRepository provinciaRepository;
+    private final ComunidadRepository comunidadRepository;
 
-    public MunicipioServiceImpl(MunicipioRepository repository, ProvinciaRepository provinciaRepository) {
+    public MunicipioServiceImpl(
+            MunicipioRepository repository,
+            ProvinciaRepository provinciaRepository,
+            ComunidadRepository comunidadRepository) {
         this.repository = repository;
         this.provinciaRepository = provinciaRepository;
+        this.comunidadRepository = comunidadRepository;
     }
 
     @Override
@@ -32,6 +39,12 @@ public class MunicipioServiceImpl implements MunicipioService {
     public Pagina<Municipio> listByProvincia(Long provinciaId, int page, int size) {
         checkProvinciaExists(provinciaId);
         return repository.listByProvincia(provinciaId, page, size);
+    }
+
+    @Override
+    public Pagina<Municipio> listByComunidad(Long comunidadId, int page, int size) {
+        checkComunidadExists(comunidadId);
+        return repository.listByComunidad(comunidadId, page, size);
     }
 
     @Override
@@ -64,6 +77,12 @@ public class MunicipioServiceImpl implements MunicipioService {
     private void checkProvinciaExists(Long provinciaId) {
         if (!provinciaRepository.exists(provinciaId)) {
             throw new ProvinciaNotFoundException(provinciaId);
+        }
+    }
+
+    private void checkComunidadExists(Long comunidadId) {
+        if (!comunidadRepository.exists(comunidadId)) {
+            throw new ComunidadNotFoundException(comunidadId);
         }
     }
 

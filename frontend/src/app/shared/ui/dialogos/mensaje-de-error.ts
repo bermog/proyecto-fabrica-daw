@@ -1,19 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { MensajeVista, TipoMensaje } from '../componentes/mensajes/mensajes';
+import { MensajeVista } from '../componentes/mensajes/mensajes';
 
-const TIPOS: TipoMensaje[] = ['info', 'warning', 'error'];
 const MENSAJE_GENERICO = 'No se ha podido completar la operación';
 
-// Hoy la API no manda `tipo`: sin él, el mensaje es un `error`. Cuando lo mande, se respeta.
+interface ErrorApi {
+  field?: string;
+  description: string;
+}
+
+// `field` solo viene en los errores de validación; sin él, el mensaje es de todo el formulario (campo null).
 export function mensajesDeError(error: HttpErrorResponse): MensajeVista[] {
-  const cuerpo = error.error;
-  const errores: unknown = cuerpo?.errores;
-  if (Array.isArray(errores) && errores.length > 0) {
-    return errores.map((e) => ({
-      campo: typeof e.campo === 'string' ? e.campo : null,
-      mensaje: String(e.mensaje ?? MENSAJE_GENERICO),
-      tipo: TIPOS.includes(e.tipo) ? e.tipo : 'error',
-    }));
+  const fallos: ErrorApi[] | undefined = error.error?.messages?.error;
+  if (Array.isArray(fallos) && fallos.length > 0) {
+    return fallos.map((e) => ({ campo: e.field ?? null, mensaje: e.description, tipo: 'error' }));
   }
-  return [{ campo: null, mensaje: cuerpo?.detail ?? MENSAJE_GENERICO, tipo: 'error' }];
+  return [{ campo: null, mensaje: MENSAJE_GENERICO, tipo: 'error' }];
 }

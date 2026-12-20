@@ -17,7 +17,7 @@ Esta página es el diseño. [backend/pom.xml](/backend/pom.xml) no tiene Spring 
 
 - Cada endpoint tiene `@PreAuthorize`, en el método o en su clase. Un endpoint público usa `permitAll()`, así que se declara en `SecurityConfig` y también en el método.
 - `SecurityArchitectureTest` exige `@PreAuthorize` en cada endpoint. No comprueba que el rol sea el adecuado. El backend no tiene ese test, según [Tests](testing.md#tipos-de-test).
-- `GlobalExceptionHandler` responde 500 a cualquier `Exception` que no reconoce, según [Arquitectura](architecture.md#errores). Una `AccessDeniedException` de `@PreAuthorize` acaba así en 500 si ningún handler la trata antes.
+- `GlobalExceptionHandler` responde 500 a cualquier `Exception` que no reconoce, según [Arquitectura](architecture.md#errores). Una `AccessDeniedException` de `@PreAuthorize` acaba así en 500 con `INTERNAL_ERROR` si ningún handler la trata antes. Los `code` `UNAUTHORIZED` (401) y `FORBIDDEN` (403) quedan como convención para cuando el handler de seguridad las trate.
 - El panel es solo para el rol Trabajador. Una Tienda solo opera sobre su carrito, sus pedidos y sus datos: lo comprueba el use case, por ejemplo cuando devuelve una factura.
 
 ## JWT

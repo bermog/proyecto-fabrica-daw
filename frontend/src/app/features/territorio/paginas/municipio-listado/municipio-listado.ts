@@ -33,7 +33,7 @@ export class MunicipioListado {
     if (!this.municipios.hasValue()) {
       return [];
     }
-    return this.municipios.value().content.map((m) => ({
+    return this.municipios.value().data.map((m) => ({
       ...m,
       nombreProvincia: m.provincia.nombre,
       nombreComunidad: m.provincia.comunidad.nombre,
@@ -42,7 +42,7 @@ export class MunicipioListado {
 
   protected readonly filas: FuenteFilas<MunicipioFila> = {
     hasValue: () => this.municipios.hasValue(),
-    value: () => this.filasCompletas(),
+    value: () => ({ data: this.filasCompletas() }),
     error: () => this.municipios.error(),
   };
 

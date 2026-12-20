@@ -1,5 +1,6 @@
 package com.hg.factory.territorios.internal.controller;
 
+import com.hg.factory.shared.response.ApiResponse;
 import com.hg.factory.territorios.internal.application.usecase.ProvinciaUseCase;
 import com.hg.factory.territorios.internal.controller.api.ProvinciasApi;
 import com.hg.factory.territorios.internal.controller.dto.ProvinciaCreateRequest;
@@ -23,34 +24,34 @@ public class ProvinciaController implements ProvinciasApi {
     }
 
     @Override
-    public ResponseEntity<List<ProvinciaResponse>> listProvincias() {
-        return ResponseEntity.ok(mapper.toResponses(useCase.list()));
+    public ResponseEntity<ApiResponse<List<ProvinciaResponse>>> listProvincias() {
+        return ResponseEntity.ok(ApiResponse.of(mapper.toResponses(useCase.list())));
     }
 
     @Override
-    public ResponseEntity<List<ProvinciaResponse>> listProvinciasByComunidad(Long id) {
-        return ResponseEntity.ok(mapper.toResponses(useCase.listByComunidad(id)));
+    public ResponseEntity<ApiResponse<List<ProvinciaResponse>>> listProvinciasByComunidad(Long id) {
+        return ResponseEntity.ok(ApiResponse.of(mapper.toResponses(useCase.listByComunidad(id))));
     }
 
     @Override
-    public ResponseEntity<ProvinciaResponse> getProvincia(Long id) {
-        return ResponseEntity.ok(mapper.toResponse(useCase.get(id)));
+    public ResponseEntity<ApiResponse<ProvinciaResponse>> getProvincia(Long id) {
+        return ResponseEntity.ok(ApiResponse.of(mapper.toResponse(useCase.get(id))));
     }
 
     @Override
-    public ResponseEntity<ProvinciaResponse> createProvincia(ProvinciaCreateRequest request) {
+    public ResponseEntity<ApiResponse<ProvinciaResponse>> createProvincia(ProvinciaCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(mapper.toResponse(useCase.create(mapper.toCommand(request))));
+                .body(ApiResponse.of(mapper.toResponse(useCase.create(mapper.toCommand(request))), "Provincia creada"));
     }
 
     @Override
-    public ResponseEntity<ProvinciaResponse> updateProvincia(Long id, ProvinciaUpdateRequest request) {
-        return ResponseEntity.ok(mapper.toResponse(useCase.update(id, mapper.toCommand(request))));
+    public ResponseEntity<ApiResponse<ProvinciaResponse>> updateProvincia(Long id, ProvinciaUpdateRequest request) {
+        return ResponseEntity.ok(ApiResponse.of(mapper.toResponse(useCase.update(id, mapper.toCommand(request))), "Provincia actualizada"));
     }
 
     @Override
-    public ResponseEntity<Void> deleteProvincia(Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteProvincia(Long id) {
         useCase.delete(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.of(null, "Provincia borrada"));
     }
 }

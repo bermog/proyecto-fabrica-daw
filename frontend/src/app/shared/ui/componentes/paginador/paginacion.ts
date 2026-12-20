@@ -2,7 +2,7 @@ import { computed, effect, Signal, signal, WritableSignal } from '@angular/core'
 
 interface RecursoPaginado {
   hasValue(): boolean;
-  value(): { content: unknown[]; page: { totalElements: number } } | undefined;
+  value(): { data: unknown[]; pagination?: { totalElements: number } } | undefined;
 }
 
 // Su effect debe crearse antes que el de hg-tabla (contexto de creación del componente, antes de sus hijos) para que la tabla no guarde la lista vacía al borrar el último elemento de una página (ADR-04).
@@ -12,8 +12,8 @@ export function totalPaginado(recurso: RecursoPaginado, pagina: WritableSignal<n
     if (!recurso.hasValue()) return;
     const datos = recurso.value();
     if (datos === undefined) return;
-    total.set(datos.page.totalElements);
-    if (datos.content.length === 0 && pagina() > 0) {
+    total.set(datos.pagination?.totalElements ?? datos.data.length);
+    if (datos.data.length === 0 && pagina() > 0) {
       pagina.update((actual) => actual - 1);
     }
   });

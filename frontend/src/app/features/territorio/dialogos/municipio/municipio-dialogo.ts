@@ -46,7 +46,7 @@ export class MunicipioDialogo {
     if (!this.provincias.hasValue()) {
       return [];
     }
-    return this.provincias.value();
+    return this.provincias.value().data;
   }
 
   private nombreDeComunidad(): string {

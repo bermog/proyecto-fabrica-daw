@@ -20,11 +20,11 @@ export class ComunidadListado {
   // Son unas 19: el orden se hace aquí, en el navegador.
   protected readonly orden = signal<Orden | null>(null);
   private readonly filasVisibles = computed(() =>
-    ordenar(this.comunidades.hasValue() ? this.comunidades.value() : [], this.orden()),
+    ordenar(this.comunidades.hasValue() ? this.comunidades.value().data : [], this.orden()),
   );
   protected readonly filas: FuenteFilas<Comunidad> = {
     hasValue: () => this.comunidades.hasValue(),
-    value: () => this.filasVisibles(),
+    value: () => ({ data: this.filasVisibles() }),
     error: () => this.comunidades.error(),
   };
 

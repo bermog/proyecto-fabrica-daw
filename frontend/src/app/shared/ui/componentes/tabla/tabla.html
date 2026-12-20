@@ -9,10 +9,10 @@
         @for (columna of columnas(); track columna.campo()) {
           <th class="c-tabla__celda c-tabla__celda--cabecera" scope="col" [attr.aria-sort]="ariaSort(columna)">
             @if (columna.ordenable()) {
-              <button type="button" class="c-tabla__orden l-flex l-flex--inline l-flex--align-items-center l-flex--gap-1" (click)="alternarOrden(columna)">
+              <button type="button" class="c-tabla__orden" (click)="alternarOrden(columna)">
                 {{ columna.titulo() }}
                 @if (sentido(columna); as sentido) {
-                  <hg-icono class="c-icono c-icono--size-s l-flex l-flex--inline l-flex__area l-flex__area--fijo" [nombre]="sentido === 'asc' ? 'chevron_up' : 'chevron_down'" />
+                  <hg-icono class="c-icono--size-s" [nombre]="sentido === 'asc' ? 'chevron_up' : 'chevron_down'" />
                 }
               </button>
             } @else {

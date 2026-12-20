@@ -10,6 +10,8 @@
   --icono-privateState-size: var(--icono-size-m);
 
   // Propiedades CSS: solo usan el estado y los tokens
+  display: inline-flex;
+  flex: none;
   width: var(--icono-privateState-size);
   height: var(--icono-privateState-size);
 

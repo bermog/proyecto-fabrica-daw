@@ -15,6 +15,7 @@
   --mensajes-border-radius: var(--hg-sys-border-radius-2); // 6px
   --mensajes-font-size: var(--hg-sys-font-size-2); // 14px
   --mensajes-interlineado: var(--hg-sys-interlineado-2);
+  --mensajes-lista-gap: var(--hg-sys-margin-2); // 8px
 
   // Estado privado
   --mensajes-privateState-color-fondo: var(--mensajes-color-fondo-info);
@@ -22,6 +23,7 @@
   --mensajes-privateState-color-texto: var(--mensajes-color-texto-info);
 
   // Propiedades CSS: solo usan el estado y los tokens
+  display: grid; // La fila de dentro ocupa todo el alto de la caja, aunque otra más alta la estire
   padding: var(--mensajes-padding);
   border: var(--mensajes-border-width) solid var(--mensajes-privateState-color-borde);
   border-radius: var(--mensajes-border-radius);
@@ -45,6 +47,9 @@
 
   // Elementos: sin modificadores, el estado les llega heredado del bloque
   &__lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mensajes-lista-gap);
     margin: var(--hg-sys-margin-0);
     padding: var(--hg-sys-padding-0);
     list-style: none;

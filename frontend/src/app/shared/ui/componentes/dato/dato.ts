@@ -3,7 +3,7 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'hg-dato',
   templateUrl: './dato.html',
-  host: { class: 'c-dato l-flex l-flex--direction-column l-flex--gap-1' },
+  host: { class: 'c-dato' },
 })
 export class Dato {
   readonly etiqueta = input.required<string>();

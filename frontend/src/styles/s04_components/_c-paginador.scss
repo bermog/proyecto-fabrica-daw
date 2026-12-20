@@ -4,8 +4,13 @@
   --paginador-color-texto: var(--hg-sem-color-texto-3);
   --paginador-font-size: var(--hg-sys-font-size-2); // 14px
   --paginador-padding: var(--hg-sys-padding-2); // 8px
+  --paginador-gap: var(--hg-sys-margin-2); // 8px
 
   // Propiedades CSS: solo usan el estado y los tokens
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--paginador-gap);
   padding: var(--paginador-padding);
   font-size: var(--paginador-font-size);
   color: var(--paginador-color-texto);

@@ -7,7 +7,7 @@ import { Boton } from '../boton/boton';
   selector: 'hg-dialogo',
   imports: [Icono, Boton],
   templateUrl: './dialogo.html',
-  host: { class: 'c-dialogo l-flex l-flex--direction-column l-flex--gap-3' },
+  host: { class: 'c-dialogo' },
 })
 export class Dialogo {
   readonly titulo = input.required<string>();

@@ -24,6 +24,7 @@
   --boton-padding-horizontal-m: var(--hg-sys-padding-3); // 16px
   --boton-min-height-m: var(--hg-sys-width-8); // 36px
   --boton-lado-icono: var(--hg-sys-width-7); // 32px. El lado de un botón de solo icono
+  --boton-gap: var(--hg-sys-margin-2); // 8px
   --boton-padding-0: var(--hg-sys-padding-0); // 0px
   --boton-border-width: var(--hg-sys-width-1); // 1px
   --boton-border-radius: var(--hg-sys-border-radius-2); // 6px
@@ -56,6 +57,10 @@
   --boton-privateState-text-decoration-line: none;
 
   // Propiedades CSS: solo usan el estado y los tokens
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--boton-gap);
   min-height: var(--boton-privateState-min-height);
   min-width: var(--boton-privateState-min-width);
   padding: var(--boton-privateState-padding-vertical) var(--boton-privateState-padding-horizontal) var(--boton-privateState-padding-vertical) var(--boton-privateState-padding-left);

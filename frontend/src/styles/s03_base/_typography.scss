@@ -1,0 +1,21 @@
+// Títulos: el aspecto sale del nivel, no de clases en cada plantilla
+h1,
+h2,
+h3 {
+  font-weight: var(--hg-sys-font-weight-semibold);
+  line-height: var(--hg-sys-interlineado-1);
+  color: var(--hg-sem-color-texto-1);
+}
+
+// h1 título de la página, h2 título del diálogo, h3 encabezado de una lista dentro del diálogo
+h1 {
+  font-size: var(--hg-sys-font-size-5);
+}
+
+h2 {
+  font-size: var(--hg-sys-font-size-4);
+}
+
+h3 {
+  font-size: var(--hg-sys-font-size-3);
+}

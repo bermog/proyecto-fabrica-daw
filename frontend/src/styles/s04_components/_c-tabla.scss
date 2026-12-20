@@ -17,6 +17,7 @@
   --tabla-duracion: var(--hg-sys-duracion-1); // 150ms
   --tabla-cursor-fila: pointer;
   --tabla-orden-padding: var(--hg-sys-padding-0); // 0px
+  --tabla-orden-gap: var(--hg-sys-margin-1); // 4px
   --tabla-orden-outline-width: var(--hg-sys-width-2); // 2px
   --tabla-orden-color-foco: var(--hg-sem-color-principal-6);
 
@@ -86,6 +87,9 @@
 
   // El título de una columna ordenable: un botón que hereda el aspecto de la cabecera
   &__orden {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tabla-orden-gap);
     padding: var(--tabla-orden-padding);
     border: none;
     background: none;

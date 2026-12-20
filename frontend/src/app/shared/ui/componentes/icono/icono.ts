@@ -44,6 +44,7 @@ const TRAZOS: Record<NombreIcono, string> = {
     </svg>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'c-icono' },
 })
 export class Icono {
   readonly nombre = input.required<NombreIcono>();

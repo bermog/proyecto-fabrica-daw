@@ -1,16 +1,18 @@
 @if (mensajes().length) {
   <!-- Con un solo mensaje, el texto se centra con la × -->
-  <div class="c-mensajes l-extremo" [class]="'c-mensajes--' + tipoPanel()" [class.l-extremo--align-items-center]="mensajes().length === 1" role="alert">
-    <ul class="c-mensajes__lista l-extremo__area-izquierda l-extremo__area-izquierda--encogible l-flex l-flex--direction-column l-flex--gap-2">
-      @for (mensaje of mensajes(); track $index) {
-        <li class="l-flex l-flex--gap-2" [class.l-flex--align-items-flex-start]="mensajes().length > 1" [class.l-flex--align-items-center]="mensajes().length === 1">
-          <hg-icono class="c-icono c-icono--size-s l-flex l-flex--inline l-flex__area l-flex__area--fijo" [nombre]="icono(mensaje.tipo)" />
-          <span>{{ mensaje.mensaje }}</span>
-        </li>
-      }
-    </ul>
-    <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria l-extremo__area-derecha" aria-label="Cerrar los mensajes" title="Cerrar los mensajes" (click)="vaciar()">
-      <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" nombre="close" />
-    </button>
+  <div class="c-mensajes" [class]="'c-mensajes--' + tipoPanel()" role="alert">
+    <div class="l-extremo" [class.l-extremo--align-items-center]="mensajes().length === 1">
+      <ul class="c-mensajes__lista l-extremo__area-izquierda l-extremo__area-izquierda--encogible">
+        @for (mensaje of mensajes(); track $index) {
+          <li class="l-flex l-flex--gap-2" [class.l-flex--align-items-flex-start]="mensajes().length > 1" [class.l-flex--align-items-center]="mensajes().length === 1">
+            <hg-icono class="c-icono--size-s" [nombre]="icono(mensaje.tipo)" />
+            <span>{{ mensaje.mensaje }}</span>
+          </li>
+        }
+      </ul>
+      <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria l-extremo__area-derecha" aria-label="Cerrar los mensajes" title="Cerrar los mensajes" (click)="vaciar()">
+        <hg-icono nombre="close" />
+      </button>
+    </div>
   </div>
 }

@@ -20,8 +20,13 @@
   --menu-item-border-radius: var(--hg-sys-border-radius-2); // 6px
   --menu-outline-width: var(--hg-sys-width-2); // 2px
   --menu-duracion: var(--hg-sys-duracion-1); // 150ms
+  --menu-gap: var(--hg-sys-margin-4); // 24px
+  --menu-item-gap: var(--hg-sys-margin-2); // 8px
 
   // Propiedades CSS: solo usan el estado y los tokens
+  display: flex;
+  flex-direction: column;
+  gap: var(--menu-gap);
   height: 100%;
   overflow: auto;
   scrollbar-width: thin;
@@ -36,7 +41,11 @@
     --menu-privateState-item-color: var(--menu-color-item);
     --menu-privateState-item-background-color: transparent;
     --menu-privateState-item-font-weight: var(--menu-item-font-weight);
+    --menu-privateState-item-gap: 0;
 
+    display: flex;
+    align-items: center;
+    gap: var(--menu-privateState-item-gap);
     min-height: var(--menu-item-min-height);
     padding-left: var(--menu-item-padding-horizontal);
     padding-right: var(--menu-item-padding-horizontal);
@@ -49,6 +58,8 @@
 
     // El grupo es un botón: ocupa todo el ancho y sin el aspecto de botón del navegador
     &--grupo {
+      --menu-privateState-item-gap: var(--menu-item-gap);
+
       width: 100%;
       border: 0;
       font-family: inherit;

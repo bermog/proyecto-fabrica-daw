@@ -6,7 +6,7 @@ import { Boton } from '../boton/boton';
   selector: 'hg-paginador',
   imports: [Icono, Boton],
   templateUrl: './paginador.html',
-  host: { class: 'c-paginador l-flex l-flex--align-items-center l-flex--justify-content-flex-end l-flex--gap-2' },
+  host: { class: 'c-paginador' },
 })
 export class Paginador {
   readonly total = input.required<number>();

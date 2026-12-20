@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   selector: 'hg-cabecera',
   templateUrl: './cabecera.html',
-  host: { class: 'c-cabecera l-flex l-flex--align-items-center l-flex--gap-2' },
+  host: { class: 'c-cabecera' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Cabecera {}

@@ -4,7 +4,7 @@ description: Los componentes genéricos de shared/ui, hg-tabla con hg-columna, h
 
 # Componentes genéricos
 
-Las tablas, los formularios sencillos y los diálogos de edición se hacen con los componentes de [shared/ui/componentes](/frontend/src/app/shared/ui/componentes) y [shared/ui/dialogos](/frontend/src/app/shared/ui/dialogos). No saben nada de la fábrica: cada pantalla les pasa sus datos y decide qué hacer cuando avisan, según [ADR-01](ADR.md). El botón es `button[hgBoton]` (ADR-07). Los diálogos los abre `MatDialog` (ADR-08) y la colocación de lo que hay dentro va en clases `l-*` (ADR-09).
+Las tablas, los formularios sencillos y los diálogos de edición se hacen con los componentes de [shared/ui/componentes](/frontend/src/app/shared/ui/componentes) y [shared/ui/dialogos](/frontend/src/app/shared/ui/dialogos). No saben nada de la fábrica: cada pantalla les pasa sus datos y decide qué hacer cuando avisan, según [ADR-01](ADR.md). El botón es `button[hgBoton]` (ADR-07). Los diálogos los abre `MatDialog` (ADR-08). Cada componente lleva en su SCSS cómo ordena sus elementos, y la colocación de los bloques y de las cajas sin clase `c-*` va en clases `l-*` (ADR-09).
 
 ## Qué usar
 
@@ -19,7 +19,7 @@ Las tablas, los formularios sencillos y los diálogos de edición se hacen con l
 | La cabecera de un diálogo | `hg-dialogo` | `titulo` | `cerrar`, al pulsar la ×: quien lo usa decide si cierra o pregunta |
 | Un diálogo de edición | `hg-dialogo-edicion` | `entidad`, `[(id)]`, `campos`, `datos`, `crear`, `editar` y `borrar` | Nada: al guardar un registro nuevo cambia su `[(id)]` |
 | Un botón | `button[hgBoton]` | `tipo`, más las clases `c-boton--*` y el `disabled` nativo | El `click` del propio `<button>` |
-| Un icono | `hg-icono` | `nombre`, el de un trazo de [Icono](/frontend/src/app/shared/ui/componentes/icono/icono.ts) | Nada |
+| Un icono | `hg-icono` | `nombre` (sin clases: su host ya lleva `c-icono`), el de un trazo de [Icono](/frontend/src/app/shared/ui/componentes/icono/icono.ts) | Nada |
 
 ## Botones
 
@@ -33,9 +33,9 @@ Un botón es un `<button hgBoton>` con las clases del bloque `c-boton` (sin la b
 - Al pasar el ratón, el secundario, transparente y con borde, gana un fondo gris verdoso claro y el terciario se subraya, sin fondo, porque `c-boton--ras-izquierda` quita el relleno izquierdo y un fondo quedaría pegado al texto. Un botón terciario de solo icono no tiene texto que subrayar y casi no cambia.
 - El botón tiene esquina de 6 px y 4 estados: reposo, hover, foco y apagado. No tiene estado `:active` propio: al pulsar el ratón ya está encima y se ve el hover.
 - El host pone `type="button"` por defecto; el botón que envía un formulario lleva `tipo="submit"`.
-- Un botón de solo icono lleva `aria-label` y `title` escritos a mano, y dentro `<hg-icono class="c-icono" nombre="close" />`. En vez de `c-boton--size-m` lleva `c-boton--size-icono`, un cuadrado de 32 px sin relleno (la × de los diálogos). El tamaño del icono sale de `c-icono` y su color, del texto del botón.
+- Un botón de solo icono lleva `aria-label` y `title` escritos a mano, y dentro `<hg-icono nombre="close" />`, sin clases porque su host ya lleva `c-icono`. En vez de `c-boton--size-m` lleva `c-boton--size-icono`, un cuadrado de 32 px sin relleno (la × de los diálogos). El tamaño del icono sale de `c-icono` y su color, del texto del botón.
 - Apagado es el atributo nativo, `[disabled]="true"`.
-- Angular fusiona las clases del host (`c-boton` y las `l-flex` que colocan el icono y el texto en fila) con las que escribe quien lo usa, también las que cambian después con `[class.x]`. Las `c-boton*` dan el aspecto y las `l-*` colocan el botón, todas en el mismo `<button>`. Si se olvida importar `Boton`, sale un `<button>` sin estilos y sin error.
+- El host solo aporta `c-boton`; el SCSS de `c-boton` centra el icono y el texto en una fila con su hueco (ADR-09). Angular fusiona esa clase con las que escribe quien lo usa, también las que cambian después con `[class.x]`. Las `c-boton*` dan el aspecto y, si el botón es el área de un layout, lleva su clase de área (`l-extremo__area-derecha`), todas en el mismo `<button>`. Si se olvida importar `Boton`, sale un `<button>` sin estilos y sin error.
 - Para cerrar un diálogo desde un botón, el `(click)` llama a `ref.close(valor)` del `MatDialogRef`, que cierra sin preguntar. La × de `hg-dialogo` no cierra: emite `cerrar`, y el diálogo de edición lo atiende preguntando si hay cambios sin guardar.
 - El estilo está en [_c-boton.scss](/frontend/src/styles/s04_components/_c-boton.scss).
 
@@ -124,17 +124,17 @@ Los campos que se repiten entre pantallas se escriben una vez, como [campos-form
 
 ### Distribución
 
-El diálogo de edición va en 1 columna, de arriba abajo, con el título, los campos, los botones y la lista, sin líneas entre ellos (ADR-10 de [las decisiones](ADR.md)). Todo el diálogo va sobre blanco; la lista va en su zona (`c-dialogo__zona`), que llega hasta los bordes de la ventana (`l-sangrado`). La cabecera es compacta: el título mide 16 px y la × es un cuadrado de 32 px, así que mide 32 px de alto. Los grupos se distinguen por el espacio, que es mayor entre grupos que dentro de cada uno:
+El diálogo de edición va en 1 columna, de arriba abajo, con el título, los campos, los botones y la lista, sin líneas entre ellos (ADR-10 de [las decisiones](ADR.md)). Todo el diálogo va sobre blanco; la lista va en su zona (`c-dialogo__zona`), que llega hasta los bordes de la ventana con un margen negativo que compensa el relleno del diálogo. La cabecera es compacta: el título es un `h2` de 18 px y la × es un cuadrado de 32 px, así que mide 32 px de alto. Los grupos se distinguen por el espacio, que es mayor entre grupos que dentro de cada uno:
 
 | Entre | Hueco |
 |-------|-------|
 | La cabecera (el título y la ×) y los campos | 16 px |
 | Los campos, el panel de mensajes y los botones | 24 px |
 | Los botones y la zona de la lista, y dentro de él hasta su título | 24 px |
-| El título de la lista, la tabla y el paginador | 16 px |
+| El título de la lista (un `h3` de 16 px), la tabla y el paginador | 16 px |
 | Una etiqueta y su campo | 4 px |
 
-Los huecos se ponen con las clases de hueco de `l-flex` y `l-columns` en las plantillas. Las tablas sí conservan la línea entre sus filas.
+Los huecos de cada componente son un token de su SCSS (`--dialogo-gap`, `--mensajes-lista-gap`...), y los de las cajas sin clase `c-*` se ponen con las clases de hueco de `l-flex` y `l-columns` en las plantillas. Las tablas sí conservan la línea entre sus filas.
 
 ## Cambiar un componente
 

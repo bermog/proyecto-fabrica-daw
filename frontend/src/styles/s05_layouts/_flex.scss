@@ -6,21 +6,8 @@
 
   display: flex;
 
-  // En línea: mide lo que miden sus hijos en vez de ocupar todo el ancho
-  &--inline {
-    display: inline-flex;
-  }
-
   &--direction-column {
     flex-direction: column;
-  }
-
-  &--justify-content-center {
-    justify-content: center;
-  }
-
-  &--justify-content-flex-end {
-    justify-content: flex-end;
   }
 
   &--align-items-center {
@@ -39,16 +26,6 @@
 
   &__area {
     min-width: var(--flex-width-0);
-
-    // No se encoge cuando falta sitio
-    &--fijo {
-      flex: none;
-    }
-
-    // Se estira hasta la altura de la fila
-    &--align-self-stretch {
-      align-self: stretch;
-    }
 
     &--grow1 {
       flex-grow: 1;

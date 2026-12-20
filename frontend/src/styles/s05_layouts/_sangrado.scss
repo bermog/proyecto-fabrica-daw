@@ -1,7 +1,0 @@
-// Compensa el relleno de 24px de c-dialogo para llegar a los bordes izquierdo, derecho e inferior.
-.l-sangrado {
-  --sangrado-margin: var(--hg-sys-margin-4);
-  --sangrado-margin-0: var(--hg-sys-margin-0);
-
-  margin: var(--sangrado-margin-0) calc(-1 * var(--sangrado-margin)) calc(-1 * var(--sangrado-margin));
-}

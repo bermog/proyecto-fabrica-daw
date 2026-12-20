@@ -3,17 +3,14 @@
     <li>
       <button
         type="button"
-        class="c-menu__item c-menu__item--grupo l-flex l-flex--align-items-center l-flex--gap-2"
+        class="c-menu__item c-menu__item--grupo"
         [attr.aria-expanded]="estaAbierto(grupo)"
         [attr.aria-controls]="'menu-' + grupo.id"
         (click)="alternar(grupo)"
       >
-        <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" [nombre]="grupo.icono" />
+        <hg-icono [nombre]="grupo.icono" />
         <span class="l-flex__area l-flex__area--grow1">{{ grupo.etiqueta }}</span>
-        <hg-icono
-          class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo"
-          [nombre]="estaAbierto(grupo) ? 'chevron_down' : 'chevron_right'"
-        />
+        <hg-icono [nombre]="estaAbierto(grupo) ? 'chevron_down' : 'chevron_right'" />
       </button>
 
       @if (estaAbierto(grupo)) {
@@ -22,7 +19,7 @@
             <li>
               @if (grupo.conFragmento) {
                 <a
-                  class="c-menu__item c-menu__item--sub l-flex l-flex--align-items-center"
+                  class="c-menu__item c-menu__item--sub"
                   routerLinkActive="c-menu__item--active"
                   ariaCurrentWhenActive="page"
                   [routerLinkActiveOptions]="coincidencia"
@@ -33,7 +30,7 @@
                 </a>
               } @else {
                 <a
-                  class="c-menu__item c-menu__item--sub l-flex l-flex--align-items-center"
+                  class="c-menu__item c-menu__item--sub"
                   routerLinkActive="c-menu__item--active"
                   ariaCurrentWhenActive="page"
                   [routerLinkActiveOptions]="coincidenciaPagina"

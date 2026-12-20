@@ -1,4 +1,4 @@
-<form class="c-form c-form--ancho-completo l-flex l-flex--direction-column l-flex--gap-4" [formGroup]="formulario" (ngSubmit)="intentarGuardar()" novalidate>
+<form class="c-form c-form--ancho-completo" [formGroup]="formulario" (ngSubmit)="intentarGuardar()" novalidate>
   <div class="l-columns l-columns--5-primera-ancha@tablet l-columns--gap-3">
     @for (campo of campos(); track campo.nombre) {
       @let error = mensaje(campo);

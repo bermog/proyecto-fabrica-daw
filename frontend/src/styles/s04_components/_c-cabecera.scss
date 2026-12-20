@@ -12,8 +12,12 @@
   --cabecera-logo-height: var(--hg-sys-width-9); // 40px
   --cabecera-color-foco: var(--hg-sem-color-principal-6);
   --cabecera-outline-width: var(--hg-sys-width-2); // 2px
+  --cabecera-gap: var(--hg-sys-margin-2); // 8px
 
   // Propiedades CSS: solo usan el estado y los tokens
+  display: flex;
+  align-items: center;
+  gap: var(--cabecera-gap);
   height: var(--cabecera-height);
   padding-right: var(--cabecera-padding-horizontal);
   background-color: var(--cabecera-color-fondo);
@@ -21,6 +25,10 @@
 
   // Elementos: sin modificadores, el estado les llega heredado del bloque
   &__marca {
+    display: flex;
+    flex: none;
+    align-items: center;
+    align-self: stretch;
     width: var(--cabecera-marca-width);
     padding-left: var(--cabecera-padding-horizontal);
 

@@ -1,7 +1,7 @@
 <span>{{ texto() }}</span>
 <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria" aria-label="Página anterior" title="Página anterior" [disabled]="pagina() === 0" (click)="cambiar(-1)">
-  <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" nombre="chevron_left" />
+  <hg-icono nombre="chevron_left" />
 </button>
 <button hgBoton class="c-boton--size-m c-boton--importancia-terciaria" aria-label="Página siguiente" title="Página siguiente" [disabled]="pagina() >= ultimaPagina()" (click)="cambiar(1)">
-  <hg-icono class="c-icono l-flex l-flex--inline l-flex__area l-flex__area--fijo" nombre="chevron_right" />
+  <hg-icono nombre="chevron_right" />
 </button>

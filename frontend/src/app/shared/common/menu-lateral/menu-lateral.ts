@@ -21,7 +21,7 @@ interface GrupoMenu {
   imports: [RouterLink, RouterLinkActive, Icono],
   selector: 'hg-menu-lateral',
   templateUrl: './menu-lateral.html',
-  host: { class: 'c-menu l-flex l-flex--direction-column l-flex--gap-4' },
+  host: { class: 'c-menu' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MenuLateral {

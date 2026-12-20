@@ -621,10 +621,10 @@ Un `campo` mal escrito ya no da error al compilar: `campo` es un texto cualquier
 ### Los botones
 
 **¿Por qué el botón es `button[hgBoton]` y no una etiqueta `<hg-boton>`?**
-Porque así el elemento real sigue siendo el `<button>` nativo, con su `disabled`, su foco y su `click`, y el componente solo le añade lo común: la clase `c-boton`, el `type="button"` por defecto y la colocación del icono y el texto. Es el componente de atributo del tema 12 de DIW. La versión anterior era una etiqueta `<hg-boton>` con un `<button>` dentro y tenía que copiar las clases al crearse (`ngOnInit`) y ocultar el `<button>` con un parche en el SCSS hasta que las recibía. Va en `shared/ui/componentes/`, como pidieron en clase para los botones base, y un cambio en el SCSS de `c-boton` afecta a todos.
+Porque así el elemento real sigue siendo el `<button>` nativo, con su `disabled`, su foco y su `click`, y el componente solo le añade lo común: la clase `c-boton`, el `type="button"` por defecto; el SCSS de `c-boton` centra el icono y el texto. Es el componente de atributo del tema 12 de DIW. La versión anterior era una etiqueta `<hg-boton>` con un `<button>` dentro y tenía que copiar las clases al crearse (`ngOnInit`) y ocultar el `<button>` con un parche en el SCSS hasta que las recibía. Va en `shared/ui/componentes/`, como pidieron en clase para los botones base, y un cambio en el SCSS de `c-boton` afecta a todos.
 
 **¿Cómo llegan las clases `c-boton*` al `<button>`?**
-Se escriben en el propio `<button>`. El `host` del componente pone `c-boton` y las clases `l-flex` con `[class]`, y Angular las fusiona con las que escribe quien lo usa, también las que cambian después con `[class.x]`. Ya no hay copia.
+Se escriben en el propio `<button>`. El `host` del componente pone `class: 'c-boton'`, y Angular las fusiona con las que escribe quien lo usa, también las que cambian después con `[class.x]`. Ya no hay copia.
 
 **¿Qué pasa si se olvida importar `Boton`?**
 No hay error: Angular deja el `<button>` como un elemento normal y sale sin estilos. Es el precio de un selector de atributo, y por eso `Boton` está en el `imports` de cada componente que lo usa.
@@ -652,10 +652,10 @@ Con la clase `c-boton--funcion-peligrosa`, que cambia las variables de color del
 Con `[disabled]="true"`, el atributo nativo del `<button>`. Un botón apagado no recibe el clic, así que no hace falta ningún apaño.
 
 **¿Qué hace falta en un botón que es solo un icono?**
-Escribir a mano `aria-label` y `title` para que se sepa qué hace, y dentro un `<hg-icono class="c-icono" nombre="close" />`.
+Escribir a mano `aria-label` y `title` para que se sepa qué hace, y dentro un `<hg-icono nombre="close" />`, sin clases: el host del icono ya pone `c-icono`.
 
-**¿Por qué los botones llevan clases `l-flex`?**
-Porque un botón con icono y texto necesita una fila centrada, y colocar es cosa de los layouts, no del `c-boton`. El host de `button[hgBoton]` pone `l-flex` centrado con una separación. El SCSS de `c-boton` solo dice cómo se ve.
+**¿Por qué los botones no llevan clases `l-flex`?**
+Porque un botón siempre centra su icono y su texto, y eso es parte del botón, no de su lugar en la página. El SCSS de `c-boton` los centra con `display: inline-flex` y un `gap`. Así el host es solo `class: 'c-boton'` y nadie copia una cadena de clases `l-flex` que nunca cambia. Además, en cada etiqueta solo puede haber una clase de bloque, y `c-boton l-flex` eran dos.
 
 **¿Por qué el botón no es el de Angular Material, si ya usáis Material en los diálogos?**
 Porque el botón de Material trae su propio aspecto, y habría que cambiárselo para que se vea como el diseño del proyecto, que ya tiene su bloque `c-boton` en los estilos. Eso complica el código mucho más que escribir un `button[hgBoton]` de unas quince líneas. Además, un botón propio con clases BEM es lo que se ve en clase de diseño: el HTML y el SCSS usan los mismos nombres. Un botón de Material en unos sitios y el nuestro en otros daría dos aspectos distintos en la misma pantalla. Por eso el botón es siempre nuestro, también dentro de los diálogos de Material.
@@ -663,7 +663,7 @@ Porque el botón de Material trae su propio aspecto, y habría que cambiárselo 
 ### Los iconos
 
 **¿De dónde salen los iconos?**
-Son trazos SVG propios, en [icono.ts](/frontend/src/app/shared/ui/componentes/icono/icono.ts). `<hg-icono class="c-icono" nombre="edit" />` pinta el trazo que se llama como se escribe.
+Son trazos SVG propios, en [icono.ts](/frontend/src/app/shared/ui/componentes/icono/icono.ts). `<hg-icono nombre="edit" />` pinta el trazo que se llama como se escribe.
 
 **¿Por qué `hg-icono` es una etiqueta con `nombre` y no un atributo sobre un `<svg>`?**
 Porque una etiqueta propia con un `input` es lo que se ha visto en clase: es un componente como los demás. El `<svg>` está dentro de la plantilla del icono, con su `viewBox`, el color `currentColor` y `aria-hidden`. Antes el componente se ponía como atributo de un `<svg>`, y eso no se ha visto en clase.
@@ -672,7 +672,7 @@ Porque una etiqueta propia con un `input` es lo que se ha visto en clase: es un 
 No compila. `NombreIcono` es una unión de textos (`'mapa' | 'close' | 'edit' | ...`), y `nombre` solo acepta uno de ellos.
 
 **¿De dónde sale el tamaño del icono?**
-De la clase `c-icono`. `hg-icono` es una caja `inline-flex` y el `<svg>` la llena al 100 %. El color es el del texto de alrededor.
+De la clase `c-icono`, que pone el host de `hg-icono` (con `c-icono--size-s` se pide el pequeño). `hg-icono` es una caja `inline-flex` y el `<svg>` la llena al 100 %. El color es el del texto de alrededor.
 
 ### Cómo funciona
 
@@ -808,7 +808,7 @@ Lo que no está igual en los apuntes de Salva (o de Lorenzo para los estilos), y
 | `BaseCrud<T>` | Clase del 14 de diciembre | Los genéricos en `hg-tabla` y `Partial<T>` |
 | `hg-columna` y `contentChildren` | Las tablas configurables van en `shared/` | `contentChildren` y `booleanAttribute` |
 | `FormRecord` | Salva usa `FormGroup` y `FormArray` | `FormRecord` |
-| `l-*` y `c-*` | Apuntes de layouts de Lorenzo | Nada: es su regla |
+| `l-*` y `c-*` | Apuntes de layouts de Lorenzo | Que un `c-*` no decida su lugar en la página es una regla del proyecto, no de los apuntes |
 
 ### Los diálogos con Material
 
@@ -870,10 +870,10 @@ Porque `DialogoEdicion` es genérico: no sabe si guarda una comunidad, una provi
 ### Colocar y ver: layouts y componentes
 
 **¿Qué es un `l-*` y qué es un `c-*`?**
-Es la regla de los apuntes de Lorenzo. Los **layouts** (`l-*`) solo colocan: ponen cosas en fila, en columna, a los extremos o en rejilla, y no tienen colores ni bordes. Los **componentes** (`c-*`) solo se ven: colores, tipografía, bordes, sombra, y no colocan nada. Su ejemplo es `l-extremo`, con `l-extremo__izquierda` y `l-extremo__derecha`: dos botones, uno a cada lado, que se quedan en los extremos aunque la página se haga más grande.
+Viene de los apuntes de Lorenzo. Los **layouts** (`l-*`) «solo se dedica[n] a indicar como se colocan otros bloques dentro de él»: ponen cosas en fila, en columna, a los extremos o en rejilla, y no llevan colores ni fuentes. Los **componentes** (`c-*`) son lo que se ve: colores, tipografía, bordes, sombra. Y según los apuntes, «Un componente visual también dice como se organizan sus elementos dentro de la página pero no se dedica en exlusiva a colocar cosas» (la errata es de la página). Por eso un `c-*` puede organizar sus propios elementos por dentro, como el botón con su icono y su texto. Su ejemplo es `l-extremo`, con `l-extremo__izquierda` y `l-extremo__derecha`: dos botones, uno a cada lado, que se quedan en los extremos aunque la página se haga más grande.
 
-**¿Por qué la colocación va siempre en layouts?**
-Porque así cada capa tiene una sola tarea. El HTML dice cómo se coloca cada cosa (`l-flex`, `l-columns`, `l-extremo`) y el SCSS de los componentes solo dice cómo se ve. Cambiar una disposición no obliga a tocar el SCSS del componente, y una disposición como «una fila con huecos» se escribe una vez y se reutiliza en todos los sitios. Antes, un botón tenía una clase de otro bloque (algo como un elemento del formulario puesto en el botón «Borrar») para ir a la izquierda: mezclaba las dos cosas y repetía lo que los layouts ya hacen. Ahora «Borrar» va en el área izquierda de un `l-extremo` y «Guardar» en la derecha. Está en la decisión ADR-09 de la wiki.
+**¿Por qué la colocación no va siempre en layouts?**
+Depende de qué se coloca. El sitio de un componente en la página lo dice un layout (`l-flex`, `l-columns`, `l-extremo`), y que un `c-*` no decida su propio lugar es una regla del proyecto, no de los apuntes. Pero lo que está dentro del componente y nunca cambia, como el icono y el texto de un botón, lo organiza el propio `c-*`. En cada etiqueta solo puede haber una clase de bloque o de elemento, así que un layout no se mezcla con un componente en la misma etiqueta. Lo normal es que el componente lleve el layout dentro: `c-mensajes`, por ejemplo, anida un `l-extremo`. La excepción que permiten los apuntes es un componente puesto como área de un layout, como `l-extremo__area-derecha c-boton`. Con esto, cambiar una disposición no obliga a tocar el SCSS del componente, y una disposición como «una fila con huecos» se escribe una vez y se reutiliza en todos los sitios. Antes, un botón tenía una clase de otro bloque (algo como un elemento del formulario puesto en el botón «Borrar») para ir a la izquierda: mezclaba las dos cosas y repetía lo que los layouts ya hacen. Ahora «Borrar» va en el área izquierda de un `l-extremo` y «Guardar» en la derecha. Está en la decisión ADR-09 de la wiki.
 
 **¿Y si falta una disposición?**
 Se añade al layout (en la capa de layouts de los estilos), nunca al componente.
@@ -889,7 +889,7 @@ No cambió ninguna regla: el CSS compilado tiene las mismas líneas, solo en otr
 
 
 **¿Hay alguna excepción?**
-El botón: un botón con icono y texto necesita una fila centrada para verse bien, así que el host de `button[hgBoton]` le pone clases `l-flex`. La colocación sigue saliendo de un layout, no del SCSS de `c-boton`.
+Ya no hay excepción con el botón: su host es solo `class: 'c-boton'` y el SCSS de `c-boton` centra el icono y el texto con `display: inline-flex` y un `gap`, porque eso es cómo organiza sus propios elementos. Lo que sí se puede ver es un componente puesto como área de un layout, como `l-extremo__area-derecha c-boton`.
 
 **¿Cómo se enseñan los datos que no se editan?**
 Como un `<input disabled>`: tienen el mismo aspecto que un campo y se ve que no se editan. Son la comunidad en el municipio y los totales de provincias y municipios en los otros dos. Los totales salen sin separador de miles (por ejemplo, `1248`), porque el número se pone tal cual en el campo.

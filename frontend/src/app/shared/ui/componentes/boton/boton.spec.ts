@@ -30,12 +30,6 @@ describe('Boton', () => {
     }
   });
 
-  it('coloca el icono y el texto con el layout l-flex', () => {
-    const { primero } = crear();
-    expect(primero.classList.contains('l-flex')).toBe(true);
-    expect(primero.classList.contains('l-flex--gap-2')).toBe(true);
-  });
-
   it('es type="button" por defecto y respeta submit', () => {
     const { primero, segundo } = crear();
     expect(primero.type).toBe('button');

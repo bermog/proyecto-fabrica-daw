@@ -9,10 +9,18 @@
   // El valor empieza donde empieza el texto de una caja (su relleno y su borde), para que queden alineados
   --dato-padding-horizontal: var(--hg-sys-padding-3); // 16px
   --dato-borde-width: var(--hg-sys-width-1); // 1px
+  --dato-gap: var(--hg-sys-margin-1); // 4px
+
+  // Propiedades CSS: solo usan el estado y los tokens
+  display: flex;
+  flex-direction: column;
+  gap: var(--dato-gap);
 
   // Elementos: sin modificadores, el estado les llega heredado del bloque
   // Mide como una caja de texto para que la fila no cambie de altura entre un campo y un dato.
   &__valor {
+    display: flex;
+    align-items: center;
     min-height: var(--dato-min-height);
     padding-inline-start: calc(var(--dato-padding-horizontal) + var(--dato-borde-width));
     font-size: var(--dato-font-size-valor);

@@ -67,6 +67,7 @@ TypeScript en modo `strict` (sin `any` implícito). En Java, tipado fuerte refor
 - Node.js y npm (Angular CLI)
 - Docker y Docker Compose
 - MariaDB (en contenedor)
+- Python 3.9 o posterior, para `dev.py`
 
 ### Comandos habituales
 
@@ -78,7 +79,11 @@ mvn package
 npm run test:api
 npm run test:e2e
 
-# Levantar la aplicación, en local o en producción (compose.yaml de la raíz, con su .env)
+# Arrancar y parar el backend y el frontend en local
+python3 dev.py start
+python3 dev.py stop
+
+# Levantar los contenedores, en local o en producción (compose.yaml de la raíz, con su .env)
 docker compose up -d --build
 ```
 

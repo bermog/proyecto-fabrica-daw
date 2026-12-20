@@ -1,5 +1,5 @@
 ---
-description: Dónde se despliega la aplicación, el compose.yaml y el Dockerfile del backend, la rama de cada máquina, el .env con las variables y los perfiles de cada entorno, cómo arrancar en local desde la terminal o IntelliJ, dónde está Swagger UI y cuándo se desactiva, y lo que el despliegue debe dar para las fotos, RabbitMQ y las claves. Leer cuando despliegas, arrancas la aplicación en local, abres Swagger UI, cambias un contenedor o añades un ajuste que cambia entre entornos.
+description: Dónde se despliega la aplicación, el compose.yaml y el Dockerfile del backend, la rama de cada máquina, el .env con las variables y los perfiles de cada entorno, cómo arrancar y parar en local con dev.py, Docker Compose o IntelliJ, dónde está Swagger UI y cuándo se desactiva, y lo que el despliegue debe dar para las fotos, RabbitMQ y las claves. Leer cuando despliegas, arrancas la aplicación en local, abres Swagger UI, cambias un contenedor o añades un ajuste que cambia entre entornos.
 ---
 
 # Despliegue
@@ -33,6 +33,14 @@ La pila y el servidor de despliegue están en [Tecnología común](technology.md
 - Un ajuste nuevo que cambia entre entornos lleva una variable de entorno en `application.yml`, una línea en el `environment` del servicio `backend` de `compose.yaml`, una línea en `.env.example` y otra en el `.env` de producción.
 
 ## Arrancar en local
+
+[dev.py](/dev.py), en la raíz, arranca y para el backend y el frontend juntos. Es un script de Python 3.9 o posterior sin dependencias, para macOS, Linux y Windows. En Windows, el comando es `python` en lugar de `python3`:
+
+- `python3 dev.py start`: crea el `.env` desde `.env.example` si no existe, levanta `compose.yaml` con `--build`, instala las dependencias del frontend si falta `node_modules` y arranca `ng serve -o` en segundo plano. Abre en el navegador [Swagger UI](#swagger-ui) y el frontend, en `http://localhost:4200`, y termina cuando los 2 responden. Un `.env` que ya existe no se toca, y la parte que ya está arrancada tampoco: para aplicar un cambio del backend, ejecuta `docker compose up -d --build`.
+- `python3 dev.py stop`: para el frontend que arrancó el script y los contenedores, sin borrar el volumen de MariaDB.
+- El log del frontend está en `frontend/.angular/dev-server.log`.
+
+Para arrancar solo el backend, sin el script:
 
 1. Copia `.env.example` a `.env` en la raíz del repositorio.
 2. Desde la raíz, ejecuta `docker compose up -d --build`. El backend queda en `http://localhost:8080` y MariaDB en `127.0.0.1:3306`, o en los puertos `BACKEND_PORT` y `DB_PORT` del `.env`.

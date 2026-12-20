@@ -20,7 +20,7 @@ Las versiones están en [Tecnología común](../common/technology.md).
 
 Ejecuta cada comando desde `frontend/`.
 
-- `npm start`: arranca el frontend con `ng serve` y manda `/api` al backend real en `http://localhost:8080` según [proxy.conf.json](/frontend/proxy.conf.json). Antes hay que tener el backend levantado, con IntelliJ o con Docker Compose, según [Despliegue](../common/deployment.md).
+- `npm start`: arranca el frontend con `ng serve` y manda `/api` al backend real en `http://localhost:8080` según [proxy.conf.json](/frontend/proxy.conf.json). Antes hay que tener el backend levantado, con IntelliJ o con Docker Compose, según [Despliegue](../common/deployment.md). `python3 dev.py start`, desde la raíz del repositorio, arranca los 2.
 - `ng build`: hace el build del frontend que sirve nginx, según [Arquitectura común](../common/architecture.md).
 - `ng test`: pasa los tests unitarios. Con `--watch=false` los pasa 1 vez y termina.
 

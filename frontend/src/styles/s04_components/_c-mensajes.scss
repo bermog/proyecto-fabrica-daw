@@ -1,7 +1,6 @@
-// El panel de mensajes de un formulario: una lista con un icono por tipo y una × que la vacía.
-// El color del panel es el del mensaje más grave.
+// Panel de mensajes de un formulario; su color es el del mensaje más grave.
 .c-mensajes {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --mensajes-color-fondo-info: var(--hg-sem-color-principal-9);
   --mensajes-color-borde-info: var(--hg-sem-color-principal-7);
   --mensajes-color-texto-info: var(--hg-sem-color-principal-3);
@@ -11,17 +10,18 @@
   --mensajes-color-fondo-error: var(--hg-sem-color-peligroso-9);
   --mensajes-color-borde-error: var(--hg-sem-color-peligroso-7);
   --mensajes-color-texto-error: var(--hg-sem-color-peligroso-3);
-  --mensajes-padding: var(--hg-sys-padding-3);
-  --mensajes-border-width: var(--hg-sys-width-1);
-  --mensajes-border-radius: var(--hg-sys-border-radius-2);
-  --mensajes-font-size: var(--hg-sys-font-size-2);
+  --mensajes-padding: var(--hg-sys-padding-3); // 16px
+  --mensajes-border-width: var(--hg-sys-width-1); // 1px
+  --mensajes-border-radius: var(--hg-sys-border-radius-2); // 6px
+  --mensajes-font-size: var(--hg-sys-font-size-2); // 14px
   --mensajes-interlineado: var(--hg-sys-interlineado-2);
 
-  // Estado privado: cambia con el tipo
+  // Estado privado
   --mensajes-privateState-color-fondo: var(--mensajes-color-fondo-info);
   --mensajes-privateState-color-borde: var(--mensajes-color-borde-info);
   --mensajes-privateState-color-texto: var(--mensajes-color-texto-info);
 
+  // Propiedades CSS: solo usan el estado y los tokens
   padding: var(--mensajes-padding);
   border: var(--mensajes-border-width) solid var(--mensajes-privateState-color-borde);
   border-radius: var(--mensajes-border-radius);
@@ -30,6 +30,7 @@
   font-size: var(--mensajes-font-size);
   line-height: var(--mensajes-interlineado);
 
+  // Modificadores: solo cambian el estado privado
   &--warning {
     --mensajes-privateState-color-fondo: var(--mensajes-color-fondo-warning);
     --mensajes-privateState-color-borde: var(--mensajes-color-borde-warning);
@@ -42,6 +43,7 @@
     --mensajes-privateState-color-texto: var(--mensajes-color-texto-error);
   }
 
+  // Elementos: sin modificadores, el estado les llega heredado del bloque
   &__lista {
     margin: var(--hg-sys-margin-0);
     padding: var(--hg-sys-padding-0);

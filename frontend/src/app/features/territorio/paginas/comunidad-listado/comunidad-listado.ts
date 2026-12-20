@@ -28,7 +28,6 @@ export class ComunidadListado {
     error: () => this.comunidades.error(),
   };
 
-  // Al cerrarse el diálogo (se haya borrado, editado o creado algo) se vuelve a pedir el listado.
   protected abrirComunidad(comunidad?: Comunidad): void {
     this.comunidadDialogoService.abrir({ comunidad }).subscribe(() => this.comunidades.reload());
   }

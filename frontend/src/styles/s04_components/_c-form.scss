@@ -1,22 +1,26 @@
+// Etiquetas y errores de un formulario, con el ancho máximo del campo.
 .c-form {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --form-color-etiqueta: var(--hg-sem-color-texto-2);
   --form-color-error: var(--hg-sem-color-peligroso-4);
-  --form-max-width: var(--hg-sys-width-13);
-  --form-etiqueta-font-size: var(--hg-sys-font-size-1); // como las cabeceras de la tabla
+  --form-max-width: var(--hg-sys-width-13); // 480px
+  --form-etiqueta-font-size: var(--hg-sys-font-size-1); // 12px. Como las cabeceras de la tabla
   --form-etiqueta-letter-spacing: var(--hg-sys-espaciado-letra-1);
-  --form-etiqueta-font-weight: var(--hg-sys-font-weight-medium);
-  --form-error-font-size: var(--hg-sys-font-size-1);
+  --form-etiqueta-font-weight: var(--hg-sys-font-weight-medium); // 500
+  --form-error-font-size: var(--hg-sys-font-size-1); // 12px
 
   // Estado privado
   --form-privateState-max-width: var(--form-max-width);
 
+  // Propiedades CSS: solo usan el estado y los tokens
   max-width: var(--form-privateState-max-width);
 
+  // Modificadores: solo cambian el estado privado
   &--ancho-completo {
     --form-privateState-max-width: none;
   }
 
+  // Elementos: sin modificadores, el estado les llega heredado del bloque
   &__etiqueta {
     font-size: var(--form-etiqueta-font-size);
     font-weight: var(--form-etiqueta-font-weight);

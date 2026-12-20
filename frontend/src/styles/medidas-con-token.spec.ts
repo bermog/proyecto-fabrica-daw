@@ -1,9 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 
-/**
- * Regla de agents_wiki/frontend/architecture.md: una medida solo se escribe en s01_utilities/.
- * Los demás ficheros usan las variables --hg-*. Las medidas de la pantalla (vw, vh) no llevan token.
- */
+// Regla de agents_wiki/frontend/architecture.md; las medidas de pantalla (vw, vh) no llevan token.
 const CARPETAS = ['src/app', 'src/styles'];
 const CATALOGO = 'src/styles/s01_utilities/';
 

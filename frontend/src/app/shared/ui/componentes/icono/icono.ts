@@ -13,7 +13,6 @@ export type NombreIcono =
   | 'chevron_left'
   | 'chevron_right';
 
-// Trazos de cada icono sobre una rejilla de 24 x 24
 const TRAZOS: Record<NombreIcono, string> = {
   mapa: 'M9 3L3 5v16l6-2 6 2 6-2V3l-6 2zM9 3v16M15 5v16',
   libro: 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11',
@@ -28,7 +27,6 @@ const TRAZOS: Record<NombreIcono, string> = {
   chevron_right: 'M9 6l6 6-6 6',
 };
 
-// Icono de contorno. El elemento <hg-icono> es la caja que da el tamaño (clase c-icono) y el <svg> la llena
 @Component({
   selector: 'hg-icono',
   template: `

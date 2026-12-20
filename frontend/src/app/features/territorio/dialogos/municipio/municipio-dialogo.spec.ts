@@ -1,9 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
 import { AvisoService } from '../../../../shared/ui/dialogos/aviso/aviso-service';
 import { ConfirmacionService } from '../../../../shared/ui/dialogos/confirmacion/confirmacion-service';
+import { confirmacionFalsa } from '../../../../shared/ui/dialogos/confirmacion/confirmacion-falsa.testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { DatosMunicipioDialogo, MunicipioDialogo } from './municipio-dialogo';
 
@@ -16,7 +17,7 @@ describe('MunicipioDialogo', () => {
   let http: HttpTestingController;
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
   let datosDialogo: DatosMunicipioDialogo;
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
+  let confirmacion: ReturnType<typeof confirmacionFalsa>;
 
   const boton = (texto: string) =>
     Array.from(html.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === texto)!;
@@ -32,7 +33,6 @@ describe('MunicipioDialogo', () => {
     await actualizar();
   };
 
-  // Crea el diálogo con los datos que se le pasen (por defecto, Albacete abierto desde la página)
   const crear = async (datos: DatosMunicipioDialogo = { municipio: { id: 1, codigo: '02001', nombre: 'Albacete', provincia: albacete } }) => {
     datosDialogo = datos;
     http = TestBed.inject(HttpTestingController);
@@ -43,7 +43,7 @@ describe('MunicipioDialogo', () => {
 
   beforeEach(async () => {
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
+    confirmacion = confirmacionFalsa();
 
     await TestBed.configureTestingModule({
       imports: [MunicipioDialogo],
@@ -102,7 +102,6 @@ describe('MunicipioDialogo', () => {
     await actualizar();
     expect(provincia().selectedOptions[0].textContent?.trim()).toBe('Alicante');
     expect(boton('Guardar').disabled).toBe(true);
-    // El panel avisa de la actualización
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('El municipio ha sido actualizado.');
   });
 
@@ -132,7 +131,6 @@ describe('MunicipioDialogo', () => {
     put.flush({ id: 1, codigo: '99999', nombre: 'Nuevo', provincia: albacete });
     await actualizar();
 
-    // Al guardar se queda abierto y el panel avisa de la actualización
     expect(ref.close).not.toHaveBeenCalled();
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('El municipio ha sido actualizado.');
   });
@@ -179,7 +177,6 @@ describe('MunicipioDialogo', () => {
     post.flush({ id: 9000, codigo: '02999', nombre: 'Nuevo', provincia: albacete });
     await actualizar();
 
-    // Al crearlo se queda abierto, con «Borrar» encendido y el panel confirmando con el registro guardado
     expect(boton('Borrar municipio').disabled).toBe(false);
     expect(ref.close).not.toHaveBeenCalled();
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado el municipio «02999 - Nuevo».');

@@ -17,7 +17,6 @@ import { campoCodigo, campoComunidad, campoNombre } from '../campos-formulario-t
 import { MunicipioDialogoService } from '../municipio/municipio-dialogo-service';
 import { Boton } from '../../../../shared/ui/componentes/boton/boton';
 
-// Sin provincia, el diálogo es para crear una. Con `comunidad` sale con esa comunidad elegida.
 export interface DatosProvinciaDialogo {
   provincia?: Provincia;
   comunidad?: Comunidad;
@@ -35,21 +34,14 @@ export class ProvinciaDialogo {
 
   protected readonly entidad: EntidadEdicion = { nombre: 'provincia', femenina: true };
 
-  // Una provincia nueva no tiene id hasta que se guarda: entonces el diálogo pasa a ser el de una
-  // provincia que existe, y la lista de municipios se pide.
   protected readonly id = signal(this.provincia?.id);
-  // La provincia guardada más reciente: un municipio nuevo sale con ella elegida.
   protected readonly guardada = signal(this.provincia);
 
-  // Todas las comunidades, para la lista del campo. Llegan después de crear el formulario.
   private readonly comunidades = inject(ComunidadApi).list();
 
-  // Sin código al crear: lo genera la API.
   protected readonly campos = [
     campoCodigo({ digitos: 2, valor: this.provincia?.codigo, opcional: !this.provincia }),
     campoNombre(this.provincia?.nombre),
-    // Detrás del total de municipios (alFinal): el total bajo el código (1 columna) y la comunidad bajo el nombre (4).
-    // Es igual se abra desde su página o desde su comunidad.
     {
       ...campoComunidad(() => this.listaComunidades(), this.provincia?.comunidad ?? this.datosDialogo.comunidad),
       columnas: 4 as const,
@@ -57,7 +49,6 @@ export class ProvinciaDialogo {
     },
   ];
 
-  // Lista vacía mientras las comunidades no han llegado.
   private listaComunidades(): Comunidad[] {
     if (!this.comunidades.hasValue()) {
       return [];
@@ -65,7 +56,6 @@ export class ProvinciaDialogo {
     return this.comunidades.value();
   }
 
-  // La primera página es la 0. Al cambiarla, los municipios se vuelven a pedir.
   protected readonly pagina = signal(0);
   protected readonly tamanoPagina = PAGE_SIZE;
   protected readonly municipios = inject(MunicipioApi).listByProvincia(() => this.id(), this.pagina);

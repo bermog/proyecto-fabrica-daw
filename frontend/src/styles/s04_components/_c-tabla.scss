@@ -1,29 +1,32 @@
+// Tabla de datos con cabecera, filas con hover y columnas ordenables.
 .c-tabla {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --tabla-color-texto: var(--hg-sem-color-texto-1);
   --tabla-color-cabecera: var(--hg-sem-color-texto-4);
   --tabla-color-separador: var(--hg-sem-color-texto-8);
   --tabla-color-fila-hover: var(--hg-sem-color-fondo-4);
-  --tabla-font-size: var(--hg-sys-font-size-2);
-  --tabla-cabecera-font-size: var(--hg-sys-font-size-1);
-  --tabla-cabecera-font-weight: var(--hg-sys-font-weight-semibold);
+  --tabla-font-size: var(--hg-sys-font-size-2); // 14px
+  --tabla-cabecera-font-size: var(--hg-sys-font-size-1); // 12px
+  --tabla-cabecera-font-weight: var(--hg-sys-font-weight-semibold); // 600
   --tabla-cabecera-letter-spacing: var(--hg-sys-espaciado-letra-1);
-  --tabla-celda-font-weight: var(--hg-sys-font-weight-normal);
-  --tabla-celda-padding-vertical: var(--hg-sys-padding-2);
-  --tabla-celda-padding-horizontal: var(--hg-sys-padding-3);
-  --tabla-primera-columna-width: var(--hg-sys-width-11);
-  --tabla-border-width: var(--hg-sys-width-1);
-  --tabla-duracion: var(--hg-sys-duracion-1);
+  --tabla-celda-font-weight: var(--hg-sys-font-weight-normal); // 400
+  --tabla-celda-padding-vertical: var(--hg-sys-padding-2); // 8px
+  --tabla-celda-padding-horizontal: var(--hg-sys-padding-3); // 16px
+  --tabla-primera-columna-width: var(--hg-sys-width-11); // 120px
+  --tabla-border-width: var(--hg-sys-width-1); // 1px
+  --tabla-duracion: var(--hg-sys-duracion-1); // 150ms
   --tabla-cursor-fila: pointer;
   --tabla-orden-padding: var(--hg-sys-padding-0); // 0px
   --tabla-orden-outline-width: var(--hg-sys-width-2); // 2px
   --tabla-orden-color-foco: var(--hg-sem-color-principal-6);
 
+  // Propiedades CSS: solo usan el estado y los tokens
   width: 100%;
   font-size: var(--tabla-font-size);
   line-height: inherit;
   color: var(--tabla-color-texto);
 
+  // Elementos: sin modificadores, el estado les llega heredado del bloque
   &__fila {
     // Estado privado
     --tabla-privateState-fila-background-color: transparent;

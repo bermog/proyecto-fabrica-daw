@@ -42,7 +42,6 @@ describe('Formulario', () => {
     html.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
-    // El error se dice una sola vez, en el panel; el campo solo lleva el borde rojo
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('Escribe el nombre');
     expect(html.querySelector('.c-form__error')).toBeNull();
     expect(html.querySelectorAll('.c-mensajes li').length).toBe(1);

@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { AvisoService } from '../../../../shared/ui/dialogos/aviso/aviso-service';
 import { ConfirmacionService } from '../../../../shared/ui/dialogos/confirmacion/confirmacion-service';
+import { confirmacionFalsa } from '../../../../shared/ui/dialogos/confirmacion/confirmacion-falsa.testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ProvinciaDialogoService } from '../provincia/provincia-dialogo-service';
 import { ComunidadDialogo } from './comunidad-dialogo';
@@ -20,7 +21,7 @@ describe('ComunidadDialogo', () => {
   let html: HTMLElement;
   let http: HttpTestingController;
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
+  let confirmacion: ReturnType<typeof confirmacionFalsa>;
   let provinciaDialogo: { abrir: ReturnType<typeof vi.fn> };
 
   const boton = (texto: string) =>
@@ -40,7 +41,7 @@ describe('ComunidadDialogo', () => {
 
   beforeEach(async () => {
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
+    confirmacion = confirmacionFalsa();
     provinciaDialogo = { abrir: vi.fn(() => of(undefined)) };
 
     await TestBed.configureTestingModule({
@@ -73,7 +74,6 @@ describe('ComunidadDialogo', () => {
     expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
     expect(inputs[0].value).toBe('02');
     expect(inputs[1].value).toBe('Aragón');
-    // Los totales son texto, no cajas
     expect(html.querySelector('input[disabled]')).toBeNull();
     expect(valoresDato()).toEqual(['438', '2']);
     expect(html.querySelector('tbody')?.textContent).toContain('Teruel');
@@ -104,7 +104,6 @@ describe('ComunidadDialogo', () => {
     put.flush({ id: 2, codigo: '03', nombre: 'Nueva' });
     await actualizar();
     expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
-    // Al editar, el panel avisa de que se ha actualizado
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma ha sido actualizada.');
     // Las provincias no se vuelven a pedir: su URL lleva el id, que no cambia
     http.expectNone(URL_PROVINCIAS);
@@ -129,7 +128,6 @@ describe('ComunidadDialogo', () => {
     await actualizar();
 
     html.querySelector<HTMLElement>('tbody tr')!.click();
-    // Se abre encima, con su comunidad fija
     expect(provinciaDialogo.abrir).toHaveBeenCalledWith({ provincia: teruel });
     await actualizar();
     http.expectOne(URL_PROVINCIAS).flush([teruel]);
@@ -159,7 +157,6 @@ describe('ComunidadDialogo', () => {
 
     expect(html.querySelectorAll<HTMLInputElement>('input')[1].value).toBe('Aragón');
     expect(ref.close).not.toHaveBeenCalled();
-    // Pregunta antes de deshacer
     expect(confirmacion.confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
   });
 });
@@ -183,11 +180,11 @@ describe('ComunidadDialogo (nueva)', () => {
   };
 
   let refNueva: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Observable<unknown>; keydownEvents: () => Observable<unknown> };
-  let confirmacionNueva: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
+  let confirmacionNueva: ReturnType<typeof confirmacionFalsa>;
 
   beforeEach(async () => {
     refNueva = { close: vi.fn(), disableClose: false, backdropClick: () => EMPTY, keydownEvents: () => EMPTY };
-    confirmacionNueva = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
+    confirmacionNueva = confirmacionFalsa();
     await TestBed.configureTestingModule({
       imports: [ComunidadDialogo],
       providers: [
@@ -232,7 +229,6 @@ describe('ComunidadDialogo (nueva)', () => {
     expect(html.querySelectorAll<HTMLInputElement>('input')[0].value).toBe('20');
     expect(boton('Borrar comunidad autónoma').disabled).toBe(false);
     expect(boton('Añadir provincia').disabled).toBe(false);
-    // El panel confirma la creación con el registro guardado: código y nombre
     expect(html.querySelector('.c-mensajes')?.textContent).toContain('Se ha guardado la comunidad autónoma «20 - Nueva».');
     http.expectOne('/api/comunidades/20/provincias').flush([]);
   });

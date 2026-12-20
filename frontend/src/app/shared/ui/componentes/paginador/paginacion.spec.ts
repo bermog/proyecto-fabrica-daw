@@ -4,15 +4,13 @@ import { filasMinimasDe, totalPaginado } from './paginacion';
 
 type Datos = { content: unknown[]; page: { totalElements: number } };
 
-// Un recurso a mano: lo que lee totalPaginado de un httpResource. Como el real, los datos son de una página:
-// al cambiar de página no tiene datos hasta que llegan los de la nueva.
+// Recurso a mano como el real: al cambiar de página no tiene datos hasta que llegan los nuevos.
 function recurso(pagina = signal(0)) {
   const datos = signal<Datos | undefined>(undefined);
   const deLaPagina = signal(pagina());
   return {
     datos,
     pagina,
-    // Llegan los datos de la página que se está pidiendo
     llegan: (nuevos: Datos) => {
       deLaPagina.set(pagina());
       datos.set(nuevos);

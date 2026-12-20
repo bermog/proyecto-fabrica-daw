@@ -1,9 +1,11 @@
+// Texto y relleno del paginador de una tabla.
 .c-paginador {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --paginador-color-texto: var(--hg-sem-color-texto-3);
-  --paginador-font-size: var(--hg-sys-font-size-2);
-  --paginador-padding: var(--hg-sys-padding-2);
+  --paginador-font-size: var(--hg-sys-font-size-2); // 14px
+  --paginador-padding: var(--hg-sys-padding-2); // 8px
 
+  // Propiedades CSS: solo usan el estado y los tokens
   padding: var(--paginador-padding);
   font-size: var(--paginador-font-size);
   color: var(--paginador-color-texto);

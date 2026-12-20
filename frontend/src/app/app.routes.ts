@@ -20,6 +20,5 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'territorios' },
     ],
   },
-  // Una URL que no existe lleva a la pantalla de inicio
   { path: '**', redirectTo: 'territorios' },
 ];

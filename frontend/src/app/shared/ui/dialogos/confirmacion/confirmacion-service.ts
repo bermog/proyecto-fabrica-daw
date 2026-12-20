@@ -7,12 +7,10 @@ import { Confirmacion, DatosConfirmacion } from './confirmacion';
 export class ConfirmacionService {
   private readonly dialog = inject(MatDialog);
 
-  // Emite true si se ha pulsado el botón de confirmar.
   confirmar(datos: DatosConfirmacion): Observable<boolean | undefined> {
     return this.dialog.open<Confirmacion, DatosConfirmacion, boolean>(Confirmacion, { data: datos, role: 'alertdialog' }).afterClosed();
   }
 
-  // true si se confirma deshacer los cambios y volver a lo último guardado.
   confirmarDeshacerCambios(): Observable<boolean | undefined> {
     return this.confirmar({
       titulo: '¿Deshacer los cambios?',
@@ -22,7 +20,6 @@ export class ConfirmacionService {
     });
   }
 
-  // true si se confirma cerrar el diálogo descartando los cambios.
   confirmarDescartarCambios(): Observable<boolean | undefined> {
     return this.confirmar({
       titulo: '¿Descartar los cambios?',

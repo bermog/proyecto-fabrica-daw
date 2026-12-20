@@ -1,16 +1,19 @@
+// Contenido de un diálogo: relleno, título y zona inferior.
 .c-dialogo {
-  // Tokens de diseño
-  --dialogo-padding: var(--hg-sys-padding-4);
-  --dialogo-zona-padding-superior: var(--hg-sys-padding-3); // algo menos de aire que el resto del diálogo entre las acciones y la lista
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
+  --dialogo-padding: var(--hg-sys-padding-4); // 24px
+  --dialogo-zona-padding-superior: var(--hg-sys-padding-3); // 16px. Menos aire por arriba de la zona de abajo que el que tiene el resto del diálogo
   --dialogo-color-titulo: var(--hg-sem-color-texto-1);
-  --dialogo-titulo-font-size: var(--hg-sys-font-size-3);
-  --dialogo-titulo-font-weight: var(--hg-sys-font-weight-semibold);
-  --dialogo-titulo-interlineado: var(--hg-sys-interlineado-1); // 1.25
-  --dialogo-titulo-margin: var(--hg-sys-margin-0);
+  --dialogo-titulo-font-size: var(--hg-sys-font-size-3); // 16px
+  --dialogo-titulo-font-weight: var(--hg-sys-font-weight-semibold); // 600
+  --dialogo-titulo-interlineado: var(--hg-sys-interlineado-1);
+  --dialogo-titulo-margin: var(--hg-sys-margin-0); // 0px
 
+  // Propiedades CSS: solo usan el estado y los tokens
   padding: var(--dialogo-padding);
 
-  // La parte de abajo, con lo que contiene: se separa de los datos por el espacio
+  // Elementos: sin modificadores, el estado les llega heredado del bloque
+  // Zona de abajo del diálogo, con las acciones y la lista; se separa de los datos de arriba solo por espacio, sin línea
   &__zona {
     padding: var(--dialogo-padding);
     padding-block-start: var(--dialogo-zona-padding-superior);

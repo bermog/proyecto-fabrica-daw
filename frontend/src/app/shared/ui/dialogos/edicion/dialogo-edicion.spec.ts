@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Validators } from '@angular/forms';
 import { of, Subject, throwError } from 'rxjs';
 import { ConfirmacionService } from '../confirmacion/confirmacion-service';
+import { confirmacionFalsa } from '../confirmacion/confirmacion-falsa.testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { DialogoEdicion } from './dialogo-edicion';
 
@@ -18,7 +19,7 @@ describe('DialogoEdicion', () => {
   let ref: { close: ReturnType<typeof vi.fn>; disableClose: boolean; backdropClick: () => Subject<void>; keydownEvents: () => Subject<{ key: string }> };
   let clicFuera: Subject<void>;
   let teclas: Subject<{ key: string }>;
-  let confirmacion: { confirmar: ReturnType<typeof vi.fn>; confirmarDescartarCambios: ReturnType<typeof vi.fn>; confirmarDeshacerCambios: ReturnType<typeof vi.fn> };
+  let confirmacion: ReturnType<typeof confirmacionFalsa>;
   let crear: ReturnType<typeof vi.fn>;
   let editar: ReturnType<typeof vi.fn>;
   let borrar: ReturnType<typeof vi.fn>;
@@ -36,7 +37,7 @@ describe('DialogoEdicion', () => {
     clicFuera = new Subject<void>();
     teclas = new Subject<{ key: string }>();
     ref = { close: vi.fn(), disableClose: false, backdropClick: () => clicFuera, keydownEvents: () => teclas };
-    confirmacion = { confirmar: vi.fn(() => of(true)), confirmarDescartarCambios: vi.fn(() => of(true)), confirmarDeshacerCambios: vi.fn(() => of(true)) };
+    confirmacion = confirmacionFalsa();
     crear = vi.fn(() => of({ id: 5, codigo: '05', nombre: 'Nueva' }));
     editar = vi.fn(() => of({ id: 2, codigo: '02', nombre: 'Aragón guardado' }));
     borrar = vi.fn(() => of(null));
@@ -70,11 +71,8 @@ describe('DialogoEdicion', () => {
   });
 
   it('enseña el título, los campos, los datos y los botones', () => {
-    // El título dice qué es el registro, no cómo se llama
     expect(html.querySelector('h2')?.textContent).toContain('Comunidad autónoma');
-    // El título es solo texto: no hay lápiz ni campo en la cabecera
     expect(html.querySelector('header textarea, header input, header hg-icono[nombre=edit]')).toBeNull();
-    // El dato es texto, no una caja desactivada
     expect(html.querySelector('hg-dato')?.textContent).toContain('Provincias');
     expect(html.querySelector('input[disabled]')).toBeNull();
     expect(html.querySelector('input')?.value).toBe('Aragón');
@@ -194,7 +192,6 @@ describe('DialogoEdicion', () => {
     expect(html.querySelector('input')?.value).toBe('Aragón');
     expect(boton('Deshacer cambios').disabled).toBe(true);
     expect(ref.close).not.toHaveBeenCalled();
-    // Pregunta antes de deshacer
     expect(confirmacion.confirmarDeshacerCambios).toHaveBeenCalledTimes(1);
   });
 

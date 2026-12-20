@@ -8,19 +8,15 @@ interface EntradaMenu {
 }
 
 interface GrupoMenu {
-  // Identifica al grupo: es el id de su lista (`menu-<id>`) y la clave de si está desplegado
   id: string;
   etiqueta: string;
   icono: NombreIcono;
-  // Página a la que lleva el grupo al pulsarlo desde fuera
   rutaBase: string;
-  // Con fragmento, cada entrada es un fragmento (#id) de la página del grupo, el id de su sección.
-  // Sin él, cada entrada es una página que cuelga de la del grupo (`rutaBase/ruta`).
+  // Con fragmento, las entradas son #id de la página del grupo; sin él, páginas `rutaBase/ruta`.
   conFragmento: boolean;
   entradas: EntradaMenu[];
 }
 
-// Menú de la izquierda. Cada entrada lleva a una sección y la actual se marca
 @Component({
   imports: [RouterLink, RouterLinkActive, Icono],
   selector: 'hg-menu-lateral',
@@ -72,7 +68,6 @@ export class MenuLateral {
   protected readonly coincidenciaPagina = { paths: 'subset', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' } as const;
 
   private readonly router = inject(Router);
-  // Los grupos desplegados. Arranca desplegado el grupo en el que ya se está (por ejemplo al recargar la página)
   protected readonly abiertos = signal<ReadonlySet<string>>(
     new Set(this.grupos.filter((grupo) => this.dentroDe(grupo)).map((grupo) => grupo.id)),
   );
@@ -81,7 +76,6 @@ export class MenuLateral {
     return this.abiertos().has(grupo.id);
   }
 
-  // Desde fuera del grupo, pulsarlo lleva a su página y lo despliega; ya dentro, lo pliega o lo despliega
   protected alternar(grupo: GrupoMenu): void {
     if (this.dentroDe(grupo)) {
       this.abiertos.update((abiertos) => {

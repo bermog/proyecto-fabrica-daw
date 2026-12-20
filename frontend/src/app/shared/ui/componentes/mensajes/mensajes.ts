@@ -4,10 +4,8 @@ import { Icono, NombreIcono } from '../icono/icono';
 
 export type TipoMensaje = 'info' | 'warning' | 'error';
 
-// Un mensaje para el usuario. Es estructuralmente igual al del contrato de la API (campo, mensaje y tipo),
-// pero shared/ui no puede importar de api/.
+// shared/ui no puede importar de api/ y copia su forma.
 export interface MensajeVista {
-  // El campo al que se refiere, o null si es de todo el formulario
   campo: string | null;
   mensaje: string;
   tipo: TipoMensaje;
@@ -15,7 +13,6 @@ export interface MensajeVista {
 
 const ICONOS: Record<TipoMensaje, NombreIcono> = { info: 'info', warning: 'aviso', error: 'error' };
 
-// Panel de mensajes de un formulario. Sin mensajes no se pinta nada. No desaparece solo: la × vacía la lista.
 @Component({
   selector: 'hg-mensajes',
   imports: [Icono, Boton],
@@ -25,7 +22,6 @@ const ICONOS: Record<TipoMensaje, NombreIcono> = { info: 'info', warning: 'aviso
 export class Mensajes {
   readonly mensajes = model<MensajeVista[]>([]);
 
-  // El panel toma el color del mensaje más grave.
   protected readonly tipoPanel = computed<TipoMensaje>(() => {
     const tipos = this.mensajes().map((m) => m.tipo);
     if (tipos.includes('error')) return 'error';

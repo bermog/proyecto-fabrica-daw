@@ -13,7 +13,6 @@ import { campoCodigo, campoNombre } from '../campos-formulario-territorio';
 import { ProvinciaDialogoService } from '../provincia/provincia-dialogo-service';
 import { Boton } from '../../../../shared/ui/componentes/boton/boton';
 
-// Sin comunidad, el diálogo es para crear una.
 export interface DatosComunidadDialogo {
   comunidad?: Comunidad;
 }
@@ -30,26 +29,20 @@ export class ComunidadDialogo {
 
   protected readonly entidad: EntidadEdicion = { nombre: 'comunidad autónoma', femenina: true };
 
-  // Una comunidad nueva no tiene id hasta que se guarda: entonces el diálogo pasa a ser el de una
-  // comunidad que existe, y la lista de provincias se pide.
   protected readonly id = signal(this.comunidad?.id);
-  // La comunidad guardada más reciente: una provincia nueva sale con ella elegida.
   protected readonly guardada = signal(this.comunidad);
 
-  // Sin código al crear: lo genera la API.
   protected readonly campos = [
     campoCodigo({ digitos: 2, valor: this.comunidad?.codigo, opcional: !this.comunidad }),
     campoNombre(this.comunidad?.nombre),
   ];
 
   protected readonly provincias = inject(ProvinciaApi).listByComunidad(() => this.id());
-  // Los municipios de una comunidad son la suma de los de cada una de sus provincias.
   // El campo sale vacío hasta que han llegado todas las respuestas, para no enseñar una suma a medias.
   private readonly totalMunicipios = signal(0);
   private readonly respuestasPendientes = signal(0);
 
   constructor() {
-    // Se repite cada vez que llega una lista de provincias nueva.
     effect((onCleanup) => {
       this.totalMunicipios.set(0);
       if (!this.provincias.hasValue()) {
@@ -70,8 +63,6 @@ export class ComunidadDialogo {
   }
 
   protected readonly datos: DatoEdicion[] = [
-    // Con las mismas columnas que el código (1) y el nombre (4): cada total cae debajo de su campo.
-    // Los municipios, a la izquierda, igual que en el diálogo de provincia: el mismo dato, en el mismo sitio.
     { etiqueta: 'Municipios', columnas: 1, valor: () => this.numeroDeMunicipios() },
     { etiqueta: 'Provincias', columnas: 4, valor: () => this.numeroDeProvincias() },
   ];
@@ -83,7 +74,6 @@ export class ComunidadDialogo {
     return 'Provincias';
   }
 
-  // Vacío mientras la lista no ha llegado. Una comunidad nueva tiene 0.
   private numeroDeProvincias(): number | string {
     if (this.id() === undefined) {
       return 0;
@@ -94,7 +84,6 @@ export class ComunidadDialogo {
     return this.provincias.value().length;
   }
 
-  // Vacío también mientras falte alguna respuesta.
   private numeroDeMunicipios(): number | string {
     if (this.id() === undefined) {
       return 0;
@@ -114,7 +103,6 @@ export class ComunidadDialogo {
   protected readonly borrar = (id: number) => this.comunidadApi.delete(id);
 
   // La provincia se abre encima, con su comunidad fija. Al cerrarse (se haya borrado o editado algo) se vuelve a pedir
-  // la lista. Los municipios se recalculan solos porque la lista llega nueva.
   protected abrirProvincia(provincia: Provincia): void {
     this.provinciaDialogoService.abrir({ provincia }).subscribe(() => this.provincias.reload());
   }

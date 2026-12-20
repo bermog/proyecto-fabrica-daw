@@ -1,11 +1,9 @@
-// El fondo de un diálogo de MatDialog. La clase c-cortina la pone MatDialog en su fondo
-// (opción backdropClass de app.config.ts). Es transparente, no oscurece ni desenfoca: solo impide pulsar lo de
-// atrás. La ventana se destaca con borde y sombra.
+// Fondo de MatDialog (backdropClass de app.config.ts): transparente, solo impide pulsar lo de atrás.
 .cdk-overlay-backdrop.c-cortina {
-  // Tokens de diseño
   // Estado privado
   --cortina-privateState-background-color: transparent;
 
+  // Propiedades CSS: solo usan el estado y los tokens
   background-color: var(--cortina-privateState-background-color);
   // Los diálogos se abren sin animación
   transition: none;

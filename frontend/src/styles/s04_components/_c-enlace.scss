@@ -1,6 +1,6 @@
 // Un botón con aspecto de enlace, en verde. Los nombres de las tablas usan c-enlace--dato: son datos y no llevan marca.
 .c-enlace {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --enlace-color-normal: var(--hg-sem-color-principal-5);
   --enlace-color-hover: var(--hg-sem-color-principal-2);
   --enlace-color-foco: var(--hg-sem-color-principal-6);
@@ -8,13 +8,13 @@
   --enlace-width-1: var(--hg-sys-width-1); // 1px
   --enlace-width-2: var(--hg-sys-width-2); // 2px
   --enlace-border-radius-1: var(--hg-sys-border-radius-1); // 4px
-  --enlace-font-weight-semibold: var(--hg-sys-font-weight-semibold);
-  --enlace-duracion: var(--hg-sys-duracion-1);
+  --enlace-font-weight-semibold: var(--hg-sys-font-weight-semibold); // 600
+  --enlace-duracion: var(--hg-sys-duracion-1); // 150ms
 
-  // Estado privado: cambia al pasar el ratón por encima
+  // Estado privado
   --enlace-privateState-color: var(--enlace-color-normal);
 
-  // Propiedades CSS
+  // Propiedades CSS: solo usan el estado y los tokens
   padding: var(--enlace-padding-0);
   border: none;
   background: none;
@@ -42,6 +42,7 @@
     border-radius: var(--enlace-border-radius-1);
   }
 
+  // Modificadores: solo cambian el estado privado
   // El nombre de una fila de una tabla: color de texto, sin marca. Se distingue por la seminegrita y el subrayado.
   &--dato {
     --enlace-color-normal: var(--hg-sem-color-texto-1);

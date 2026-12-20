@@ -2,8 +2,8 @@
 @use "../s01_utilities" as *;
 
 .l-columns {
-  --columns-width-0: var(--hg-sys-width-0); // 0px
-  --columns-primera-width: var(--hg-sys-width-12); // 240px
+  --columns-width-0: var(--hg-sys-width-0);
+  --columns-primera-width: var(--hg-sys-width-12);
 
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -24,8 +24,7 @@
     }
   }
 
-  // 5 columnas en las que la primera es ancha (240px) y las otras 4 se reparten el resto: lo que cabe en
-  // la primera (un código, un total, el nombre largo de una comunidad) y lo que cabe en las demás quedan alineados.
+  // La primera columna es ancha (240px) para el nombre largo de una comunidad; las otras 4 se reparten el resto.
   @each $nombre, $ancho in $breakpoints {
     @media (min-width: $ancho) {
       &--5-primera-ancha\@#{$nombre} {
@@ -47,7 +46,7 @@
   &__area {
     min-width: var(--columns-width-0);
 
-    // Las áreas se pintan en orden; con order pasan detrás de las que no lo llevan, primero las de 1
+    // Con order, un área se coloca después de las que no lo llevan: primero las de order 1 y luego las de order 2
     &--order-1 {
       order: 1;
     }

@@ -1,18 +1,17 @@
-// Un dato de solo lectura: el valor como texto (la etiqueta es c-form__etiqueta, igual que la de los campos),
-// sin caja de texto, porque no se puede escribir en él.
+// Valor de solo lectura que se muestra como texto, sin caja. Su etiqueta no tiene clase propia: usa c-form__etiqueta, la de los campos.
 .c-dato {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --dato-color-valor: var(--hg-sem-color-texto-1);
-  --dato-font-size-valor: var(--hg-sys-font-size-2);
-  --dato-font-weight-valor: var(--hg-sys-font-weight-normal);
-  --dato-min-height: var(--hg-sys-width-8);
+  --dato-font-size-valor: var(--hg-sys-font-size-2); // 14px
+  --dato-font-weight-valor: var(--hg-sys-font-weight-normal); // 400
+  --dato-min-height: var(--hg-sys-width-8); // 36px
   --dato-interlineado: var(--hg-sys-interlineado-2);
   // El valor empieza donde empieza el texto de una caja (su relleno y su borde), para que queden alineados
-  --dato-padding-horizontal: var(--hg-sys-padding-3);
-  --dato-borde-width: var(--hg-sys-width-1);
+  --dato-padding-horizontal: var(--hg-sys-padding-3); // 16px
+  --dato-borde-width: var(--hg-sys-width-1); // 1px
 
-  // Mide al menos lo que una caja de texto, para que la fila no cambie de altura entre un campo y un dato.
-  // El centrado vertical se pone en el HTML con l-flex.
+  // Elementos: sin modificadores, el estado les llega heredado del bloque
+  // Mide como una caja de texto para que la fila no cambie de altura entre un campo y un dato.
   &__valor {
     min-height: var(--dato-min-height);
     padding-inline-start: calc(var(--dato-padding-horizontal) + var(--dato-borde-width));

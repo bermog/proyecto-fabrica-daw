@@ -1,25 +1,27 @@
+// Menú lateral de navegación, con entradas, grupos y la entrada activa.
 .c-menu {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --menu-color-fondo: var(--hg-sem-color-fondo-9);
   --menu-color-item: var(--hg-sem-color-texto-3);
   --menu-color-item-hover-fondo: var(--hg-sem-color-fondo-4);
   --menu-color-item-active: var(--hg-sem-color-principal-5);
   --menu-color-item-active-fondo: var(--hg-sem-color-principal-9);
   --menu-color-linea: var(--hg-sem-color-texto-8);
-  --menu-border-width: var(--hg-sys-width-1);
+  --menu-border-width: var(--hg-sys-width-1); // 1px
   --menu-color-foco: var(--hg-sem-color-principal-6);
   --menu-color-scroll: var(--hg-sem-color-texto-7);
-  --menu-padding: var(--hg-sys-padding-3);
-  --menu-item-font-size: var(--hg-sys-font-size-2);
-  --menu-item-font-weight: var(--hg-sys-font-weight-medium);
-  --menu-item-font-weight-active: var(--hg-sys-font-weight-semibold);
-  --menu-item-min-height: var(--hg-sys-width-9);
-  --menu-item-padding-horizontal: var(--hg-sys-padding-3);
-  --menu-item-padding-sub: var(--hg-sys-padding-6); // las entradas de un grupo van sangradas
-  --menu-item-border-radius: var(--hg-sys-border-radius-2);
-  --menu-outline-width: var(--hg-sys-width-2);
-  --menu-duracion: var(--hg-sys-duracion-1);
+  --menu-padding: var(--hg-sys-padding-3); // 16px
+  --menu-item-font-size: var(--hg-sys-font-size-2); // 14px
+  --menu-item-font-weight: var(--hg-sys-font-weight-medium); // 500
+  --menu-item-font-weight-active: var(--hg-sys-font-weight-semibold); // 600
+  --menu-item-min-height: var(--hg-sys-width-9); // 40px
+  --menu-item-padding-horizontal: var(--hg-sys-padding-3); // 16px
+  --menu-item-padding-sub: var(--hg-sys-padding-6); // 48px. Las entradas de un grupo van sangradas
+  --menu-item-border-radius: var(--hg-sys-border-radius-2); // 6px
+  --menu-outline-width: var(--hg-sys-width-2); // 2px
+  --menu-duracion: var(--hg-sys-duracion-1); // 150ms
 
+  // Propiedades CSS: solo usan el estado y los tokens
   height: 100%;
   overflow: auto;
   scrollbar-width: thin;
@@ -28,6 +30,7 @@
   background-color: var(--menu-color-fondo);
   border-right: var(--menu-border-width) solid var(--menu-color-linea);
 
+  // Elementos: sin modificadores, el estado les llega heredado del bloque
   &__item {
     // Estado privado
     --menu-privateState-item-color: var(--menu-color-item);

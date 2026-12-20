@@ -7,7 +7,7 @@
       </button>
     </div>
 
-    <!-- Sin `ordenable` hasta que la API ordene (T21): [(orden)] ya está enlazado -->
+    <!-- Sin `ordenable` hasta que la API ordene: [(orden)] ya está enlazado -->
     <hg-tabla [filas]="filas" [filasMinimas]="filasMinimas()" [(orden)]="orden" (enlace)="abrirMunicipio($event)">
       <hg-columna campo="codigo" titulo="Código" tipo="texto" />
       <hg-columna campo="nombre" titulo="Municipio" tipo="texto" click="true" />

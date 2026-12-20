@@ -1,22 +1,25 @@
+// Cabecera de la aplicación: el logo con el nombre a la izquierda.
 .c-cabecera {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --cabecera-color-fondo: var(--hg-sem-color-fondo-9);
   --cabecera-color-logo: var(--hg-sem-color-principal-5);
   --cabecera-color-nombre: var(--hg-sem-color-principal-3);
   --cabecera-color-linea: var(--hg-sem-color-texto-8);
-  --cabecera-height: var(--hg-sys-width-10);
-  --cabecera-marca-width: var(--hg-sys-width-12);
-  --cabecera-padding-horizontal: var(--hg-sys-padding-3);
-  --cabecera-border-width: var(--hg-sys-width-1);
-  --cabecera-logo-height: var(--hg-sys-width-9);
+  --cabecera-height: var(--hg-sys-width-10); // 64px
+  --cabecera-marca-width: var(--hg-sys-width-12); // 240px
+  --cabecera-padding-horizontal: var(--hg-sys-padding-3); // 16px
+  --cabecera-border-width: var(--hg-sys-width-1); // 1px
+  --cabecera-logo-height: var(--hg-sys-width-9); // 40px
   --cabecera-color-foco: var(--hg-sem-color-principal-6);
-  --cabecera-outline-width: var(--hg-sys-width-2);
+  --cabecera-outline-width: var(--hg-sys-width-2); // 2px
 
+  // Propiedades CSS: solo usan el estado y los tokens
   height: var(--cabecera-height);
   padding-right: var(--cabecera-padding-horizontal);
   background-color: var(--cabecera-color-fondo);
   border-bottom: var(--cabecera-border-width) solid var(--cabecera-color-linea);
 
+  // Elementos: sin modificadores, el estado les llega heredado del bloque
   &__marca {
     width: var(--cabecera-marca-width);
     padding-left: var(--cabecera-padding-horizontal);

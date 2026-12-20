@@ -13,7 +13,6 @@
     <button hgBoton class="c-boton--size-m c-boton--importancia-secundaria l-extremo__area-derecha" [disabled]="id() === undefined" (click)="nuevoMunicipio()">Añadir municipio</button>
   </div>
 
-  <!-- Una provincia nueva no tiene municipios hasta que se guarda -->
   @if (id() !== undefined) {
     <hg-tabla [filas]="municipios" [filasMinimas]="filasMinimas()" (enlace)="abrirMunicipio($event)">
       <hg-columna campo="codigo" titulo="Código" tipo="texto" />

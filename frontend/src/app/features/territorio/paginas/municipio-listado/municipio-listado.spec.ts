@@ -67,7 +67,7 @@ describe('MunicipioListado', () => {
     const pagina_ = fixture.componentInstance as unknown as { orden: { set(o: unknown): void; (): unknown } };
     pagina_.orden.set({ campo: 'nombre', sentido: 'asc' });
     await actualizar();
-    // Sin conexión con la API (T21): no se pide nada nuevo
+    // Sin conexión con la API: no se pide nada nuevo
     http.expectNone((r) => r.url.startsWith('/api/municipios'));
   });
 

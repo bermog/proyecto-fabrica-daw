@@ -1,12 +1,14 @@
+// Estilos base del body: fondo, texto y tipografía de la aplicación.
 .c-body {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --body-color-fondo: var(--hg-sem-color-fondo-4); // gris verdoso: hace destacar lo blanco
   --body-color-texto: var(--hg-sem-color-texto-1);
   --body-font-family: var(--hg-sem-font-default);
-  --body-font-size: var(--hg-sys-font-size-2);
-  --body-font-weight: var(--hg-sys-font-weight-normal);
+  --body-font-size: var(--hg-sys-font-size-2); // 14px
+  --body-font-weight: var(--hg-sys-font-weight-normal); // 400
   --body-interlineado: var(--hg-sys-interlineado-2);
 
+  // Propiedades CSS: solo usan el estado y los tokens
   background-color: var(--body-color-fondo);
   color: var(--body-color-texto);
   font-family: var(--body-font-family);

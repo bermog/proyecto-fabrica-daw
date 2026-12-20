@@ -1,5 +1,6 @@
+// Caja de texto de una línea, con estado de error y desactivada.
 .c-input {
-  // Tokens de diseño
+  // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --input-color-fondo: var(--hg-sem-color-fondo-9);
   --input-color-fondo-desactivado: var(--hg-sem-color-fondo-3);
   --input-color-texto: var(--hg-sem-color-texto-1);
@@ -8,21 +9,22 @@
   --input-color-borde-hover: var(--hg-sem-color-texto-5);
   --input-color-borde-error: var(--hg-sem-color-peligroso-5);
   --input-color-foco: var(--hg-sem-color-principal-5);
-  --input-font-size-m: var(--hg-sys-font-size-2);
-  --input-min-height-m: var(--hg-sys-width-8);
-  --input-padding-horizontal: var(--hg-sys-padding-3);
-  --input-padding-vertical-una-linea: var(--hg-sys-padding-0);
+  --input-font-size-m: var(--hg-sys-font-size-2); // 14px
+  --input-min-height-m: var(--hg-sys-width-8); // 36px
+  --input-padding-horizontal: var(--hg-sys-padding-3); // 16px
+  --input-padding-vertical-una-linea: var(--hg-sys-padding-0); // 0px
   --input-interlineado: var(--hg-sys-interlineado-2);
-  --input-border-width: var(--hg-sys-width-1);
-  --input-outline-width: var(--hg-sys-width-2);
-  --input-border-radius: var(--hg-sys-border-radius-2);
-  --input-duracion: var(--hg-sys-duracion-1);
+  --input-border-width: var(--hg-sys-width-1); // 1px
+  --input-outline-width: var(--hg-sys-width-2); // 2px
+  --input-border-radius: var(--hg-sys-border-radius-2); // 6px
+  --input-duracion: var(--hg-sys-duracion-1); // 150ms
 
   // Estado privado
   --input-privateState-border-color: var(--input-color-borde-normal);
   --input-privateState-background-color: var(--input-color-fondo);
   --input-privateState-border-color-hover: var(--input-color-borde-hover);
 
+  // Propiedades CSS: solo usan el estado y los tokens
   width: 100%;
   min-height: var(--input-min-height-m);
   padding-top: var(--input-padding-vertical-una-linea);
@@ -60,6 +62,7 @@
     outline-offset: var(--input-border-width);
   }
 
+  // Modificadores: solo cambian el estado privado
   &--estado-error {
     --input-privateState-border-color: var(--input-color-borde-error);
     --input-privateState-border-color-hover: var(--input-color-borde-error);

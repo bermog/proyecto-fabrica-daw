@@ -1,11 +1,8 @@
 @use "sass:map";
 @use "../s01_utilities" as *;
 
-// La aplicación es un panel de escritorio: la lateral está siempre fija.
-// Decisión del proyecto: sin menú responsive (si algún día se quiere, se añadiría
-// un modificador dinámico con el ancho de la ventana, no un media query aquí).
+// Estructura de la aplicación: cabecera arriba, menú lateral fijo a la izquierda y cuerpo. Es de escritorio y no tiene versión para móvil (ADR-11).
 .l-app {
-  // Tokens de diseño
   --app-cabecera-height: var(--hg-sys-width-10);
   --app-lateral-width: var(--hg-sys-width-12);
   --app-cuerpo-padding-estrecho: var(--hg-sys-padding-3);
@@ -13,7 +10,6 @@
   --app-cabecera-top: var(--hg-sys-margin-0);
   --app-cuerpo-min-width: var(--hg-sys-width-0);
 
-  // Estado privado: lo único que cambia con el ancho es el hueco del cuerpo
   --app-privateState-cuerpo-padding: var(--app-cuerpo-padding-estrecho);
 
   display: grid;

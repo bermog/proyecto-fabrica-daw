@@ -1,6 +1,6 @@
 package com.hg.factory.shared.exception;
 
-/** Un dato que no cumple una regla del dominio por sí mismo, sea cual sea el estado guardado. */
+/** El dato es inválido por sí mismo, sin mirar lo guardado. */
 public class DomainValidationException extends BusinessException {
 
     public DomainValidationException(String mensaje) {

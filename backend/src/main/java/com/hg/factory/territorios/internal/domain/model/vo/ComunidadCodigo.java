@@ -4,7 +4,6 @@ import com.hg.factory.shared.domain.ValueObject;
 import com.hg.factory.shared.exception.DomainValidationException;
 import com.hg.factory.territorios.internal.domain.exception.CodigoExhaustedException;
 
-/** Código de una comunidad: 2 dígitos. */
 public record ComunidadCodigo(String valor) implements ValueObject {
 
     public ComunidadCodigo {

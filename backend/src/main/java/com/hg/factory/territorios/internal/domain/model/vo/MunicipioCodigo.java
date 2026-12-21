@@ -4,7 +4,6 @@ import com.hg.factory.shared.domain.ValueObject;
 import com.hg.factory.shared.exception.DomainValidationException;
 import com.hg.factory.territorios.internal.domain.exception.CodigoExhaustedException;
 
-/** Código de un municipio: 5 dígitos. */
 public record MunicipioCodigo(String valor) implements ValueObject {
 
     public MunicipioCodigo {

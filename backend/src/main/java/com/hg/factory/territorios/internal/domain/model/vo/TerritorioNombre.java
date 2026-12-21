@@ -3,7 +3,6 @@ package com.hg.factory.territorios.internal.domain.model.vo;
 import com.hg.factory.shared.domain.ValueObject;
 import com.hg.factory.shared.exception.DomainValidationException;
 
-/** Nombre de una comunidad, provincia o municipio: de 1 a 100 caracteres y no solo espacios. */
 public record TerritorioNombre(String valor) implements ValueObject {
 
     public TerritorioNombre {

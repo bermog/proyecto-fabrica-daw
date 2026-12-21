@@ -16,16 +16,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * Con precedencia máxima, este handler recoge {@link BusinessException} antes que el global, así que también
- * trata {@link DomainValidationException}, que la extiende y es un 400.
- */
 @RestControllerAdvice(basePackages = "com.hg.factory.territorios")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class TerritoriosExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(TerritoriosExceptionHandler.class);
 
+    // Sin este método, el de BusinessException lo devolvería como 409.
     @ExceptionHandler(DomainValidationException.class)
     ResponseEntity<ApiResponse<Void>> handleDomainValidation(DomainValidationException ex) {
         return error(HttpStatus.BAD_REQUEST, ex.getCode(), ex.getMessage());

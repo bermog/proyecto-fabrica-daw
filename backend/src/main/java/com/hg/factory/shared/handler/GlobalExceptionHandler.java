@@ -30,11 +30,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-/**
- * Errores comunes a todos los módulos, con la forma de {@link ApiResponse}. Extiende
- * {@link ResponseEntityExceptionHandler} para que las excepciones de Spring MVC (404 de ruta, 405, 400 de JSON
- * ilegible...) conserven su estado y sus cabeceras, y no acaben en el 500 genérico.
- */
+/** Extiende {@link ResponseEntityExceptionHandler} para que los errores de Spring MVC no acaben en el 500 genérico. */
 @RestControllerAdvice
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -81,10 +77,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", internalErrorDescription(ex));
     }
 
-    /**
-     * Las demás excepciones de Spring MVC: un 4xx pierde su cuerpo en inglés y queda en el log; un 5xx se trata
-     * como un error inesperado.
-     */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
@@ -98,7 +90,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return super.handleExceptionInternal(ex, response, headers, status, request);
     }
 
-    /** Une los nodos de la ruta sin el método, con el índice de las listas: {@code lineas[2].cantidad}. */
     private static String parameterPath(Path path) {
         List<String> names = new ArrayList<>();
         for (Path.Node node : path) {

@@ -4,7 +4,6 @@ import com.hg.factory.shared.domain.ValueObject;
 import com.hg.factory.shared.exception.DomainValidationException;
 import com.hg.factory.territorios.internal.domain.exception.CodigoExhaustedException;
 
-/** Código de una provincia: 2 dígitos. */
 public record ProvinciaCodigo(String valor) implements ValueObject {
 
     public ProvinciaCodigo {

@@ -4,29 +4,13 @@ Cinco sprints de dos semanas, del miércoles 9 de diciembre de 2026 al martes 16
 
 | Sprint | Fechas         | Objetivo                                                                                         | Estado                       |
 | ------ | -------------- | ------------------------------------------------------------------------------------------------ | ---------------------------- |
-| 1      | 9 dic – 22 dic | Arquitectura básica y `territorios`, en local                                                    | En curso: tareas 1–10 hechas |
+| 1      | 9 dic – 22 dic | Arquitectura básica y `territorios`, en local                                                    | En curso: tareas 1–11 hechas |
 | 2      | 23 dic – 5 ene | Primer despliegue, login real, tiendas, trabajadores y API key (`usuarios`)                      | Pendiente                    |
 | 3      | 6 ene – 19 ene | Catálogo, materiales y configuración de la planta (`catalogo`, `inventario`, `fabricacion`)      | Pendiente                    |
 | 4      | 20 ene – 2 feb | Pedidos, pagos y facturas, con la API para tiendas y sus colas (`ventas`)                        | Pendiente                    |
 | 5      | 3 feb – 16 feb | Fabricar, compras, cuentas e integraciones de compras (`fabricacion`, `compras`, `contabilidad`) | Pendiente                    |
 
 Cada integración se hace en el mismo sprint que el módulo al que pertenece, no al final. Así, el último sprint no acumula todas las integraciones, y cada paso manual y su versión integrada se prueban juntos.
-
-## Reparto
-
-Somos 2 personas. Cada una se encarga sobre todo de una capa, pero ninguna está atada a ella: los 2 trabajan en el backend y en el frontend según lo que pida cada tarea. El nombre de una tarea o de un bloque dice quién la lleva, no quién puede tocar su código.
-
-- **Damian, sobre todo backend:** el proyecto Maven, los módulos, las migraciones, los contratos OpenAPI, la seguridad, las integraciones, los tests unitarios, de arquitectura, de API y de carga, y el despliegue (`compose.yaml` de este repositorio y el servidor).
-- **Fernando, sobre todo frontend:** el proyecto Angular, las pantallas de la tienda y del panel, los formularios con su validación, y los tests E2E.
-
-Para trabajar cada uno por su lado:
-
-- **El contrato es la frontera.** Damian escribe el `<modulo>.yaml` de cada módulo al principio del sprint, antes que su código, y Fernando lo revisa antes de que nadie programe contra él. Cuando lo aprueba, cada uno programa contra él sin esperar al otro.
-- **Fernando no espera al backend:** programa contra un servidor simulado generado desde el contrato. Las dos partes se juntan al final del sprint, con los tests E2E contra el backend real.
-- **Un issue de GitHub y una rama por trabajo**, con `/do-git`, desde `develop`. No hay PRs: `/do-git issue-finish` lleva el issue a `develop` en un solo commit.
-- **Cada uno planifica sus issues** con do-plan. Lo que cambie el contrato se acuerda entre los 2 antes de programarlo.
-- **Cambiar el contrato a mitad de sprint** se avisa, y el otro revisa el contrato antes de programarlo, porque rompe el trabajo de los 2.
-- **La demo de cada sprint se hace juntos**, con el flujo completo en el servidor.
 
 ## Cómo se trabaja en cada sprint
 
@@ -45,17 +29,17 @@ Para trabajar cada uno por su lado:
 
 **Objetivo:** la estructura mínima del backend y del frontend funcionando en local, con un módulo de punta a punta: un CRUD de comunidades, provincias y municipios en el backend, y una SPA con una implementación sencilla de cada pantalla. Los tests se hacen al final, en una tarea aparte.
 
-El sprint se divide en 10 tareas. Las 4 primeras van en 2 líneas en paralelo: Damian hace la 1 y después la 2, y Fernando, la 3 y después la 4. Damian escribe el contrato `territorios.yaml` antes de que Fernando empiece la tarea 4. Después, Fernando hace la 5 (estilos), y Damian, la 6 (backend real), la 7 (tests), la 8 (padre en las respuestas), la 9 (envoltorio de las respuestas y Swagger UI, en el backend y en el frontend) y la 10 (script de arranque en local). Cada tarea tiene su propio issue de GitHub y su carpeta de plan `AAAA-MM-DD-<issue>`, con la cadena `especificacion.md` → `diseno.md` → `tareas.md`, y se planifica cuando su responsable termina la anterior.
+El sprint se divide en 11 tareas. Cada tarea tiene su propio issue de GitHub y su carpeta de plan en `agents_plans/`.
 
 En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funciona desde la SPA. Al cerrar la tarea 7 también pasan los tests unitarios y de arquitectura del backend. El resto de la definición de hecho (Error Prone, Pitest, tests de API y E2E, y despliegue) se cumple en el sprint 2.
 
-### [x] Tarea 1: backend base (`backend-base`), Damian, #2
+### [x] Tarea 1: backend base (`backend-base`), #2
 
 - [x] Proyecto Maven con Spring Boot 4.2.0, Spring Modulith 2.2.0, MapStruct, `openapi-generator-maven-plugin`, Flyway y MariaDB.
 - [x] `application.yml` con `ddl-auto=validate` y `open-in-view=false`.
 - [x] `shared`, solo lo que usa `territorios`: `BusinessException`, `NotFoundException`, `GlobalExceptionHandler` y `MapStructConfig`.
 
-### [x] Tarea 2: CRUD de `territorios` (`territorios-backend`), Damian, #6
+### [x] Tarea 2: CRUD de `territorios` (`territorios-backend`), #6
 
 - [x] `territorios` siguiendo la plantilla de paquetes:
   - [x] contrato `territorios.yaml`;
@@ -66,36 +50,36 @@ En este sprint, **hecho** es que la aplicación arranca en local y el CRUD funci
   - [x] borrados con `RESTRICT`: una comunidad con provincias o una provincia con municipios no se borra;
   - [x] `TerritoriosModule` con `MunicipioSummary` (en el plan, `MunicipioDto`), que usará `usuarios`.
 
-### [x] Tarea 3: frontend base (`frontend-base`), Fernando, #3
+### [x] Tarea 3: frontend base (`frontend-base`), #3
 
 - [x] Estructura mínima del panel del trabajador: barra, menú lateral y rutas.
 
-### [x] Tarea 4: pantallas de `territorios` (`territorios-frontend`), Fernando, #5
+### [x] Tarea 4: pantallas de `territorios` (`territorios-frontend`), #5
 
 - [x] Una implementación sencilla de cada pantalla de la SPA, con los datos de los endpoints de la tarea 2:
   - [x] consulta en cascada: comunidades, las provincias de la comunidad elegida y los municipios de la provincia elegida;
   - [x] alta, edición y borrado de cada una de las tres listas, con un formulario de código y nombre obligatorios, una confirmación antes de borrar y el error del backend mostrado al usuario.
 
-### [x] Tarea 5: aplicación de estilos (`aplicacion-estilos`), Fernando, #8
+### [x] Tarea 5: aplicación de estilos (`aplicacion-estilos`), #8
 
 - [x] Los estilos de la marca Hermanos García en el frontend.
 
-### [x] Tarea 6: backend real en lugar de json-server (`territorios-backend-real`), Damian, #9
+### [x] Tarea 6: backend real en lugar de json-server (`territorios-backend-real`), #9
 
 - [x] Las pantallas de `territorios` llaman al backend real (`proxy.conf.json`, hacia `localhost:8080`) en lugar de a json-server.
 - [x] Quitar json-server: la carpeta `frontend/json-server`, el script `api`, la dependencia y `proxy.conf.json`.
 - [x] El CRUD funciona de punta a punta en local, con los errores del backend mostrados al usuario.
 
-### [x] Tarea 7: tests del backend (`territorios-tests`), Damian, #11
+### [x] Tarea 7: tests del backend (`territorios-tests`), #11
 
 - [x] Tests unitarios, con JUnit 5 y Mockito, de los modelos y casos de uso de `territorios`.
 - [x] Tests de arquitectura, con ArchUnit: `ArchitectureTest`, `LayerArchitectureTest` y las reglas de `ConventionArchitectureTest` que ya tienen clases que comprobar.
 
 **Nota:** las reglas de ArchUnit fallan si no encuentran clases que comprobar. Las de paquetes que aún no existen (`security`, `storage`, `client`, `messaging`, eventos, `persistence/dto`) se añaden en el sprint en que aparece su primer paquete.
 
-### [x] Tarea 8: el padre completo en las respuestas (`territorios-padre`), Damian, #18
+### [x] Tarea 8: el padre completo en las respuestas (`territorios-padre`), #18
 
-Las respuestas de provincias y municipios devuelven su padre completo, igual que cuando se pide ese padre, en lugar de solo su id. Las peticiones siguen recibiendo solo el id (`comunidadId`, `provinciaId`). Cambia el contrato, y Damian también hace los cambios del frontend.
+Las respuestas de provincias y municipios devuelven su padre completo, igual que cuando se pide ese padre, en lugar de solo su id. Las peticiones siguen recibiendo solo el id (`comunidadId`, `provinciaId`). Cambia el contrato, y con él el frontend.
 
 - [x] Backend:
   - [x] en `territorios.yaml`, `ProvinciaResponse.comunidad` es un `ComunidadResponse` y `MunicipioResponse.provincia`, un `ProvinciaResponse`: un municipio trae su provincia y la comunidad de esta;
@@ -107,7 +91,7 @@ Las respuestas de provincias y municipios devuelven su padre completo, igual que
 - [x] Tests: mappers, casos de uso y tests de API de las respuestas.
 - [x] Wiki: ADR del padre embebido en las respuestas, con los tipos que ya existen, y solo el id en las peticiones. Si `ProvinciaResponse` gana campos que solo necesita su propia pantalla, el padre embebido pasa a un tipo reducido con su sufijo en la convención.
 
-### [x] Tarea 9: envoltorio de las respuestas y Swagger UI (`respuestas-envoltorio`), Damian, #21
+### [x] Tarea 9: envoltorio de las respuestas y Swagger UI (`respuestas-envoltorio`), #21
 
 Todas las respuestas del backend usan el mismo envoltorio, que sustituye a `ProblemDetail` (RFC 9457) y al par `content`/`page` de los listados, y el frontend pasa a leerlo. El backend y el frontend se cambian en el mismo issue, para que la aplicación no quede rota entre medias. Plan: [20261219-214009-21-respuestas-envoltorio](20261219-214009-21-respuestas-envoltorio/tareas.md), en 2 fases.
 
@@ -125,7 +109,7 @@ Todas las respuestas del backend usan el mismo envoltorio, que sustituye a `Prob
 - [x] Tests: unitarios, de arquitectura y del frontend adaptados. Los tests de API quedan para el sprint 2.
 - [x] Wiki: ADR del envoltorio (inspirado en JSON:API y la guía JSON de Google, y por qué sustituye a RFC 9457), los errores de [Arquitectura](../agents_wiki/backend/architecture.md#errores), las convenciones HTTP que se siguen (subrecursos para los cambios de estado, `401` frente a `403`, `page`/`size`/`sort`, fechas ISO 8601, dinero en `BigDecimal`) y las que se descartan a propósito (PATCH, `422`, ETag, HATEOAS, versión en la URL).
 
-### [x] Tarea 10: script de arranque en local (`script-arranque`), Damian, #23
+### [x] Tarea 10: script de arranque en local (`script-arranque`), #23
 
 Un solo comando, `dev.py` en la raíz, en Python para que funcione en macOS, Linux y Windows, arranca y para el backend y el frontend en local.
 
@@ -136,18 +120,27 @@ Un solo comando, `dev.py` en la raíz, en Python para que funcione en macOS, Lin
 - [x] `python3 dev.py stop`: para el frontend que arrancó el script y los contenedores, sin borrar los datos de MariaDB.
 - [x] Wiki: el script en [Despliegue](../agents_wiki/common/deployment.md#arrancar-en-local) y en las páginas de tecnología.
 
+### [x] Tarea 11: reducir los comentarios del backend (`comentarios-backend`), #25
+
+Lo mismo que se hizo en el frontend (#20), con la regla de comentarios de [Arquitectura](../agents_wiki/backend/architecture.md): solo queda un «por qué» que el código no puede decir, en una línea.
+
+- [x] Quitar de `backend/` los comentarios y el Javadoc que repiten lo que ya dicen el nombre, el tipo o el código, como los de los value objects de `territorios`.
+- [x] Reducir a una línea los que explican un porqué, o mover la explicación al wiki.
+- [x] Conservar el Javadoc de `TerritoriosModule` y, reducido a una línea, el de `GlobalExceptionHandler`.
+- [x] `mvn package` pasa, sin cambios de comportamiento.
+
 ## Sprint 2 (23 dic – 5 ene): login, `usuarios` y API key
 
 Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los demás.
 
 **Objetivo:** lo hecho en el sprint 1 está desplegado, el login funciona, con JWT y roles, las tiendas se registran y el trabajador les da su API key.
 
-**Despliegue (`despliegue`), lo primero del sprint (Damian):**
+**Despliegue (`despliegue`), lo primero del sprint:**
 
 - [ ] Añadir a `compose.yaml` nginx con el frontend y `/api` hacia Java (el servidor Java y MariaDB ya están).
 - [ ] Desplegado en el servidor del instituto, con `territorios` del sprint 1. Desde aquí, cada sprint se despliega al terminar.
 
-**Backend (Damian):**
+**Backend:**
 
 - [ ] `usuarios`: `Cliente` y `Trabajador`, `AuthUseCase`, `V2__usuarios.sql` con `admin`/`admin` cifrado con BCrypt.
 - [ ] `security/`: `SecurityConfig` con `@EnableMethodSecurity`, `JwtFilter`, `JwtService` y `ApiKeyFilter`.
@@ -157,7 +150,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 - [ ] `generarApiKey`: una clave nueva invalida la anterior, y solo se guarda su hash.
 - [ ] `SecurityArchitectureTest` y la regla «`security` solo en `usuarios`».
 
-**Frontend (Fernando):**
+**Frontend:**
 
 - [ ] Pantalla de login: formulario de email y contraseña con su validación. Llama al backend, guarda el token y redirige según el rol.
 - [ ] Guardas de rutas: el panel solo para trabajadores.
@@ -166,20 +159,20 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 
 **Pendiente del sprint 1 (`territorios`):**
 
-- [ ] Error Prone y Pitest en el `pom.xml` (Damian).
-- [ ] Tests de API: CRUD de los tres recursos y los borrados rechazados (Damian).
-- [ ] Tests E2E (Fernando):
+- [ ] Error Prone y Pitest en el `pom.xml`.
+- [ ] Tests de API: CRUD de los tres recursos y los borrados rechazados.
+- [ ] Tests E2E:
   - [ ] elegir «Comunitat Valenciana» y «Valencia/València» y ver «València» entre los municipios;
   - [ ] alta, edición y borrado de una provincia y de un municipio;
   - [ ] borrado rechazado de una comunidad con provincias.
 
-**Tests (API: Damian; E2E: Fernando):** login correcto e incorrecto, acceso denegado al panel para una tienda, registro, baja de trabajadores, y `401` sin cuerpo con una API key inválida.
+**Tests:** login correcto e incorrecto, acceso denegado al panel para una tienda, registro, baja de trabajadores, y `401` sin cuerpo con una API key inválida.
 
 ## Sprint 3 (6 ene – 19 ene): `catalogo`, `inventario` y configuración de la planta
 
 **Objetivo:** la tienda ve el catálogo sin registrarse, y el trabajador lleva muebles, materiales, despieces y líneas de planta.
 
-**Backend (Damian):**
+**Backend:**
 
 - [ ] `shared`: `Dinero` y `contador/` con `ContadorService` y `V3__shared.sql`, que usa `catalogo` desde este sprint.
 - [ ] `catalogo`: muebles (con peso y medidas del bulto, y baja lógica), categorías y fotos.
@@ -192,18 +185,18 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 - [ ] `inventario`: materiales con stock y mínimo, `V5__inventario.sql`, `MaterialView.bajoMinimo`.
 - [ ] `fabricacion`, primera parte: tipos de pieza, acabados, despieces y líneas de fabricación. `V6__fabricacion.sql` completo, también con `Fabricacion`, `LineaFabricada` y las piezas. `MueblePorMaterialProjection`.
 
-**Frontend (Fernando):**
+**Frontend:**
 
 - [ ] Tienda: catálogo con filtros por categoría, nombre y precio, y ficha del mueble.
 - [ ] Panel: muebles con sus fotos, categorías, materiales con el filtro «bajo mínimo», tipos de pieza, acabados, despieces y líneas de planta.
 
-**Tests (API: Damian; E2E: Fernando):** búsqueda del catálogo, subida de fotos, filtro de bajo mínimo, despiece de un mueble y borrado rechazado de un acabado en uso.
+**Tests:** búsqueda del catálogo, subida de fotos, filtro de bajo mínimo, despiece de un mueble y borrado rechazado de un acabado en uso.
 
 ## Sprint 4 (20 ene – 2 feb): `ventas` con sus integraciones
 
 **Objetivo:** la tienda hace un pedido y lo paga, desde la web o desde su aplicación, y recibe los avisos por cola.
 
-**Backend (Damian):**
+**Backend:**
 
 - [ ] Carrito y pedido (`HG-PED-2026-0047`), con los precios y el IVA del momento. `V7__ventas.sql`.
 - [ ] Gastos de envío: fijos en `Configuracion` o pedidos a `POST /api/calculos` del transporte (`CalculoEnvioClient`, con `RestClient`).
@@ -215,14 +208,14 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 - [ ] `RabbitConfig` en `shared` y `VentasRabbitConfig`. Reglas de ArchUnit de `client` y `messaging`.
 - [ ] `PedidosPorClienteProjection` y `PagoDto` para `contabilidad`.
 
-**Frontend (Fernando):**
+**Frontend:**
 
 - [ ] Tienda: carrito, hacer el pedido (dirección, forma de pago, envío y total), mis pedidos con lo pagado y lo pendiente, cancelar y descargar la factura.
 - [ ] Panel: pedidos filtrados por estado, apuntar pagos, gastos de envío y número de pedidos en el listado de clientes.
 
-**Despliegue (Damian):** RabbitMQ accesible desde el servidor Java, y las claves de los otros sistemas en `application.yml`.
+**Despliegue:** RabbitMQ accesible desde el servidor Java, y las claves de los otros sistemas en `application.yml`.
 
-**Tests (API: Damian; E2E: Fernando):**
+**Tests:**
 
 - [ ] API: pedido por la API con API key, cancelación (`204`, `404`, `422`), transferencia repetida.
 - [ ] E2E: pedido desde la web hasta `RECIBIDO`, pago en dos plazos y descarga de la factura.
@@ -231,7 +224,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 
 **Objetivo:** el ciclo del pedido llega hasta `ENTREGADO`, con compras y cuentas, a mano y con integración.
 
-**Backend (Damian):**
+**Backend:**
 
 - [ ] `fabricacion`, segunda parte:
   - [ ] «Fabricar», con la comprobación del stock bloqueada y el aviso de falta de stock en el listado de pedidos;
@@ -246,7 +239,7 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
   - [ ] estados a mano o por `comercio.pedido.estado.{CIF}`, y facturas recibidas a mano o por `comercio.factura.emitida.{CIF}`.
 - [ ] `contabilidad`: IVA trimestral y dinero que debería haber en el banco.
 
-**Frontend (Fernando):**
+**Frontend:**
 
 - [ ] Panel: pantalla de la planta, compras, facturas recibidas con el filtro de pendientes, y cuentas.
 - [ ] Tienda: descarga del albarán.
@@ -254,10 +247,10 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
 
 **Cierre (últimos días):**
 
-- [ ] Pruebas de carga con JMeter de los endpoints principales (Damian).
-- [ ] Prueba de punta a punta con las aplicaciones de los otros grupos, si están desplegadas (los 2).
+- [ ] Pruebas de carga con JMeter de los endpoints principales.
+- [ ] Prueba de punta a punta con las aplicaciones de los otros grupos, si están desplegadas.
 
-**Tests (API: Damian; E2E: Fernando):** pedido de punta a punta hasta `ENTREGADO`, falta de stock y compra al proveedor, factura recibida por cola antes y después del pago, e IVA de un trimestre.
+**Tests:** pedido de punta a punta hasta `ENTREGADO`, falta de stock y compra al proveedor, factura recibida por cola antes y después del pago, e IVA de un trimestre.
 
 ## Riesgos
 
@@ -266,6 +259,5 @@ Coincide con las vacaciones de Navidad, así que tiene menos trabajo que los dem
   - `contabilidad` solo consulta, así que se puede programar en paralelo desde el primer día del sprint, con datos de prueba.
     Si al final del sprint 4 no está terminado `ventas`, hay que recortar alcance o añadir horas antes de empezar el 5, no al final.
 - **Sprint 2 en Navidad:** si no se completa, el registro de tiendas y la API key pasan al principio del sprint 3. El despliegue no se aplaza: es lo primero del sprint 2.
-- **Carga desigual entre los 2:** las integraciones, las colas y el despliegue son del backend, así que los sprints 4 y 5 cargan más a Damian. Si al final de un sprint Damian va atrasado y Fernando no, Fernando toma los tests de API del sprint siguiente o un módulo de solo consulta, como `contabilidad`, con su contrato ya aprobado.
 - **Aplicaciones de otros grupos:** puede que no estén listas a tiempo. Las integraciones se prueban contra servidores simulados, y cada paso tiene su versión manual.
 - **Primera integración del despliegue:** se hace al principio del sprint 2 a propósito, para no descubrir problemas del servidor al final. Hasta entonces, el sprint 1 solo se prueba en local.

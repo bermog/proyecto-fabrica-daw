@@ -173,6 +173,18 @@ describe('DialogoEdicion', () => {
     expect(ref.close).not.toHaveBeenCalled();
   });
 
+  it('con un motivo para no borrar, lo enseña en el panel sin pedir confirmación ni llamar a la API', async () => {
+    fixture.componentRef.setInput('motivoNoBorrable', 'La comunidad autónoma tiene provincias');
+
+    boton('Borrar comunidad autónoma').click();
+    await fixture.whenStable();
+
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma tiene provincias');
+    expect(confirmacion.confirmar).not.toHaveBeenCalled();
+    expect(borrar).not.toHaveBeenCalled();
+    expect(ref.close).not.toHaveBeenCalled();
+  });
+
   it('un registro nuevo tiene «Borrar» apagado hasta que existe', async () => {
     fixture.componentRef.setInput('id', undefined);
     await fixture.whenStable();

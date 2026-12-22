@@ -60,6 +60,7 @@ export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
   readonly crear = input.required<(valores: ValoresFormulario) => Observable<RespuestaGuardado<T>>>();
   readonly editar = input.required<(id: number, valores: ValoresFormulario) => Observable<RespuestaGuardado<T>>>();
   readonly borrar = input.required<(id: number) => Observable<unknown>>();
+  readonly motivoNoBorrable = input<string | undefined>(undefined);
 
   readonly guardado = output<T>();
 
@@ -132,6 +133,11 @@ export class DialogoEdicion<T extends RegistroEdicion = RegistroEdicion> {
   protected borrarRegistro(): void {
     const id = this.id();
     if (id === undefined) {
+      return;
+    }
+    const motivo = this.motivoNoBorrable();
+    if (motivo) {
+      this.mensajes.set([{ campo: null, mensaje: motivo, tipo: 'error' }]);
       return;
     }
     const { nombre } = this.entidad();

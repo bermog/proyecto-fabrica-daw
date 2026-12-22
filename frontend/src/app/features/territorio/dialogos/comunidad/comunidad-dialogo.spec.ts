@@ -123,6 +123,44 @@ describe('ComunidadDialogo', () => {
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
+  it('borrar con provincias enseña el motivo sin pedir confirmación ni llamar a la API', async () => {
+    http.expectOne(URL_PROVINCIAS).flush({ data: [teruel, huesca] });
+    await actualizar();
+
+    boton('Borrar comunidad autónoma').click();
+    await actualizar();
+
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma tiene provincias');
+    expect(confirmacion.confirmar).not.toHaveBeenCalled();
+    http.expectNone('/api/comunidades/2');
+    expect(ref.close).not.toHaveBeenCalled();
+  });
+
+  it('borrar sin provincias pide confirmación y borra', async () => {
+    http.expectOne(URL_PROVINCIAS).flush({ data: [] });
+    await actualizar();
+
+    boton('Borrar comunidad autónoma').click();
+
+    expect(confirmacion.confirmar).toHaveBeenCalledTimes(1);
+    expect(http.expectOne('/api/comunidades/2').request.method).toBe('DELETE');
+  });
+
+  it('si no se han podido cargar las provincias, el borrado sigue y el motivo lo da el backend', async () => {
+    http.expectOne(URL_PROVINCIAS).flush(null, { status: 500, statusText: 'Error' });
+    await actualizar();
+
+    boton('Borrar comunidad autónoma').click();
+    http.expectOne('/api/comunidades/2').flush(
+      { data: null, messages: { error: [{ code: 'TERRITORIO_HAS_CHILDREN', description: 'La comunidad autónoma tiene provincias' }] } },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await actualizar();
+
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La comunidad autónoma tiene provincias');
+    expect(ref.close).not.toHaveBeenCalled();
+  });
+
   it('al pulsar una provincia abre su diálogo y, al cerrarse, vuelve a pedir la tabla y el total de municipios', async () => {
     http.expectOne(URL_PROVINCIAS).flush({ data: [teruel] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina(236));

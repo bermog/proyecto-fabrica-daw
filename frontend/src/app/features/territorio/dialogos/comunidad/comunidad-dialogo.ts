@@ -80,6 +80,12 @@ export class ComunidadDialogo {
   protected readonly editar = (id: number, valores: ValoresFormulario) => this.comunidadApi.update(id, valores as Comunidad);
   protected readonly borrar = (id: number) => this.comunidadApi.delete(id);
 
+  // Sin las provincias cargadas no se sabe si hay, y decide el backend.
+  protected motivoNoBorrable(): string | undefined {
+    const tieneProvincias = this.provincias.hasValue() && this.provincias.value().data.length > 0;
+    return tieneProvincias ? 'La comunidad autónoma tiene provincias' : undefined;
+  }
+
   // Al cerrarse el diálogo de la provincia se recarga siempre: se puede haber borrado o editado algo.
   protected abrirProvincia(provincia: Provincia): void {
     this.provinciaDialogoService.abrir({ provincia }).subscribe(() => this.recargar());

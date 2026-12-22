@@ -132,6 +132,44 @@ describe('ProvinciaDialogo', () => {
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
+  it('borrar con municipios enseña el motivo sin pedir confirmación ni llamar a la API', async () => {
+    http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 25));
+    await actualizar();
+
+    boton('Borrar provincia').click();
+    await actualizar();
+
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La provincia tiene municipios');
+    expect(confirmacion.confirmar).not.toHaveBeenCalled();
+    http.expectNone('/api/provincias/2');
+    expect(ref.close).not.toHaveBeenCalled();
+  });
+
+  it('borrar sin municipios pide confirmación y borra', async () => {
+    http.expectOne(URL_MUNICIPIOS).flush(pagina([], 0));
+    await actualizar();
+
+    boton('Borrar provincia').click();
+
+    expect(confirmacion.confirmar).toHaveBeenCalledTimes(1);
+    expect(http.expectOne('/api/provincias/2').request.method).toBe('DELETE');
+  });
+
+  it('si no se han podido cargar los municipios, el borrado sigue y el motivo lo da el backend', async () => {
+    http.expectOne(URL_MUNICIPIOS).flush(null, { status: 500, statusText: 'Error' });
+    await actualizar();
+
+    boton('Borrar provincia').click();
+    http.expectOne('/api/provincias/2').flush(
+      { data: null, messages: { error: [{ code: 'TERRITORIO_HAS_CHILDREN', description: 'La provincia tiene municipios' }] } },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await actualizar();
+
+    expect(html.querySelector('.c-mensajes')?.textContent).toContain('La provincia tiene municipios');
+    expect(ref.close).not.toHaveBeenCalled();
+  });
+
   it('al pulsar un municipio abre su diálogo y, al cerrarse, vuelve a pedir la tabla', async () => {
     http.expectOne('/api/comunidades').flush({ data: [] });
     http.expectOne(URL_MUNICIPIOS).flush(pagina([albacete], 1));

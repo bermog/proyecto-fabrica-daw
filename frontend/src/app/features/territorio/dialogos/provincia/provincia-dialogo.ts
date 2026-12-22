@@ -80,6 +80,12 @@ export class ProvinciaDialogo {
   protected readonly editar = (id: number, valores: ValoresFormulario) => this.provinciaApi.update(id, valores as Provincia);
   protected readonly borrar = (id: number) => this.provinciaApi.delete(id);
 
+  // Sin los municipios cargados no se sabe si hay, y decide el backend.
+  protected motivoNoBorrable(): string | undefined {
+    const tieneMunicipios = this.municipios.hasValue() && this.total() > 0;
+    return tieneMunicipios ? 'La provincia tiene municipios' : undefined;
+  }
+
   // El municipio se abre encima, con su provincia fija. Al cerrarse (se haya borrado o editado algo) se vuelve a pedir la misma página.
   protected abrirMunicipio(municipio: Municipio): void {
     this.municipioDialogoService.abrir({ municipio }).subscribe(() => this.municipios.reload());

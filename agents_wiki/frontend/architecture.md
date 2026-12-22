@@ -160,7 +160,7 @@ Cuando la API responde un listado por páginas, como los municipios de una provi
 - `filasMinimasDe(total, tamano)`, de la misma carpeta, da la `filasMinimas` de la tabla: el tamaño de página con más de 1 página y 0 si no.
 - Las tablas de las páginas de listado tienen 10 filas por página (`PAGE_SIZE_LISTADO`) y las de los diálogos, 8 (`PAGE_SIZE`), de [api.ts](/frontend/src/app/api/api.ts).
 - La página de Provincias también tiene paginador, aunque la API da las 52 de una vez: pagina en el navegador con un `slice` de la lista ya ordenada, y vuelve a la página 0 al ordenar.
-- La API da el padre entero (ADR-27 del backend): las páginas de Provincias y Municipios ponen en cada fila el nombre de la comunidad y de la provincia (`nombreComunidad`, `nombreProvincia`), porque `hg-columna` lee un campo de primer nivel de la fila.
+- La API da el padre entero (ADR-27 del backend): las columnas de las páginas de Provincias y Municipios leen el nombre del padre con una ruta con puntos, como `campo="provincia.comunidad.nombre"`, sin copiarlo en la fila. Mostrar otro dato del padre solo cambia el HTML.
 - Los textos en español del paginador están en [hg-paginador](/frontend/src/app/shared/ui/componentes/paginador/paginador.ts).
 
 ## Dependencias

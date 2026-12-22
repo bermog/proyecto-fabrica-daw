@@ -21,4 +21,15 @@ describe('ordenar', () => {
     expect(ordenar(filas, { campo: 'codigo', sentido: 'desc' }).map((f) => f.codigo)).toEqual(['39', '22', '02']);
     expect(filas[0].nombre).toBe('Cantabria');
   });
+
+  it('ordena por un campo del padre, con las filas sin padre primero', () => {
+    const provincias = [
+      { nombre: 'Santander', comunidad: { nombre: 'Cantabria' } },
+      { nombre: 'Huesca', comunidad: { nombre: 'Aragón' } },
+      { nombre: 'Sin comunidad' },
+    ];
+    const nombres = (sentido: 'asc' | 'desc') => ordenar(provincias, { campo: 'comunidad.nombre', sentido }).map((p) => p.nombre);
+    expect(nombres('asc')).toEqual(['Sin comunidad', 'Huesca', 'Santander']);
+    expect(nombres('desc')).toEqual(['Santander', 'Huesca', 'Sin comunidad']);
+  });
 });

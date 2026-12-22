@@ -10,7 +10,7 @@
     <hg-tabla [filas]="filas" [filasMinimas]="filasMinimas()" [(orden)]="orden" (enlace)="abrirProvincia($event)">
       <hg-columna campo="codigo" titulo="Código" tipo="texto" ordenable />
       <hg-columna campo="nombre" titulo="Provincia" tipo="texto" click="true" ordenable />
-      <hg-columna campo="nombreComunidad" titulo="Comunidad autónoma" tipo="texto" ordenable />
+      <hg-columna campo="comunidad.nombre" titulo="Comunidad autónoma" tipo="texto" ordenable />
     </hg-tabla>
 
     <hg-paginador [total]="total()" [tamano]="tamanoPagina" [(pagina)]="pagina" />

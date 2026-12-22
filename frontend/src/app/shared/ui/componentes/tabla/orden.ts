@@ -1,3 +1,5 @@
+import { leerCampo } from './leer-campo';
+
 export interface Orden {
   campo: string;
   sentido: 'asc' | 'desc';
@@ -10,6 +12,7 @@ export function ordenar<T extends object>(filas: T[], orden: Orden | null): T[] 
     return filas;
   }
   const signo = orden.sentido === 'asc' ? 1 : -1;
-  const clave = (fila: T) => String((fila as Record<string, unknown>)[orden.campo] ?? '');
+  // La misma lectura que usa la tabla al pintar, para que se ordene por lo que se ve.
+  const clave = (fila: T) => String(leerCampo(fila, orden.campo) ?? '');
   return [...filas].sort((a, b) => signo * collator.compare(clave(a), clave(b)));
 }

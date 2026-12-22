@@ -119,7 +119,7 @@ describe('Tabla', () => {
   });
 });
 
-// Filas que no vienen de un httpResource sino de un cálculo (por ejemplo, con el nombre de la comunidad)
+// Filas que no vienen de un httpResource sino de un cálculo (por ejemplo, ordenadas en el navegador)
 @Component({
   imports: [Tabla, Columna],
   template: `
@@ -202,5 +202,37 @@ describe('Tabla (fuente calculada y orden)', () => {
       expect(fixture.componentInstance.orden()).toEqual({ campo: 'codigo', sentido: 'asc' });
       expect(cabecera(1).getAttribute('aria-sort')).toBe('none');
     });
+  });
+});
+
+@Component({
+  imports: [Tabla, Columna],
+  template: `
+    <hg-tabla [filas]="fuente" [(orden)]="orden">
+      <hg-columna campo="nombre" titulo="Provincia" />
+      <hg-columna campo="comunidad.nombre" titulo="Comunidad" ordenable />
+    </hg-tabla>
+  `,
+})
+class PruebaCampoDelPadre {
+  readonly orden = signal<Orden | null>(null);
+  readonly fuente = {
+    hasValue: () => true,
+    value: () => ({ data: [{ nombre: 'Huesca', comunidad: { nombre: 'Aragón' } }] }),
+    error: () => undefined,
+  };
+}
+
+describe('Tabla (campo del padre)', () => {
+  it('pinta el campo del padre y emite su ruta entera al ordenar', async () => {
+    const fixture = TestBed.createComponent(PruebaCampoDelPadre);
+    await fixture.whenStable();
+    const html = fixture.nativeElement as HTMLElement;
+    expect(html.querySelectorAll('tbody td')[1].textContent!.trim()).toBe('Aragón');
+
+    html.querySelector<HTMLElement>('th button')!.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.orden()).toEqual({ campo: 'comunidad.nombre', sentido: 'asc' });
+    expect(html.querySelectorAll('th')[1].getAttribute('aria-sort')).toBe('ascending');
   });
 });

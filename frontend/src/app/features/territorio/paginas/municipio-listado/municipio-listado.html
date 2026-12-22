@@ -8,11 +8,11 @@
     </div>
 
     <!-- Sin `ordenable` hasta que la API ordene: [(orden)] ya está enlazado -->
-    <hg-tabla [filas]="filas" [filasMinimas]="filasMinimas()" [(orden)]="orden" (enlace)="abrirMunicipio($event)">
+    <hg-tabla [filas]="municipios" [filasMinimas]="filasMinimas()" [(orden)]="orden" (enlace)="abrirMunicipio($event)">
       <hg-columna campo="codigo" titulo="Código" tipo="texto" />
       <hg-columna campo="nombre" titulo="Municipio" tipo="texto" click="true" />
-      <hg-columna campo="nombreProvincia" titulo="Provincia" tipo="texto" />
-      <hg-columna campo="nombreComunidad" titulo="Comunidad autónoma" tipo="texto" />
+      <hg-columna campo="provincia.nombre" titulo="Provincia" tipo="texto" />
+      <hg-columna campo="provincia.comunidad.nombre" titulo="Comunidad autónoma" tipo="texto" />
     </hg-tabla>
 
     <!-- Está fuera de la tabla, así que no desaparece si falla la carga de una página. -->

@@ -10,8 +10,6 @@ import { Orden, ordenar } from '../../../../shared/ui/componentes/tabla/orden';
 import { FuenteFilas, Tabla } from '../../../../shared/ui/componentes/tabla/tabla';
 import { ProvinciaDialogoService } from '../../dialogos/provincia/provincia-dialogo-service';
 
-export type ProvinciaFila = Provincia & { nombreComunidad: string };
-
 @Component({
   imports: [Tabla, Columna, Boton, Paginador],
   templateUrl: './provincia-listado.html',
@@ -20,16 +18,12 @@ export class ProvinciaListado {
   private readonly provinciaDialogoService = inject(ProvinciaDialogoService);
 
   protected readonly provincias = inject(ProvinciaApi).list();
-  private readonly filasCompletas = computed<ProvinciaFila[]>(() => {
-    if (!this.provincias.hasValue()) {
-      return [];
-    }
-    return this.provincias.value().data.map((p) => ({ ...p, nombreComunidad: p.comunidad.nombre }));
-  });
 
   // Son unas 52: el orden se hace aquí, en el navegador.
   protected readonly orden = signal<Orden | null>(null);
-  private readonly filasVisibles = computed(() => ordenar(this.filasCompletas(), this.orden()));
+  private readonly filasVisibles = computed(() =>
+    ordenar(this.provincias.hasValue() ? this.provincias.value().data : [], this.orden()),
+  );
 
   // La API da todas las provincias de una vez, así que se paginan aquí, ya ordenadas.
   protected readonly pagina = signal(0);
@@ -40,7 +34,7 @@ export class ProvinciaListado {
     const desde = this.pagina() * this.tamanoPagina;
     return this.filasVisibles().slice(desde, desde + this.tamanoPagina);
   });
-  protected readonly filas: FuenteFilas<ProvinciaFila> = {
+  protected readonly filas: FuenteFilas<Provincia> = {
     hasValue: () => this.provincias.hasValue(),
     value: () => ({ data: this.filasDeLaPagina() }),
     error: () => this.provincias.error(),

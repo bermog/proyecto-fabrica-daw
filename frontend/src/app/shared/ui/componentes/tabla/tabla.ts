@@ -1,6 +1,7 @@
 import { Component, contentChildren, effect, input, model, output, signal } from '@angular/core';
 import { Columna } from '../columna/columna';
 import { Icono } from '../icono/icono';
+import { leerCampo } from './leer-campo';
 import { Orden } from './orden';
 
 // shared/ui no puede usar el tipo de respuesta de api/.
@@ -52,8 +53,9 @@ export class Tabla<T> {
     return this.ultimasFilas() === undefined;
   }
 
-  protected valor(fila: T, columna: Columna) {
-    return fila[columna.campo() as keyof T];
+  // Con leerCampo una columna puede mostrar un dato del padre sin que la página lo copie en cada fila.
+  protected valor(fila: T, columna: Columna): unknown {
+    return leerCampo(fila, columna.campo());
   }
 
   protected filasDeRelleno(): number[] {

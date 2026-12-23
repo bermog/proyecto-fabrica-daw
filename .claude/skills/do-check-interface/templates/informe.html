@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antes y después de la interfaz</title>
+  <style>
+    :root { --fallo: #b3261e; --duda: #8a5a00; --arreglado: #1b7a34; --esperada: #1f5fa8; --neutro: #6b7775; --texto: #1d2322; --suave: #55605e; --linea: #d5dcda; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 1800px; padding: 24px; background: #f4f7f6; color: var(--texto); font: 15px/1.5 system-ui, sans-serif; }
+    h1 { margin: 0; font-size: 22px; }
+    h2 { margin: 32px 0 12px; font-size: 18px; }
+    .resumen { margin: 4px 0 0; color: var(--suave); }
+    .lados { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 16px; }
+    figure { margin: 0; }
+    figcaption { margin-bottom: 4px; font-weight: 600; }
+    .marco { position: relative; border: 1px solid var(--linea); background: #fff; overflow: hidden; }
+    .marco img { display: block; width: 100%; }
+    .caja { position: absolute; padding: 0; border: 2px solid var(--color); border-radius: 3px; background: none; cursor: pointer; }
+    .caja span { position: absolute; top: -2px; right: calc(100% + 4px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--color); color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+    .caja.al-borde span { right: auto; left: calc(100% + 4px); }
+    .caja.elegida { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color) 35%, transparent); background: color-mix(in srgb, var(--color) 12%, transparent); }
+    .recortes { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+    .recorte { border: 1px solid var(--linea); background-repeat: no-repeat; }
+    .recortes small { display: block; color: var(--color, var(--suave)); font-weight: 600; }
+    .recortes small:not([class]), .recortes small[class=""] { color: var(--suave); }
+    ol { margin: 16px 0 0; padding: 0; list-style: none; }
+    li { display: grid; grid-template-columns: 32px 90px 1fr; gap: 8px; padding: 10px 12px; border: 1px solid var(--linea); border-bottom: 0; background: #fff; cursor: pointer; }
+    li:last-child { border-bottom: 1px solid var(--linea); }
+    li.elegida { background: #e8f0ee; }
+    li b { color: var(--color); }
+    li p { margin: 0; overflow-wrap: anywhere; }
+    .medida { color: var(--suave); }
+    code { font-size: 13px; }
+    .fallo { --color: var(--fallo); } .duda { --color: var(--duda); } .arreglado { --color: var(--arreglado); } .esperada { --color: var(--esperada); }
+    .neutro { --color: var(--neutro); } .caja.neutro { border-style: dashed; }
+    :focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <h1 id="titulo"></h1>
+  <p class="resumen" id="resumen"></p>
+  <main id="pantallas"></main>
+
+  <script>
+    const datos = /*DATOS*/null;
+    const nombres = { fallo: 'Fallo', duda: 'Duda', arreglado: 'Arreglado', esperada: 'Esperado' };
+    // El color dice en qué lado está el problema: el lado que no falla va en gris discontinuo.
+    const colorDe = {
+      fallo: { antes: 'neutro', despues: 'fallo' }, arreglado: { antes: 'fallo', despues: 'arreglado' },
+      duda: { antes: 'neutro', despues: 'duda' }, esperada: { antes: 'neutro', despues: 'esperada' },
+    };
+    const estado = {
+      fallo: { antes: 'Antes: estaba bien', despues: 'Después: está mal' }, arreglado: { antes: 'Antes: estaba mal', despues: 'Después: arreglado' },
+    };
+    const rotulo = (c, lado) => estado[c.clase]?.[lado] ?? (lado === 'antes' ? 'Antes' : 'Después');
+    const orden = Object.keys(nombres);
+    const crear = (etiqueta, clase, texto) => Object.assign(document.createElement(etiqueta), { className: clase ?? '', textContent: texto ?? '' });
+
+    document.getElementById('titulo').textContent = datos.titulo || 'Antes y después de la interfaz';
+    document.getElementById('resumen').textContent = datos.cambios.length
+      ? orden.map((c) => `${nombres[c]}: ${datos.cambios.filter((x) => x.clase === c).length}`).join(' · ') + '. En rojo, lo que está mal; en gris discontinuo, el mismo sitio cuando no fallaba. Pulsa un recuadro o una fila para verlo en las dos capturas.'
+      : 'No hay diferencias.';
+
+    function elegir(n) {
+      document.querySelectorAll('[data-n]').forEach((e) => e.classList.toggle('elegida', e.dataset.n === String(n)));
+    }
+
+    function captura(pantalla, lado, cambios) {
+      const figura = crear('figure');
+      const marco = crear('div', 'marco');
+      const imagen = crear('img');
+      imagen.src = `${encodeURIComponent(pantalla)}-${lado}.png`;
+      imagen.alt = `${pantalla}, ${lado === 'antes' ? 'antes' : 'después'} del cambio`;
+      marco.append(imagen);
+      for (const c of cambios) {
+        const medidas = c['caja_' + lado];
+        if (!medidas) continue;
+        const [x, y, ancho, alto] = medidas;
+        const caja = crear('button', 'caja ' + colorDe[c.clase][lado]);
+        caja.type = 'button';
+        caja.dataset.n = c.n;
+        caja.setAttribute('aria-label', `${c.n}: ${c.elemento}`);
+        const [w, h] = datos.ventana;
+        caja.classList.toggle('al-borde', x < w * 0.04);
+        Object.assign(caja.style, { left: `calc(${(x / w) * 100}% - 3px)`, top: `calc(${(y / h) * 100}% - 3px)`, width: `calc(${(ancho / w) * 100}% + 6px)`, height: `calc(${(alto / h) * 100}% + 6px)` });
+        caja.append(crear('span', '', c.n));
+        caja.onclick = () => { elegir(c.n); document.querySelector(`li[data-n="${c.n}"]`).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+        marco.append(caja);
+      }
+      figura.append(crear('figcaption', '', lado === 'antes' ? 'Antes' : 'Después'), marco);
+      return figura;
+    }
+
+    // El trozo de cada captura a tamaño real, con el mismo encuadre en las dos, para ver lo que en la captura entera es mínimo.
+    function recortes(c) {
+      const [w, h] = datos.ventana;
+      const cajas = [c.caja_antes, c.caja_despues].filter(Boolean);
+      const x = Math.max(0, Math.min(...cajas.map((b) => b[0])) - 24);
+      const y = Math.max(0, Math.min(...cajas.map((b) => b[1])) - 24);
+      const ancho = Math.min(720, w - x, Math.max(...cajas.map((b) => b[0] + b[2])) + 24 - x);
+      const alto = Math.min(220, h - y, Math.max(...cajas.map((b) => b[1] + b[3])) + 24 - y);
+      const grupo = crear('div', 'recortes');
+      for (const lado of ['antes', 'despues']) {
+        const trozo = crear('div', 'recorte');
+        Object.assign(trozo.style, {
+          width: ancho + 'px', height: alto + 'px', backgroundSize: `${w}px ${h}px`, backgroundPosition: `-${x}px -${y}px`,
+          backgroundImage: `url("${encodeURIComponent(c.pantalla)}-${lado}.png")`,
+        });
+        const columna = crear('div');
+        columna.append(crear('small', estado[c.clase] ? colorDe[c.clase][lado] : '', rotulo(c, lado)), trozo);
+        grupo.append(columna);
+      }
+      return grupo;
+    }
+
+    for (const pantalla of datos.pantallas) {
+      const cambios = datos.cambios.filter((c) => c.pantalla === pantalla).sort((a, b) => orden.indexOf(a.clase) - orden.indexOf(b.clase) || a.n - b.n);
+      const seccion = crear('section');
+      const lados = crear('div', 'lados');
+      lados.append(captura(pantalla, 'antes', cambios), captura(pantalla, 'despues', cambios));
+      const lista = crear('ol');
+      for (const c of cambios) {
+        const fila = crear('li', c.clase);
+        fila.dataset.n = c.n;
+        const texto = crear('div');
+        texto.append(crear('p', '', c.explicacion), crear('p', 'medida', `${c.elemento}: ${c.detalle}`));
+        if (c.fichero) texto.append(crear('code', '', c.fichero));
+        texto.append(recortes(c));
+        fila.append(crear('b', '', c.n), crear('b', '', nombres[c.clase]), texto);
+        fila.onclick = () => elegir(c.n);
+        lista.append(fila);
+      }
+      seccion.append(crear('h2', '', pantalla + (cambios.length ? '' : ': sin diferencias')), lados, lista);
+      document.getElementById('pantallas').append(seccion);
+    }
+  </script>
+</body>
+</html>

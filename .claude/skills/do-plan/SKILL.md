@@ -3,6 +3,7 @@ name: do-plan
 description: Modo de planificación y reflexión que no toca el proyecto (solo puede escribir el plan y hacer pruebas en una carpeta temporal fuera del repositorio). No supone nada, pregunta todo lo que el usuario no ha dicho (preferentemente con AskUserQuestion y la respuesta recomendada), investiga leyendo código, ficheros, la documentación del proyecto o internet y lanzando subagentes de exploración, pero no modifica el proyecto. Al empezar pregunta si el plan continúa el último proyecto de la carpeta de planes (entrada planes de agents.config.json, por defecto agents_plans) (un plan que parte de otro, como especificación → análisis → diseño → tareas) o es uno nuevo. Solo cuando cree que se ha terminado pregunta, en texto, si guarda el plan en <planes>/AAAAMMDD-HHMMSS-n-slug/ (n, el número del issue si se está en su rama, o 0), con cabecera YAML y sources hacia el plan del que parte (si las tareas son muchas propone, o hace si se le pide, repartirlas en fases numeradas), y únicamente lo guarda con un sí explícito o si el usuario se lo pide. El plan puede ser de cualquier tipo, técnico o no, y siempre recoge la intención, lo descartado y lo que queda fuera de alcance. Usar cuando se pida hacer un plan o un documento de análisis o diseño, planificar algo o simplemente pensar o razonar sobre un tema.
 argument-hint: "[qué se quiere planificar o pensar]"
 disable-model-invocation: true
+model: opus
 ---
 
 # /do-plan [tema]
@@ -14,21 +15,25 @@ qué se quiere planificar o pensar.
 
 Las órdenes de este skill son de bash: en Windows, lánzalas con la herramienta Bash (Git Bash), no con PowerShell.
 
-## Antes de nada: comprobar el modelo
+## El modelo
 
-Los planes se hacen con Opus. Lo primero, antes de preguntar o investigar
-nada, mirar el modelo con el que se está ejecutando (lo dice el prompt de
-sistema). Si no es Opus, preguntar con **`AskUserQuestion`**, nombrando el
-modelo actual:
+Los planes se hacen con Opus. El `model: opus` de la cabecera lo pone al
+lanzar `/do-plan`, sin preguntar, sea cual sea el modelo de la sesión. Solo
+dura ese turno: los mensajes siguientes los responde el modelo de la sesión.
 
-> Estás usando `<modelo>` y los planes se hacen con Opus. ¿Sigo?
+**En el turno en que se lanza `/do-plan` no se comprueba nada**: ya es Opus,
+aunque el prompt de sistema siga nombrando el modelo de la sesión.
+
+**En los mensajes posteriores**, antes de guardar el plan o de cambiarlo, mirar
+el modelo que dice el prompt de sistema. Si no es Opus, preguntar con
+**`AskUserQuestion`**, nombrando el modelo actual:
+
+> Esta parte del plan la haría `<modelo>`, y los planes se hacen con Opus. ¿Sigo?
 
 Opciones:
-- «No, paro y cambio a Opus (Recomendado)»: parar sin hacer nada más y
-  decir que se cambie con `/model opus` y se vuelva a lanzar `/do-plan`.
-- «Sí, seguir con `<modelo>`»: seguir con la planificación.
-
-Si ya es Opus, no se pregunta nada.
+- «No, cambio a Opus (Recomendado)»: parar y decir que se escriba
+  `/model opus` y después «sigue». La conversación no se pierde.
+- «Sí, seguir con `<modelo>`»: seguir, y no volver a preguntarlo.
 
 ## Carpetas
 

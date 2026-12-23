@@ -1,5 +1,5 @@
 ---
-description: Dónde se despliega la aplicación, el compose.yaml y el Dockerfile del backend, la rama de cada máquina, el .env con las variables y los perfiles de cada entorno, cómo arrancar y parar en local con dev.py, Docker Compose o IntelliJ, dónde está Swagger UI y cuándo se desactiva, y lo que el despliegue debe dar para las fotos, RabbitMQ y las claves. Leer cuando despliegas, arrancas la aplicación en local, abres Swagger UI, cambias un contenedor o añades un ajuste que cambia entre entornos.
+description: Dónde se despliega la aplicación, el compose.yaml y el Dockerfile del backend, la rama de cada máquina, el .env con las variables y los perfiles de cada entorno, cómo arrancar y parar en local con dev.py, el skill do-arrancar en Windows, Docker Compose o IntelliJ, dónde está Swagger UI y cuándo se desactiva, y lo que el despliegue debe dar para las fotos, RabbitMQ y las claves. Leer cuando despliegas, arrancas la aplicación en local, abres Swagger UI, cambias un contenedor o añades un ajuste que cambia entre entornos.
 ---
 
 # Despliegue
@@ -39,6 +39,12 @@ La pila y el servidor de despliegue están en [Tecnología común](technology.md
 - `python3 dev.py start`: crea el `.env` desde `.env.example` si no existe, levanta `compose.yaml` con `--build`, instala las dependencias del frontend si falta `node_modules` y arranca `ng serve -o` en segundo plano. Abre en el navegador [Swagger UI](#swagger-ui) y el frontend, en `http://localhost:4200`, y termina cuando los 2 responden. Un `.env` que ya existe no se toca, y la parte que ya está arrancada tampoco: para aplicar un cambio del backend, ejecuta `docker compose up -d --build`.
 - `python3 dev.py stop`: para el frontend que arrancó el script y los contenedores, sin borrar el volumen de MariaDB.
 - El log del frontend está en `frontend/.angular/dev-server.log`.
+
+En Windows, el skill `do-arrancar` hace lo mismo con [dev_win.py](/.claude/skills/do-arrancar/scripts/dev_win.py), y permite tener varias carpetas del repositorio en marcha a la vez:
+
+- `/do-arrancar` arranca la carpeta actual, la principal o el worktree de un issue, en el puerto 4200 o en el siguiente libre. `/do-arrancar 4300` empieza por ese puerto.
+- El backend es uno solo para todas las carpetas, porque `compose.yaml` fija el nombre `fabrica`. Si ya está en marcha no se reconstruye, y el script avisa si la rama cambia `backend/`.
+- `/do-arrancar parar` para los frontends de todas las carpetas y los contenedores, sin borrar el volumen de MariaDB. `/do-arrancar parar este` para solo el frontend de la carpeta actual.
 
 Para arrancar solo el backend, sin el script:
 

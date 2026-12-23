@@ -77,22 +77,64 @@ py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; 
   Los dos ficheros son parte del cambio y se commitean con lo demás. El
   temporal también: así no se pierde si se retoma el plan en otro sitio.
 
-## 0. Comprobar el modelo
+## 0. Contexto y modelo
 
-Los planes se aplican con Sonnet. Lo primero, antes de buscar el plan, mirar
-el modelo con el que se está ejecutando (lo dice el prompt de sistema). Si
-no es Sonnet, preguntar con **`AskUserQuestion`**, nombrando el modelo
-actual:
+Si eres un subagente (otro agente te ha encargado aplicar el plan), este paso no
+se hace: seguir con el paso 1.
 
-> Estás usando `<modelo>` y los planes se aplican con Sonnet. ¿Sigo?
+### Contexto limpio
 
-Opciones:
-- «No, paro y cambio a Sonnet (Recomendado)»: parar sin hacer nada más y
-  decir que se cambie con `/model sonnet` y se vuelva a lanzar
-  `/do-plan-aplicar`.
-- «Sí, seguir con `<modelo>`»: seguir con el paso 1.
+Los planes se aplican con el contexto limpio, para que mande lo que dice el plan
+y no lo que se habló antes. Lo primero, mirar si en esta conversación hay algo
+anterior a la orden que ha lanzado este skill: mensajes del usuario, trabajo
+hecho o un resumen de una conversación compactada. No cuentan las instrucciones
+del proyecto, la memoria, los avisos del sistema ni órdenes como `/model`.
 
-Si ya es Sonnet, no se pregunta nada.
+- **Si no hay nada**, no se pregunta: seguir con el modelo.
+- **Si hay algo**, preguntar con **`AskUserQuestion`**:
+
+  > Hay conversación anterior y los planes se aplican con el contexto limpio. ¿Qué hago?
+
+  Opciones:
+  - «Limpiar antes (Recomendado)»: parar sin aplicar nada y dar las dos órdenes
+    en un bloque para copiar. `/new` solo lo puede escribir el usuario. La ruta
+    es la del argumento o, sin él, la primera de `planes.py hojas`; si no hay
+    ninguna, la orden va sin ruta.
+
+    ```text
+    /new
+    /do-plan-aplicar <ruta del plan>
+    ```
+
+  - «Seguir aquí»: seguir con el modelo.
+
+### Modelo
+
+Los planes se aplican con Sonnet. Antes de buscar el plan, mirar
+el modelo con el que se está ejecutando (lo dice el prompt de sistema).
+
+- **Si ya es Sonnet**, no se pregunta nada: seguir con el paso 1.
+- **Si es otro**, preguntar con **`AskUserQuestion`**, nombrando el modelo
+  actual:
+
+  > Estás usando `<modelo>` y los planes se aplican con Sonnet. ¿Con cuál lo aplico?
+
+  Opciones:
+  - «Con Sonnet (Recomendado)»: **aplicar con Sonnet**. No hay que cambiar el
+    modelo de la sesión ni volver a lanzar el skill.
+  - «Con `<modelo>`»: aplicar con el modelo de la sesión.
+
+**Aplicar con Sonnet** quiere decir que todo lo que cambia ficheros del
+proyecto lo hacen subagentes `general-purpose` lanzados con `model: "sonnet"`:
+
+- Cada tarea con check y la de la wiki, como dicen los pasos 3 y 4.
+- Un plan sin checks, entero en un solo subagente, con el mismo prompt que una
+  tarea. Un subagente no puede preguntar al usuario: decirle que, si aparece
+  una decisión que el plan no prevé, pare y la devuelva. Se le pregunta al
+  usuario y se sigue con otro subagente.
+
+Lo demás (elegir el plan, las preguntas, la sesión, comprobar cada tarea y
+marcar los checks) lo hace la conversación principal.
 
 ## 1. Elegir el plan
 
@@ -225,9 +267,9 @@ que hay entre los corchetes dice cómo está:
 Las tareas se hacen en el orden en que aparecen (primero las del plan y luego
 las de cada parte, de `001` en adelante), sin tocar las que están en ✅:
 
-- **Cada tarea, siempre en un subagente** (`general-purpose`), una detrás de
-  otra. Un subagente no ve esta conversación: su prompt lleva el texto de la
-  tarea (con lo que tenga debajo sangrado y los anexos que enlace), la ruta del
+- **Cada tarea, siempre en un subagente** (`general-purpose`, con
+  `model: "sonnet"` si se eligió en el paso 0), una detrás de otra. Un subagente
+  no ve esta conversación: su prompt lleva el texto de la tarea (con lo que tenga debajo sangrado y los anexos que enlace), la ruta del
   plan y la lista de la cadena (`planes.py cadena <plan>`) para que lea la
   intención, las decisiones, lo descartado y lo fuera de alcance, las
   instrucciones del proyecto que le afecten, lo que hicieron las tareas
@@ -249,8 +291,8 @@ las de cada parte, de `001` en adelante), sin tocar las que están en ✅:
   decisión que solo puede tomar el usuario, se le pregunta antes de lanzarla,
   como en el resto del plan.
 
-Si el plan no tiene checks, se aplica como hasta ahora, sin subagentes
-obligatorios.
+Si el plan no tiene checks, no hacen falta subagentes, salvo que en el paso 0 se
+eligiera aplicar con Sonnet desde otro modelo.
 
 ### Fases
 

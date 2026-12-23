@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup · {{TEMA}}</title>
+  <link rel="stylesheet" href="app.css">
+  <style>
+    /* Solo del comparador: no es parte de la aplicación */
+    body { display: flex; flex-direction: column; height: 100vh; margin: 0; }
+    .mock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; background: #1d2322; color: #fff; }
+    .mock__titulo { margin-right: 16px; font-weight: 600; }
+    .mock__boton { padding: 4px 12px; border: 1px solid #7d8a87; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+    .mock__boton[aria-pressed="true"] { background: #fff; color: #1d2322; }
+    .mock__boton:focus-visible, .mock a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .mock__enlace { margin-left: auto; color: inherit; }
+    .mock__nota { display: flex; flex-wrap: wrap; gap: 4px 32px; padding: 8px 16px; background: #eef3f2; color: #1d2322; border-bottom: 1px solid #cdd6d4; }
+    .mock__nota p { margin: 0; max-width: 60ch; }
+    iframe { flex: 1; width: 100%; border: 0; }
+  </style>
+</head>
+<body class="c-body">
+  <nav class="mock" aria-label="Versiones del mockup">
+    <span class="mock__titulo">Mockup · {{TEMA}}</span>
+    <span id="botones"></span>
+    <a class="mock__enlace" id="aparte" target="_blank">Abrir a pantalla completa</a>
+  </nav>
+  <div class="mock__nota" id="nota" aria-live="polite"></div>
+  <iframe id="vista" title="Versión elegida"></iframe>
+
+  <script>
+    // Una entrada por fichero. «Ahora» va siempre primero y solo lleva idea.
+    const versiones = [
+      { nombre: 'Ahora', fichero: 'ahora.html', idea: 'Cómo está hoy la aplicación.' },
+      { nombre: '1 · Conservador', fichero: '1-conservador.html', idea: '{{IDEA}}', pros: '{{PROS}}', contras: '{{CONTRAS}}', cambia: '{{CAMBIA}}' },
+      { nombre: '2 · Alternativo', fichero: '2-alternativo.html', idea: '{{IDEA}}', pros: '{{PROS}}', contras: '{{CONTRAS}}', cambia: '{{CAMBIA}}' },
+      { nombre: '3 · Experimental', fichero: '3-experimental.html', idea: '{{IDEA}}', pros: '{{PROS}}', contras: '{{CONTRAS}}', cambia: '{{CAMBIA}}' },
+    ];
+    const etiquetas = { idea: 'Idea', pros: 'A favor', contras: 'En contra', cambia: 'Qué cambiaría' };
+    const botones = document.getElementById('botones');
+
+    function ver(n) {
+      const version = versiones[n];
+      document.getElementById('vista').src = version.fichero;
+      document.getElementById('aparte').href = version.fichero;
+      document.getElementById('nota').replaceChildren(...Object.keys(etiquetas).filter((c) => version[c]).map((c) => {
+        const p = document.createElement('p');
+        const b = document.createElement('strong');
+        b.textContent = etiquetas[c] + ': ';
+        p.append(b, version[c]);
+        return p;
+      }));
+      [...botones.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+      history.replaceState(null, '', '#' + n);
+    }
+
+    versiones.forEach((version, n) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mock__boton';
+      b.textContent = version.nombre;
+      b.onclick = () => ver(n);
+      botones.append(b, ' ');
+    });
+    ver(Math.min(Number(location.hash.slice(1)) || 0, versiones.length - 1));
+  </script>
+</body>
+</html>

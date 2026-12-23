@@ -11,7 +11,7 @@
   --boton-color-peligrosa: var(--hg-sem-color-peligroso-5);
   --boton-color-peligrosa-hover: var(--hg-sem-color-peligroso-4);
   --boton-color-texto-primaria: var(--hg-sem-color-texto-invertido-9);
-  --boton-color-foco: var(--hg-sem-color-principal-6);
+  --boton-color-foco: var(--hg-sem-color-foco);
   --boton-color-secundaria-borde: var(--hg-sem-color-principal-5);
   --boton-color-secundaria-texto: var(--hg-sem-color-principal-5);
   --boton-color-secundaria-fondo: transparent;
@@ -26,10 +26,10 @@
   --boton-lado-icono: var(--hg-sys-width-7); // 32px. El lado de un botón de solo icono
   --boton-gap: var(--hg-sys-margin-2); // 8px
   --boton-padding-0: var(--hg-sys-padding-0); // 0px
-  --boton-border-width: var(--hg-sys-width-1); // 1px
-  --boton-border-radius: var(--hg-sys-border-radius-2); // 6px
-  --boton-outline-width: var(--hg-sys-width-2); // 2px
-  --boton-sombra-primaria: var(--hg-sys-sombra-1);
+  --boton-border-width: var(--hg-sem-border-width); // 1px
+  --boton-border-radius: var(--hg-sem-border-radius-boton); // 6px
+  --boton-outline-width: var(--hg-sem-foco-width); // 2px
+  --boton-sombra-primaria: var(--hg-sem-sombra-boton);
   --boton-opacidad: var(--hg-sys-opacidad-2);
   --boton-opacidad-disabled: var(--hg-sys-opacidad-1);
   --boton-interlineado: var(--hg-sys-interlineado-1);

@@ -4,14 +4,14 @@
   --cabecera-color-fondo: var(--hg-sem-color-fondo-9);
   --cabecera-color-logo: var(--hg-sem-color-principal-5);
   --cabecera-color-nombre: var(--hg-sem-color-principal-3);
-  --cabecera-color-linea: var(--hg-sem-color-texto-8);
+  --cabecera-color-linea: var(--hg-sem-color-borde);
   --cabecera-height: var(--hg-sys-width-10); // 64px
   --cabecera-marca-width: var(--hg-sys-width-12); // 240px
   --cabecera-padding-horizontal: var(--hg-sys-padding-3); // 16px
-  --cabecera-border-width: var(--hg-sys-width-1); // 1px
+  --cabecera-border-width: var(--hg-sem-border-width); // 1px
   --cabecera-logo-height: var(--hg-sys-width-9); // 40px
-  --cabecera-color-foco: var(--hg-sem-color-principal-6);
-  --cabecera-outline-width: var(--hg-sys-width-2); // 2px
+  --cabecera-color-foco: var(--hg-sem-color-foco);
+  --cabecera-outline-width: var(--hg-sem-foco-width); // 2px
   --cabecera-gap: var(--hg-sys-margin-2); // 8px
 
   // Propiedades CSS: solo usan el estado y los tokens

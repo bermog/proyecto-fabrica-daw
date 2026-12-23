@@ -12,3 +12,23 @@ $colores-semanticos: (
   'texto-invertido': 'blanco',
   'fondo': 'blanco'
 ) !default;
+
+// El número es la posición en $border-radius
+$radios-semanticos: (
+  'enlace': 1, // 4px
+  'boton': 2, // 6px
+  'input': 2, // 6px
+  'menu': 2, // 6px
+  'mensajes': 2, // 6px
+  'tarjeta': 4, // 12px
+  'ventana': 4 // 12px
+) !default;
+
+// El número es el nivel de elevación
+$sombras-semanticas: (
+  'boton': 1,
+  'tarjeta': 2,
+  'menu-desplegable': 3,
+  'aviso-flotante': 4,
+  'ventana': 5
+) !default;

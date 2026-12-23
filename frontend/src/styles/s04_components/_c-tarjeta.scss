@@ -2,11 +2,11 @@
 .c-tarjeta {
   // Tokens de diseño: decisiones del diseñador, un valor cada uno
   --tarjeta-color-fondo: var(--hg-sem-color-fondo-9);
-  --tarjeta-border-radius: var(--hg-sys-border-radius-4); // 12px. Como la ventana
-  --tarjeta-color-borde: var(--hg-sem-color-texto-8);
-  --tarjeta-border-width: var(--hg-sys-width-1); // 1px
+  --tarjeta-border-radius: var(--hg-sem-border-radius-tarjeta); // 12px. Como la ventana
+  --tarjeta-color-borde: var(--hg-sem-color-borde);
+  --tarjeta-border-width: var(--hg-sem-border-width); // 1px
   --tarjeta-padding: var(--hg-sys-padding-4); // 24px
-  --tarjeta-sombra: var(--hg-sys-sombra-2);
+  --tarjeta-sombra: var(--hg-sem-sombra-tarjeta);
   --tarjeta-max-width: var(--hg-sys-width-16); // 720px
 
   // Propiedades CSS: solo usan el estado y los tokens

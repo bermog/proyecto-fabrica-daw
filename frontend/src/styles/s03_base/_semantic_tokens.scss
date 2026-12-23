@@ -10,4 +10,17 @@
   }
 
   --hg-sem-font-default: var(--hg-sys-font-#{$font-default});
+
+  @each $nombre, $posicion in $radios-semanticos {
+    --hg-sem-border-radius-#{$nombre}: var(--hg-sys-border-radius-#{$posicion});
+  }
+
+  @each $nombre, $nivel in $sombras-semanticas {
+    --hg-sem-sombra-#{$nombre}: var(--hg-sys-sombra-#{$nivel});
+  }
+
+  --hg-sem-color-foco: var(--hg-sem-color-principal-6);
+  --hg-sem-foco-width: var(--hg-sys-width-2);
+  --hg-sem-color-borde: var(--hg-sem-color-texto-8);
+  --hg-sem-border-width: var(--hg-sys-width-1);
 }

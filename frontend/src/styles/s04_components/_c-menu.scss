@@ -6,9 +6,9 @@
   --menu-color-item-hover-fondo: var(--hg-sem-color-fondo-4);
   --menu-color-item-active: var(--hg-sem-color-principal-5);
   --menu-color-item-active-fondo: var(--hg-sem-color-principal-9);
-  --menu-color-linea: var(--hg-sem-color-texto-8);
-  --menu-border-width: var(--hg-sys-width-1); // 1px
-  --menu-color-foco: var(--hg-sem-color-principal-6);
+  --menu-color-linea: var(--hg-sem-color-borde);
+  --menu-border-width: var(--hg-sem-border-width); // 1px
+  --menu-color-foco: var(--hg-sem-color-foco);
   --menu-color-scroll: var(--hg-sem-color-texto-7);
   --menu-padding: var(--hg-sys-padding-3); // 16px
   --menu-item-font-size: var(--hg-sys-font-size-2); // 14px
@@ -17,8 +17,8 @@
   --menu-item-min-height: var(--hg-sys-width-9); // 40px
   --menu-item-padding-horizontal: var(--hg-sys-padding-3); // 16px
   --menu-item-padding-sub: var(--hg-sys-padding-6); // 48px. Las entradas de un grupo van sangradas
-  --menu-item-border-radius: var(--hg-sys-border-radius-2); // 6px
-  --menu-outline-width: var(--hg-sys-width-2); // 2px
+  --menu-item-border-radius: var(--hg-sem-border-radius-menu); // 6px
+  --menu-outline-width: var(--hg-sem-foco-width); // 2px
   --menu-duracion: var(--hg-sys-duracion-1); // 150ms
   --menu-gap: var(--hg-sys-margin-4); // 24px
   --menu-item-gap: var(--hg-sys-margin-2); // 8px

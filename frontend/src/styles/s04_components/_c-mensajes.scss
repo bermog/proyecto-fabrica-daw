@@ -11,8 +11,8 @@
   --mensajes-color-borde-error: var(--hg-sem-color-peligroso-7);
   --mensajes-color-texto-error: var(--hg-sem-color-peligroso-3);
   --mensajes-padding: var(--hg-sys-padding-3); // 16px
-  --mensajes-border-width: var(--hg-sys-width-1); // 1px
-  --mensajes-border-radius: var(--hg-sys-border-radius-2); // 6px
+  --mensajes-border-width: var(--hg-sem-border-width); // 1px
+  --mensajes-border-radius: var(--hg-sem-border-radius-mensajes); // 6px
   --mensajes-font-size: var(--hg-sys-font-size-2); // 14px
   --mensajes-interlineado: var(--hg-sys-interlineado-2);
   --mensajes-lista-gap: var(--hg-sys-margin-2); // 8px

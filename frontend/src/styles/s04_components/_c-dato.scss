@@ -8,7 +8,7 @@
   --dato-interlineado: var(--hg-sys-interlineado-2);
   // El valor empieza donde empieza el texto de una caja (su relleno y su borde), para que queden alineados
   --dato-padding-horizontal: var(--hg-sys-padding-3); // 16px
-  --dato-borde-width: var(--hg-sys-width-1); // 1px
+  --dato-borde-width: var(--hg-sem-border-width); // 1px
   --dato-gap: var(--hg-sys-margin-1); // 4px
 
   // Propiedades CSS: solo usan el estado y los tokens

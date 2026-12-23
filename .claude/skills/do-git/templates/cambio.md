@@ -1,6 +1,6 @@
 # Plantilla: cambio o arreglo
 
-Para issues `bug` y `refactor`. Reglas: máximo 3 puntos por apartado, frases cortas, lenguaje sencillo y sin lista de ficheros. Un apartado sin contenido se quita. No se inventa nada.
+Para issues `bug` y `refactor`. Reglas: sin límite de puntos en ningún apartado (los que hagan falta según lo que se haga, y en «Qué incluye» una casilla por cada cambio), frases cortas, lenguaje sencillo y sin lista de ficheros. Un apartado sin contenido se quita. No se inventa nada.
 
 ## Al crear
 
@@ -12,14 +12,14 @@ Para issues `bug` y `refactor`. Reglas: máximo 3 puntos por apartado, frases co
 - El comportamiento que se espera
 
 ## Qué incluye
-- [ ] Cada cosa que hay que hacer
+- [ ] Cada cosa que hay que hacer, una por casilla y todas, sin agrupar
 ```
 
 ## Al cerrar
 
 ```markdown
 ## Qué pasaba
-- El problema, en 1 o 2 puntos
+- El problema
 
 ## Qué hace ahora
 - El comportamiento nuevo

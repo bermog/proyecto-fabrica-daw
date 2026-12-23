@@ -10,14 +10,14 @@ Las tablas, los formularios sencillos y los diálogos de edición se hacen con l
 
 | Necesidad | Componente | Qué recibe | De qué avisa |
 |-----------|------------|------------|--------------|
-| Un listado | `hg-tabla` | `filas`, el `httpResource` entero (o cualquier `FuenteFilas`), y dentro 1 `hg-columna` por columna | `enlace`, con la fila, y `[(orden)]` |
+| Un listado | `hg-tabla` | `filas`, el `httpResource` entero (o cualquier `FuenteFilas`), `filasMinimas` si va por páginas, y dentro 1 `hg-columna` por columna | `enlace`, con la fila, y `[(orden)]` |
 | Una columna de un listado | `hg-columna` | `campo`, `titulo` y, si hace falta, `tipo`, `click` y `ordenable` | Nada: no dibuja nada, la lee `hg-tabla` |
 | Un dato que no se puede escribir | `hg-dato` | `etiqueta` y `valor` | Nada |
-| Un formulario de creación o de edición | `hg-formulario` | `campos`, una lista de `CampoFormulario` | `guardar`, con los valores, solo si no hay errores, y `[(mensajes)]` |
+| Un formulario de creación o de edición | `hg-formulario` | `campos`, una lista de `CampoFormulario`, y `textoSecundario` si el botón secundario no es «Deshacer cambios» | `guardar`, con los valores, solo si no hay errores, `cancelar`, solo con `textoSecundario`, y `[(mensajes)]` |
 | Los mensajes de un formulario | `hg-mensajes` | `[(mensajes)]`, una lista de `MensajeVista` | El cambio de `mensajes` |
 | Los botones de página de un listado | `hg-paginador` | `total`, `tamano` y `[(pagina)]` | El cambio de `pagina` |
 | La cabecera de un diálogo | `hg-dialogo` | `titulo` | `cerrar`, al pulsar la ×: quien lo usa decide si cierra o pregunta |
-| Un diálogo de edición | `hg-dialogo-edicion` | `entidad`, `[(id)]`, `campos`, `datos`, `crear`, `editar` y `borrar` | Nada: al guardar un registro nuevo cambia su `[(id)]` |
+| Un diálogo de edición | `hg-dialogo-edicion` | `entidad`, `[(id)]`, `campos`, `datos`, `crear`, `editar`, `borrar` y, si hace falta, `motivoNoBorrable` | `guardado`, con lo que devuelve la API al guardar. Además cambia su `[(id)]` si el registro era nuevo |
 | Un botón | `button[hgBoton]` | `tipo`, más las clases `c-boton--*` y el `disabled` nativo | El `click` del propio `<button>` |
 | Un icono | `hg-icono` | `nombre` (sin clases: su host ya lleva `c-icono`), el de un trazo de [Icono](/frontend/src/app/shared/ui/componentes/icono/icono.ts) | Nada |
 
@@ -44,9 +44,9 @@ Un botón es un `<button hgBoton>` con las clases del bloque `c-boton` (sin la b
 La página escribe las columnas en su HTML, dentro de la tabla, y atiende el aviso, como [comunidad-listado](/frontend/src/app/features/territorio/paginas/comunidad-listado/comunidad-listado.html):
 
 ```html
-<hg-tabla [filas]="comunidades" (enlace)="abrirComunidad($event)">
-  <hg-columna campo="codigo" titulo="Código" tipo="texto" />
-  <hg-columna campo="nombre" titulo="Comunidad" tipo="texto" click="true" />
+<hg-tabla [filas]="filas" [(orden)]="orden" (enlace)="abrirComunidad($event)">
+  <hg-columna campo="codigo" titulo="Código" tipo="texto" ordenable />
+  <hg-columna campo="nombre" titulo="Comunidad autónoma" tipo="texto" click="true" ordenable />
 </hg-tabla>
 ```
 
@@ -131,7 +131,8 @@ El diálogo de edición va en 1 columna, de arriba abajo, con el título, los ca
 |-------|-------|
 | La cabecera (el título y la ×) y los campos | 16 px |
 | Los campos, el panel de mensajes y los botones | 24 px |
-| Los botones y la zona de la lista, y dentro de él hasta su título | 24 px |
+| Los botones y la zona de la lista | 24 px |
+| El borde de arriba de la zona y el título de la lista | 16 px |
 | El título de la lista (un `h3` de 16 px), la tabla y el paginador | 16 px |
 | Una etiqueta y su campo | 4 px |
 
@@ -139,4 +140,4 @@ Los huecos de cada componente son un token de su SCSS (`--dialogo-gap`, `--mensa
 
 ## Cambiar un componente
 
-Un cambio en un componente genérico cambia todas las pantallas que lo usan. Para un caso de 1 sola pantalla se le añade un dato con un valor por defecto que no cambie las demás, como `modo` en el formulario. Ningún componente decide su aspecto con una entrada: quien lo usa escribe las clases.
+Un cambio en un componente genérico cambia todas las pantallas que lo usan. Para un caso de 1 sola pantalla se le añade un dato con un valor por defecto que no cambie las demás, como `textoSecundario` en el formulario. Ningún componente decide su aspecto con una entrada: quien lo usa escribe las clases.

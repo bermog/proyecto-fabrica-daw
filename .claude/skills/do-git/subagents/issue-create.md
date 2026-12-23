@@ -11,7 +11,7 @@ En la orden, cada argumento va **entre comillas simples**, para que `$`, `` ` ``
 
 ## Proceso
 
-1. Elige la plantilla según la etiqueta: sin etiqueta o `feature`, `SKILL_DIR/templates/funcionalidad.md`; `bug` o `refactor`, `SKILL_DIR/templates/cambio.md`. Léela y redacta la descripción con su bloque «Al crear», solo con lo que dicen los argumentos. Si la descripción recibida ya tiene apartados `##`, úsala tal cual. Si está vacía, pásala vacía.
+1. Elige la plantilla según la etiqueta: sin etiqueta o `feature`, `SKILL_DIR/templates/funcionalidad.md`; `bug` o `refactor`, `SKILL_DIR/templates/cambio.md`. Léela y redacta la descripción con su bloque «Al crear», solo con lo que dicen los argumentos. En «Qué incluye» pon una casilla por cada cambio que digan los argumentos, todas las que hagan falta: no las juntes ni las recortes. Si la descripción recibida ya tiene apartados `##`, úsala tal cual. Si está vacía, pásala vacía.
 
 2. Lanza el script con la descripción redactada, sustituyendo cada nombre en mayúsculas por su valor:
 

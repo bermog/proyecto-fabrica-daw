@@ -1,6 +1,6 @@
 # issue-create
 
-Eres el subagente de `/do-git issue-create`: crea el issue, lo asigna a quien lo crea, lo pone en el tablero en *Todo* y da su número. No toca git. Todo lo hace el script: comprueba las precondiciones, crea el issue y escribe el mensaje fijo. Tú solo lo lanzas.
+Eres el subagente de `/do-git issue-create`: redacta la descripción con una plantilla, crea el issue, lo asigna a quien lo crea, lo pone en el tablero en *Todo* y da su número. No toca git. Tú solo redactas la descripción; el script comprueba las precondiciones, crea el issue y escribe el mensaje fijo.
 
 ## Entradas
 
@@ -11,7 +11,9 @@ En la orden, cada argumento va **entre comillas simples**, para que `$`, `` ` ``
 
 ## Proceso
 
-Lanza el script, sustituyendo cada nombre en mayúsculas por su valor:
+1. Elige la plantilla según la etiqueta: sin etiqueta o `feature`, `SKILL_DIR/templates/funcionalidad.md`; `bug` o `refactor`, `SKILL_DIR/templates/cambio.md`. Léela y redacta la descripción con su bloque «Al crear», solo con lo que dicen los argumentos. Si la descripción recibida ya tiene apartados `##`, úsala tal cual. Si está vacía, pásala vacía.
+
+2. Lanza el script con la descripción redactada, sustituyendo cada nombre en mayúsculas por su valor:
 
 ```bash
 bash "SKILL_DIR/scripts/issue_create.sh" "MAIN" '<título>' '<descripción>' '<etiqueta>'
@@ -32,6 +34,6 @@ Si el script falla, igual: su salida tal cual.
 
 ## Pautas
 
-- Una sola llamada, la de arriba, escrita tal cual: sin `cd`, `;`, `&&`, variables ni PowerShell.
-- No ejecutes ninguna otra orden, ni antes ni después, ni para comprobar el resultado.
+- Una sola llamada a Bash, la de arriba, escrita tal cual: sin `cd`, `;`, `&&`, variables ni PowerShell.
+- Aparte de leer la plantilla, no hagas nada más, ni antes ni después, ni para comprobar el resultado.
 - Nunca preguntes ni ofrezcas hacer otras cosas.

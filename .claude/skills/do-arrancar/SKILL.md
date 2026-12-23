@@ -1,6 +1,6 @@
 ---
 name: do-arrancar
-description: Arranca y para la aplicación (backend y frontend) en local, en Windows, desde la carpeta principal o desde el worktree de un issue, y usa otro puerto si está ocupado. Usar cuando se pida arrancar, lanzar o abrir la app («arranca», «arranca para verla», «ábrelo en localhost 4300») o pararla («para la app», «cierra todos los puertos», «para los procesos»). En Mac no se usa; allí está dev.py. No usar para lanzar tests, builds ni scripts: solo la aplicación.
+description: "Arranca y para la aplicación (backend y frontend) en local, en Windows, desde la carpeta principal o desde el worktree de un issue, y usa otro puerto si está ocupado. Usar cuando se pida arrancar, lanzar o abrir la app («arranca», «arranca para verla», «ábrelo en localhost 4300») o pararla («para la app», «cierra todos los puertos», «para los procesos»). En Mac no se usa; allí está dev.py. No usar para lanzar tests, builds ni scripts: solo la aplicación."
 argument-hint: "[puerto] | parar [este]"
 ---
 

@@ -47,7 +47,7 @@ nada en la cabecera para distinguirlos.
 - nueva: escribe la ruta, relativa a la raíz del repositorio, de la carpeta de
   un proyecto nuevo: <planes>/AAAAMMDD-HHMMSS-n-slug, con la fecha y la hora
   de ahora. n es el número del issue si la rama actual es la de un issue
-  (issue_nnn_..., la que crea /do-git-issue-create) y 0 si no.
+  (<slug>-N, la que crea /do-git issue-start, o issue_N_...) y 0 si no.
 - sesion-inicio: abre una sesión de /do-plan-aplicar en el temporal del plan.
 - sesion-fin: cierra la última sesión del temporal; con --aplicado, además,
   deja el plan como aplicado (escribe el definitivo y borra el temporal).
@@ -105,7 +105,7 @@ for _flujo in (sys.stdout, sys.stderr):
 # Nombre de la carpeta de un proyecto: AAAAMMDD-HHMMSS-n-slug (o el antiguo AAAA-MM-DD-slug).
 CARPETA = r"(\d{8}-\d{6}-\d+|\d{4}-\d{2}-\d{2})-[a-z0-9]+(-[a-z0-9]+)*"
 PROYECTO = re.compile("^" + CARPETA + "$")
-RAMA_ISSUE = re.compile(r"^issue_(\d+)_")
+RAMA_ISSUE = re.compile(r"^issue_(\d+)_|-(\d+)$")
 RESOURCE = re.compile(r"^\s*(?:-\s*)?resource\s*:\s*(.*)$")
 URL = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 
@@ -327,14 +327,14 @@ def cadena(ruta):
 
 
 def numero_issue():
-    """El número del issue de la rama actual (issue_nnn_...) o 0."""
+    """El número del issue de la rama actual (<slug>-N o issue_N_...) o 0."""
     try:
         rama = subprocess.run(["git", "branch", "--show-current"], capture_output=True,
                               text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return 0
-    m = RAMA_ISSUE.match(rama)
-    return int(m.group(1)) if m else 0
+    m = RAMA_ISSUE.search(rama)
+    return int(m.group(1) or m.group(2)) if m else 0
 
 
 def nueva(slug):

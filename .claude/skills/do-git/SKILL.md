@@ -1,7 +1,7 @@
 ---
 name: do-git
 description: Flujo git por issues de GitHub con ramas `develop` y `main` y un Project como tablero. Usar cuando se pida crear un issue, empezar o terminar un issue, actualizar la rama con develop, hacer commit o publicar a main, y para todo git que cambie el repositorio. Las consultas (`git worktree list`, `git branch -a`) se pueden hacer a mano.
-argument-hint: [issue-create|issue-start|update|commit|issue-finish|publish] [argumentos]
+argument-hint: "[issue-create|issue-start|update|commit|issue-finish|publish] [argumentos]"
 allowed-tools: Agent, Read, Edit, AskUserQuestion, EnterWorktree, ExitWorktree, Bash(git -C:*), Bash(gh issue view:*), Bash(gh issue list:*), Bash(bash *do-git/scripts/*)
 ---
 
@@ -22,6 +22,8 @@ Eres el enrutador del flujo git por issues: lees el comando, lanzas el subagente
 | `scripts/issue_create.sh`, `issue_start.sh`, `update.sh`, `commit.sh`, `issue_finish.sh`, `publish.sh` | Uno por comando: comprueban, hacen los git y escriben el mensaje fijo. Los lanzan los subagentes. |
 | `scripts/sugerir.sh` | Solo lectura: mira la carpeta y el estado (cambios, ramas, issues, develop/main) y recomienda comando. Se usa en la fase 0. |
 | `scripts/contexto.sh` | Calcula `D`, `MAIN`, `REPO`, `GH`, `EN_MAIN` y hace la comprobación previa. Se usa en la fase 1. |
+| `templates/funcionalidad.md`, `cambio.md` | Plantillas de la descripción del issue, al crearlo y al cerrarlo. Para otro tipo, se añade un fichero y su etiqueta en `issue-create.md` e `issue-finish.md`. |
+| `scripts/descripcion.sh` | Pone el resumen encima de la descripción del issue y pliega la original. Lo lanza `issue_finish.sh` al subir. |
 | `scripts/comun.sh`, `tablero.sh` | Funciones comunes y tarjeta del Project. Los usan los scripts de los comandos. |
 
 ## Formato de entrada
@@ -111,7 +113,7 @@ Tu respuesta al usuario es **exactamente** el texto del subagente: nada antes ni
 
 Si la respuesta del subagente de `issue-finish` empieza por la línea `PROPUESTA`, aún no se ha tocado nada: el resto es el mensaje del commit propuesto (la primera línea y, tras una línea en blanco, de 1 a 5 viñetas). Si empieza por la línea `LOCAL`, `develop` ya tiene el commit del issue sin subir (un `issue-finish` cortado): ve directamente al paso 5.
 
-1. Enseña solo `Mensaje del commit en develop:` y, debajo, el mensaje en un bloque `text`, sin la línea `PROPUESTA`.
+1. Enseña solo `Mensaje del commit en develop:` y, debajo, el mensaje en un bloque `text`, sin la línea `PROPUESTA` ni la línea `BORRADOR`. Después lee el fichero de `BORRADOR` y enséñalo bajo `Resumen que encabezará la descripción del issue:`; al subir, la descripción original queda plegada debajo.
 2. Llama a `AskUserQuestion` (si está diferida, cárgala antes con `ToolSearch` `select:AskUserQuestion`) con las opciones `Confirmar (Recomendada)`, que hace el commit en `develop` sin subirlo, y `Cancelar`, que no toca nada. Por «Other» el usuario puede pedir cambios.
 3. Según la respuesta:
    - **Confirmar**: lanza el script con cada viñeta, sin el guion, como un argumento entre comillas dobles, en una sola llamada:
@@ -120,7 +122,7 @@ Si la respuesta del subagente de `issue-finish` empieza por la línea `PROPUESTA
      bash "<SKILL_DIR>/scripts/issue_finish.sh" "<D>" "<N>" "<viñeta 1>" "<viñeta 2>" ...
      ```
 
-   - **Cambios por «Other»**: aplícalos a las viñetas, nunca más de 5, sin tocar la primera línea, que sale del issue. Vuelve al paso 1 con el mensaje nuevo.
+   - **Cambios por «Other»**: aplica los del resumen al fichero de `BORRADOR` con `Edit`, y los demás a las viñetas, nunca más de 5, sin tocar la primera línea, que sale del issue. Vuelve al paso 1 con el mensaje nuevo.
    - **Cancelar**: responde solo `issue-finish cancelado: no se ha tocado nada` y **STOP**.
 4. Si la salida del script no empieza por la línea `COMMIT`, tu respuesta al usuario es exactamente esa salida, como la de un subagente, y **STOP**. Si empieza por `COMMIT`, el commit está hecho en `develop` y no se ha subido: sigue en el paso 5.
 5. Enseña `Commit en develop, sin subir:` y, debajo, el commit en un bloque `text`, sin la línea `COMMIT` o `LOCAL` ni lo que venga tras la línea `PROCESOS`. Si la salida trae una sección `PROCESOS`, enseña también `Programas que tienen abierto el worktree:` con una línea por proceso (nombre y pid). Los `CERRABLE` se cerrarán al borrar el worktree si el usuario lo elige; los `TERMINAL` no se tocan: avisa de que debe cerrarlos él, porque impiden borrar la carpeta.

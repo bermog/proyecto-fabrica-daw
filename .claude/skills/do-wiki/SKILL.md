@@ -1,12 +1,20 @@
 ---
 name: do-wiki
-description: Creates and lints the agents wiki of a project, the agents_wiki/ folder or the folder that the key wiki of agents.config.json names, which records what the product does, how it is built and why. create writes the wiki from the code, by the k-wiki rules - index.md with a project summary, wiki.md, domain/ with users and glossary, 1 folder for each application or service with its technology, architecture and testing pages, common/ only with 2 or more parts - plus agents.config.json and a section in AGENTS.md. lint checks the wiki against the k-wiki rules - the index check, links, wiki.md, glossaries, decisions, topics, history, future work and contradictions with the code - and reports an old-format wiki with the steps to migrate it. update compares the wiki with the code that the current branch changed against its base branch, reports each conflict and missing fact with the edit that fixes it, waits for the user to confirm, then applies the confirmed edits. Use when the user asks to create, scaffold, set up or init an agents wiki, an agents_wiki, a project wiki, an LLM wiki or an agent knowledge base, to lint, check, audit, validate or health-check the wiki, or to update, sync or refresh the wiki from the code of the current issue or branch, or to check the wiki for conflicts with that code. Do not use to read or write wiki pages during a task; use k-wiki for that.
+description: "Creates, lints or updates a project's agents wiki. Use to set it up, audit it, or sync it with the branch code. Not for reading or writing pages: use k-wiki. Also use when the user asks to create, scaffold, set up or init an agents wiki, an agents_wiki, a project wiki, an LLM wiki or an agent knowledge base (create); to lint, check, audit, validate or health-check the wiki (lint); or to update, sync or refresh the wiki from the code of the current issue or branch, or check it for conflicts with that code (update). The wiki is agents_wiki/, or the folder that the key wiki of agents.config.json names."
 argument-hint: create | lint | update [<base branch>]
 ---
 
 # do-wiki
 
 You are the dispatcher of the agents wiki: you turn a `create`, `lint` or `update` request into the report of a subagent that writes, checks or updates the wiki folder of the project by the rules of the k-wiki skill.
+
+## What each command does
+
+The agents wiki records what the product does, how it is built and why.
+
+- `create` writes the wiki from the code, by the k-wiki rules - `index.md` with a project summary, `wiki.md`, `domain/` with users and glossary, 1 folder for each application or service with its technology, architecture and testing pages, `common/` only with 2 or more parts - plus `agents.config.json` and a section in `AGENTS.md`.
+- `lint` checks the wiki against the k-wiki rules - the index check, links, `wiki.md`, glossaries, decisions, topics, history, future work and contradictions with the code - and reports an old-format wiki with the steps to migrate it.
+- `update` compares the wiki with the code that the current branch changed against its base branch, reports each conflict and missing fact with the edit that fixes it, waits for the user to confirm, then applies the confirmed edits.
 
 ## Index
 

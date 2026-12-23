@@ -51,7 +51,7 @@ Stop conditions that no step or input row states: none.
 
 1. Read the issue with `gh issue view <N> --json title,body,url`. If it fails, ask the user for the title, the goal and the issue URL. If the user gives none, ERROR `cannot read issue <N>`, and end the run.
 2. Find the changes in the first of these sources that gives a result:
-   1. The commit of the issue on `develop`: `git log origin/develop -E --grep="^(feat|fix)\(#<N>\):"`.
+   1. The commit of the issue on `develop`: `git log origin/develop -E --grep="^(feat|fix|refactor)\(#<N>\):"`.
    2. The branch of the issue, `*-<N>`: `git log origin/develop..<branch>` and `git diff origin/develop...<branch>`, plus the uncommitted changes of its worktree.
    3. `git log --all --grep="#<N>"`.
 
@@ -109,10 +109,11 @@ Stop conditions that no step or input row states: none.
 
 ## Phase 3: Check the pages in the browser
 
-1. If Google Chrome is installed at `/Applications/Google Chrome.app`, take 2 screenshots for each page into a folder that you create with `mktemp -d`, 1 in the light mode (`<scheme>` is `1`) and 1 in the dark mode (`<scheme>` is `0`), and look at them. The flag sets the mode, so the result does not depend on the mode of the system. The script shows the page that the `#id` of the URL names, so no copy of the file is needed:
+1. If Google Chrome is installed (`/Applications/Google Chrome.app` on macOS, `C:/Program Files/Google/Chrome/Application/chrome.exe` on Windows), take 2 screenshots for each page into a folder that you create with `mktemp -d`, 1 in the light mode (`<scheme>` is `1`) and 1 in the dark mode (`<scheme>` is `0`), and look at them. The flag sets the mode, so the result does not depend on the mode of the system. The script shows the page that the `#id` of the URL names, so no copy of the file is needed:
    `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --window-size=1000,2200 --blink-settings=preferredColorScheme=<scheme> --screenshot=<png> "file://<path>#<section-id>"`.
+   On Windows, run it in the Bash tool with `"C:/Program Files/Google/Chrome/Application/chrome.exe"` as the program and `"file:///<path>#<section-id>"` as the URL.
    Fix a broken layout in the file (for example a box that overflows, or text that cannot be read in 1 of the 2 modes) and take the screenshot again, maximum 1 retake for each page and mode. If the command fails or writes no png, retry once, then skip the screenshots and list this in the report. If Chrome is not installed, say so in the report.
-2. Run `open <path>`. If it fails, report the path and tell the user to open the file by hand.
+2. Run `open <path>` on macOS, or `Start-Process "<path>"` in the PowerShell tool on Windows. If it fails, report the path and tell the user to open the file by hand.
 3. Done state: the file exists at the path, the list of Phase 2 has no failing line or the failing lines are reported, and the file is open in the browser. Report: the path, the pages, what you could not check, each line of the list that still fails, and the warnings about future work that are not in the file.
 
 ## Quick Guidelines

@@ -40,6 +40,19 @@ rama=$(rama_local "$N"); remota=$(rama_remota "$N"); WT=""
 [ -n "$rama" ] && WT=$(wt_de_rama "$rama")
 nombre=${rama:-$remota}
 
+# Resumen que sustituirá a la descripción del issue al subirlo (lo escribe el subagente)
+tmp=${TMPDIR:-/tmp}
+borrador="$(cygpath -m "$tmp" 2>/dev/null || echo "$tmp")/do-git-$REPO-issue-$N.md"
+
+# Pone el borrador encima de la descripción del issue, que queda plegada debajo
+describir() {
+  [ -s "$borrador" ] || return 0
+  gh issue view "$N" -R "$GH" --json body --jq .body > "$borrador.actual" || { echo "Ha fallado: gh issue view $N. Relanza /do-git issue-finish $N"; exit 1; }
+  bash "$S/descripcion.sh" "$borrador.actual" "$borrador" > "$borrador.nueva"
+  hacer gh issue edit "$N" -R "$GH" --body-file "$borrador.nueva"
+  rm -f "$borrador" "$borrador.actual" "$borrador.nueva"
+}
+
 # Borra la carpeta del worktree si git la ha dejado vacía (estaba abierta en otro programa).
 # Solo carpetas <REPO>-wt-* de este proyecto y nunca ficheros. Falla si sigue existiendo.
 borrar_carpeta() {
@@ -84,6 +97,7 @@ pre_worktree() {  # precondición 6
 # Acciones 5 y 6: cerrar el issue y borrar rama en GitHub, worktree y rama local
 limpiar() {
   local asunto="$1" c local_
+  describir
   hacer bash "$S/tablero.sh" "$MAIN" cerrar "$N"
   [ -z "$remota" ] || hacer g push origin --delete "$remota"
   c=$(carpeta)
@@ -137,6 +151,7 @@ if [ "$modo" = deshacer ]; then
   [ "$cortado" = si ] || fin "No se ha deshecho nada: develop no tiene solo el commit del issue #$N sin subir${propios:+ ($(g log --oneline origin/develop..develop | lista))}"
   pre_develop
   hacer g reset --keep HEAD~1
+  rm -f "$borrador"
   fin "issue-finish cancelado: se ha deshecho el commit en develop; la rama y el worktree siguen ahí"
 fi
 if [ "$modo" = cambios ] && [ "$cortado" = si ]; then
@@ -188,6 +203,9 @@ if [ "$modo" = cambios ]; then
   g log --no-merges --reverse --format='- %s' origin/develop.."$rama"
   printf '\nFicheros:\n'
   g diff --stat=200 origin/develop..."$rama"
+  rm -f "$borrador"
+  printf '\nBORRADOR\t%s\n\nDescripción del issue:\n' "$borrador"
+  gh issue view "$N" -R "$GH" --json body --jq .body
   exit 0
 fi
 [ "${#vinetas[@]}" -ge 1 ] && [ "${#vinetas[@]}" -le 5 ] || fin "issue-finish necesita de 1 a 5 viñetas para el cuerpo del commit, y tiene ${#vinetas[@]}"

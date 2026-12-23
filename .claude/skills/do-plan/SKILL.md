@@ -44,7 +44,7 @@ defecto `agents_wiki`). Para saber cuáles son:
 
 ```bash
 py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
-"$py" "$HOME/.claude/skills/do-plan/planes.py" carpetas
+"$py" "${CLAUDE_SKILL_DIR}/planes.py" carpetas
 ```
 
 La primera línea de ese bloque elige el python: el primero de `python3`,
@@ -137,7 +137,7 @@ proyecto viven en la misma carpeta (ver «Guardar el plan»).
 
   ```bash
   py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
-  "$py" "$HOME/.claude/skills/do-plan/planes.py" hojas
+  "$py" "${CLAUDE_SKILL_DIR}/planes.py" hojas
   ```
 
   Da las **hojas** (los planes que ningún otro nombra en su `sources`), de la
@@ -159,7 +159,7 @@ proyecto viven en la misma carpeta (ver «Guardar el plan»).
 
   ```bash
   py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
-  "$py" "$HOME/.claude/skills/do-plan/planes.py" cadena <planes>/20261122-174512-0-slug/analisis.md
+  "$py" "${CLAUDE_SKILL_DIR}/planes.py" cadena <planes>/20261122-174512-0-slug/analisis.md
   ```
 
   lista el plan y todos sus antecesores, del primero al pedido. Si un
@@ -236,15 +236,15 @@ está**: no quedan dudas y el plan o el razonamiento está completo.
 - **Carpeta del proyecto**: `<planes>/AAAAMMDD-HHMMSS-n-slug/`, relativa a la
   raíz del repositorio. La fecha y la hora son las de cuando se guarda el
   primer plan del proyecto y no cambian al añadir planes; `n` es el número del
-  issue si se está en la rama de un issue (`issue_nnn_...`, la que crea
-  `/do-git-issue-create`) y `0` si no; el `slug`, el nombre del proyecto en
+  issue si se está en la rama de un issue (`<slug>-N`, la que crea
+  `/do-git issue-start`) y `0` si no; el `slug`, el nombre del proyecto en
   minúsculas, sin tildes y con guiones (`20261122-174512-0-exportar-a-csv`,
-  `20261122-174512-34-exportar-a-csv` en la rama `issue_34_exportar`). El
+  `20261122-174512-34-exportar-a-csv` en la rama `exportar-34`). El
   nombre de un proyecto nuevo lo da el script, que mira la hora y la rama:
 
   ```bash
   py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
-  "$py" "$HOME/.claude/skills/do-plan/planes.py" nueva <slug>
+  "$py" "${CLAUDE_SKILL_DIR}/planes.py" nueva <slug>
   ```
 
   Se lanza al preguntar si se guarda (para decir la ruta exacta) y se usa esa

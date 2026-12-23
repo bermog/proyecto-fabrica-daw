@@ -1,6 +1,6 @@
 ---
 name: do-plan-aplicar
-description: Aplica un plan guardado en la carpeta de planes (entrada planes de agents.config.json, por defecto agents_plans), en AAAAMMDD-HHMMSS-n-slug/ (o el antiguo AAAA-MM-DD-slug/), sea de la clase que sea. Sin argumento busca el último plan (la hoja más reciente de la cadena de sources) y pregunta con AskUserQuestion si es ese, resumiéndolo en dos líneas con su título y su description; si no lo es, pide la ruta. Luego lee el plan entero y toda su cadena de planes anteriores, y lo ejecuta respetando su intención, lo descartado y lo que queda fuera de alcance. Si el plan tiene tareas con check (- [ ]), hace cada una pendiente en un subagente, sin reintentos, y la marca con ✅ si acaba bien o con ❌ si acaba mal; si alguna queda en ❌ (también si ya lo estaba al empezar) se para y no hace nada más (solo registra el fin de la sesión, si la había abierto). Si las tareas están repartidas en fases (tareas-001.md, tareas-002.md...), las aplica todas seguidas en orden, actualizando la wiki al acabar cada una. Registra con planes.py el tiempo de cada sesión y, al acabar bien, deja <plan>.aplicado.json junto al plan; no propone planes ya aplicados y, si se le pide uno expresamente, avisa y pregunta si se vuelve a aplicar. Usar cuando se pida aplicar, ejecutar o llevar a cabo un plan.
+description: "Aplica un plan guardado en la carpeta de planes (entrada planes de agents.config.json, por defecto agents_plans): lo lee con toda su cadena de planes anteriores y lo ejecuta. Usar cuando se pida aplicar, ejecutar o llevar a cabo un plan."
 argument-hint: "[ruta del plan .md, carpeta del proyecto o slug]"
 ---
 
@@ -33,11 +33,11 @@ delante esa línea `py=...`, en la misma llamada** (las demás referencias a
 
 ```bash
 py="$(for p in python3 python py; do "$p" -c '' >/dev/null 2>&1 && { echo "$p"; break; }; done)"
-"$py" "$HOME/.claude/skills/do-plan/planes.py" hojas [carpeta]
-"$py" "$HOME/.claude/skills/do-plan/planes.py" cadena <ruta-del-plan>
-"$py" "$HOME/.claude/skills/do-plan/planes.py" carpetas
-"$py" "$HOME/.claude/skills/do-plan/planes.py" sesion-inicio <ruta-del-plan>
-"$py" "$HOME/.claude/skills/do-plan/planes.py" sesion-fin <ruta-del-plan> [--aplicado]
+"$py" "${CLAUDE_SKILL_DIR}/../do-plan/planes.py" hojas [carpeta]
+"$py" "${CLAUDE_SKILL_DIR}/../do-plan/planes.py" cadena <ruta-del-plan>
+"$py" "${CLAUDE_SKILL_DIR}/../do-plan/planes.py" carpetas
+"$py" "${CLAUDE_SKILL_DIR}/../do-plan/planes.py" sesion-inicio <ruta-del-plan>
+"$py" "${CLAUDE_SKILL_DIR}/../do-plan/planes.py" sesion-fin <ruta-del-plan> [--aplicado]
 ```
 
 (Cada una es una orden aparte, con su línea `py=...` delante.)

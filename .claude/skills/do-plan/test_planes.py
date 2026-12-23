@@ -303,6 +303,15 @@ class PlanesTest(unittest.TestCase):
         with open(self.definitivo(), "rb") as f:
             self.assertNotIn(b"\r", f.read())
 
+    def test_nueva_toma_el_numero_de_la_rama(self):
+        casos = {"exportar-34": 34, "backend-base-2": 2, "issue_34_exportar": 34,
+                 "develop": 0, "version-2.0": 0}
+        for rama, numero in casos.items():
+            with self.subTest(rama=rama):
+                subprocess.run(["git", "symbolic-ref", "HEAD", f"refs/heads/{rama}"],
+                               cwd=self.repo, check=True)
+                self.assertTrue(self.ok("nueva", "x").strip().endswith(f"-{numero}-x"))
+
 
 if __name__ == "__main__":
     unittest.main()

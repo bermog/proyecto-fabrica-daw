@@ -1,12 +1,13 @@
 ---
 name: do-check-interface
-description: Revisa que la interfaz se vea bien. Usar siempre que se pida «revisa que se vea todo bien», revisar la interfaz o las pantallas, ver el antes y el después o comprobar que nada se ha descuadrado, y tras cambiar estilos, plantillas o componentes del frontend. Compara las pantallas antes y después, midiendo cada elemento, y señala cada fallo en su sitio de la captura. Es la revisión visual; code-review revisa el código, no cómo se ve.
+description: Revisión visual de lo que se está cambiando o de la pantalla que se pida, con el antes y el después. Solo se lanza a mano con /do-check-interface.
+disable-model-invocation: true
 argument-hint: "[pantalla o diálogo]"
 ---
 
 # do-check-interface
 
-Eres el revisor visual de la aplicación: conviertes un cambio de interfaz en un informe que enseña qué ha cambiado, dónde y si está bien.
+Eres el revisor visual de la aplicación: conviertes un cambio de interfaz en un informe que enseña qué ha cambiado, dónde y si está bien, o dices qué falla en la pantalla que te pidan.
 
 ## Índice
 
@@ -22,11 +23,22 @@ Eres el revisor visual de la aplicación: conviertes un cambio de interfaz en un
 $ARGUMENTS
 ```
 
-Una pantalla o un diálogo («municipios», «el diálogo de provincia»). Si falta, los que toca el cambio.
+Una pantalla o un diálogo («municipios», «el diálogo de provincia»).
+
+## Qué se revisa
+
+| Entrada | El cambio lo toca | Modo | Alcance |
+|---|---|---|---|
+| Sin argumento | Sí | **Comparar** | Solo lo que toca el cambio |
+| Sin argumento | No hay cambios de interfaz | Ninguno | **STOP**: dilo y que indique una pantalla |
+| Con argumento | Sí | **Comparar** | Solo lo pedido |
+| Con argumento | No | **Revisar tal como está** | Solo lo pedido |
+
+**MUST NOT** revisar pantallas ni diálogos fuera del alcance, aunque veas algo en ellos.
 
 ## Outline
 
-1. Decidir qué se mira y arrancar las dos versiones.
+1. Decidir qué se mira y en qué modo, y arrancar lo que haga falta.
 2. Capturar y medir.
 3. Comparar y clasificar.
 4. Hacer el informe y preguntar qué se corrige.
@@ -37,9 +49,9 @@ Una pantalla o un diálogo («municipios», «el diálogo de provincia»). Si fa
 
 ## 1. Preparar
 
-1. Saca las pantallas de `git diff --name-only $(git merge-base HEAD develop) -- frontend/src` y de los ficheros sin seguimiento. Un cambio en `styles/` afecta a todas las pantallas que usan ese bloque: búscalo con Grep. Si son más de 6, elige las que lo enseñan todo y di cuáles quedan fuera.
+1. Decide el alcance y el modo con «Qué se revisa». Lo que toca el cambio sale de `git diff --name-only $(git merge-base HEAD develop) -- frontend/src` y de los ficheros sin seguimiento. Un cambio en `styles/` afecta a todas las pantallas que usan ese bloque: búscalo con Grep. Si sin argumento son más de 6, elige las que lo enseñan todo y di cuáles quedan fuera.
 2. Lee qué pide el issue y, con `k-wiki`, las reglas de `frontend/` que afectan. Sin eso no se puede distinguir un cambio pedido de un fallo.
-3. **Después** es la carpeta actual. **Antes** es la carpeta principal del repositorio (la primera de `git worktree list`), que está en `develop`. **STOP** y pregunta con qué comparar si la principal es la carpeta actual o no está en `develop`. Si hay capturas de antes de empezar el cambio, sirven y no hace falta arrancarla.
+3. En modo **revisar tal como está**, arranca solo la carpeta actual, crea la carpeta del paso 5 y sigue como dice «Revisar tal como está». Si no, **Después** es la carpeta actual. **Antes** es la carpeta principal del repositorio (la primera de `git worktree list`), que está en `develop`. **STOP** y pregunta con qué comparar si la principal es la carpeta actual o no está en `develop`. Si hay capturas de antes de empezar el cambio, sirven y no hace falta arrancarla.
 4. Arranca las dos, cada una en su puerto y con el mismo backend. Apunta cuáles has arrancado tú.
    - Windows: `python "${CLAUDE_SKILL_DIR}/../do-arrancar/scripts/dev_win.py" start --no-abrir`, y otra vez con `--carpeta "<principal>"`.
    - Mac: backend con `dev.py`, y `npm start -- --port <puerto>` en `frontend/` de la que falte.
@@ -63,6 +75,15 @@ Después, para cada pantalla y en las dos versiones, con los mismos pasos:
 4. Mueve los ficheros a la carpeta del escritorio.
 
 `medir.js` solo ve lo que cabe en la ventana. Si la pantalla sigue por debajo, sube el alto de la ventana en las dos versiones.
+
+## Revisar tal como está
+
+No hay antes: ni se compara ni hay `informe.html`.
+
+1. Captura y mide la fase 2 una sola vez, con los ficheros `<pantalla>.json` y `<pantalla>.png`.
+2. Busca fallos en las medidas (`cortado`, `fuera`, `contraste` por debajo de 4,5, o de 3 si es `grande`) y en la captura (descuadres, huecos raros, reglas de `frontend/` incumplidas).
+3. Responde con la carpeta de las capturas y una línea numerada por cada fallo o duda: dónde está, qué se ve, cuántos píxeles y `ruta:línea` de lo que lo provoca. Si no hay, dilo.
+4. Si hay algo, sigue en los pasos 3 a 5 de la fase 4; al corregir, vuelve a capturar y medir. Si no, ve al paso 5.
 
 ## 3. Comparar y clasificar
 

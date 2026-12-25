@@ -4,7 +4,6 @@ import com.hg.factory.shared.exception.BusinessException;
 import com.hg.factory.shared.exception.DomainValidationException;
 import com.hg.factory.shared.exception.NotFoundException;
 import com.hg.factory.shared.response.ApiResponse;
-import com.hg.factory.shared.response.ErrorMessage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,8 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.List;
 
 @RestControllerAdvice(basePackages = "com.hg.factory.territorios")
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -47,7 +44,6 @@ public class TerritoriosExceptionHandler {
     }
 
     private static ResponseEntity<ApiResponse<Void>> error(HttpStatus status, String code, String description) {
-        return ResponseEntity.status(status)
-                .body(ApiResponse.error(List.of(new ErrorMessage(code, null, description))));
+        return ResponseEntity.status(status).body(ApiResponse.error(code, description));
     }
 }

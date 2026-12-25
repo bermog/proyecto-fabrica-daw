@@ -85,10 +85,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ApiResponse<Void> response;
         if (status.is5xxServerError()) {
-            response = singleError("INTERNAL_ERROR", logUnexpected(ex));
+            response = ApiResponse.error("INTERNAL_ERROR", logUnexpected(ex));
         } else {
             LOG.debug("Petición no válida: {}", springDetail(ex));
-            response = singleError("REQUEST_ERROR", "La petición no es válida.");
+            response = ApiResponse.error("REQUEST_ERROR", "La petición no es válida.");
         }
         return super.handleExceptionInternal(ex, response, headers, status, request);
     }
@@ -108,7 +108,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 messagesByField.entrySet().stream()
                         .map(entry -> new ErrorMessage(VALIDATION, entry.getKey(), entry.getValue()))
                         .toList();
-        return ApiResponse.error(errors);
+        return ApiResponse.errors(errors);
     }
 
     private static String springDetail(Exception ex) {
@@ -122,10 +122,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private static ResponseEntity<ApiResponse<Void>> error(HttpStatusCode status, String code, String description) {
-        return ResponseEntity.status(status).body(singleError(code, description));
-    }
-
-    private static ApiResponse<Void> singleError(String code, String description) {
-        return ApiResponse.error(List.of(new ErrorMessage(code, null, description)));
+        return ResponseEntity.status(status).body(ApiResponse.error(code, description));
     }
 }

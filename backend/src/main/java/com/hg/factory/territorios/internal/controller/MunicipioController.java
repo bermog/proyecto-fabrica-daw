@@ -61,7 +61,7 @@ public class MunicipioController implements MunicipiosApi {
         MunicipioCreateCommand command = mapper.toCommand(request);
         MunicipioResult result = useCase.create(command);
         MunicipioResponse response = mapper.toResponse(result);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.of(response, "Municipio creado"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.withInfo(response, "Municipio creado"));
     }
 
     @Override
@@ -69,7 +69,7 @@ public class MunicipioController implements MunicipiosApi {
         MunicipioUpdateCommand command = mapper.toCommand(request);
         MunicipioResult result = useCase.update(id, command);
         MunicipioResponse response = mapper.toResponse(result);
-        return ResponseEntity.ok(ApiResponse.of(response, "Municipio actualizado"));
+        return ResponseEntity.ok(ApiResponse.withInfo(response, "Municipio actualizado"));
     }
 
     @Override

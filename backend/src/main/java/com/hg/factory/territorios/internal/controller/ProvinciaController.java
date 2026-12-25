@@ -54,7 +54,7 @@ public class ProvinciaController implements ProvinciasApi {
         ProvinciaCreateCommand command = mapper.toCommand(request);
         ProvinciaResult result = useCase.create(command);
         ProvinciaResponse response = mapper.toResponse(result);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.of(response, "Provincia creada"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.withInfo(response, "Provincia creada"));
     }
 
     @Override
@@ -62,7 +62,7 @@ public class ProvinciaController implements ProvinciasApi {
         ProvinciaUpdateCommand command = mapper.toCommand(request);
         ProvinciaResult result = useCase.update(id, command);
         ProvinciaResponse response = mapper.toResponse(result);
-        return ResponseEntity.ok(ApiResponse.of(response, "Provincia actualizada"));
+        return ResponseEntity.ok(ApiResponse.withInfo(response, "Provincia actualizada"));
     }
 
     @Override

@@ -47,7 +47,8 @@ public class ComunidadController implements ComunidadesApi {
         ComunidadCreateCommand command = mapper.toCommand(request);
         ComunidadResult result = useCase.create(command);
         ComunidadResponse response = mapper.toResponse(result);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.of(response, "Comunidad autónoma creada"));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.withInfo(response, "Comunidad autónoma creada"));
     }
 
     @Override
@@ -55,7 +56,7 @@ public class ComunidadController implements ComunidadesApi {
         ComunidadUpdateCommand command = mapper.toCommand(request);
         ComunidadResult result = useCase.update(id, command);
         ComunidadResponse response = mapper.toResponse(result);
-        return ResponseEntity.ok(ApiResponse.of(response, "Comunidad autónoma actualizada"));
+        return ResponseEntity.ok(ApiResponse.withInfo(response, "Comunidad autónoma actualizada"));
     }
 
     @Override

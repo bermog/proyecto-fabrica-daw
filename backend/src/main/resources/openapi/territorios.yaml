@@ -165,7 +165,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MunicipioPaginaApiResponse'
+                $ref: '#/components/schemas/MunicipioPageApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
@@ -306,7 +306,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MunicipioPaginaApiResponse'
+                $ref: '#/components/schemas/MunicipioPageApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '404':
@@ -329,7 +329,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MunicipioPaginaApiResponse'
+                $ref: '#/components/schemas/MunicipioPageApiResponse'
         '400':
           $ref: '#/components/responses/400'
         '500':
@@ -788,7 +788,7 @@ components:
             - $ref: '#/components/schemas/MunicipioResponse'
         messages:
           $ref: '#/components/schemas/Messages'
-    MunicipioPaginaApiResponse:
+    MunicipioPageApiResponse:
       type: object
       required:
         - data

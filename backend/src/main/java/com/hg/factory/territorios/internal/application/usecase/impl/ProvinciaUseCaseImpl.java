@@ -8,9 +8,11 @@ import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaUpda
 import com.hg.factory.territorios.internal.domain.model.vo.ProvinciaCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
 import com.hg.factory.territorios.internal.domain.service.ProvinciaService;
-import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional
@@ -45,19 +47,17 @@ public class ProvinciaUseCaseImpl implements ProvinciaUseCase {
     @Override
     public ProvinciaResult create(ProvinciaCreateCommand command) {
         ProvinciaCodigo codigo = command.codigo() == null ? null : new ProvinciaCodigo(command.codigo());
-        return mapper.toResult(service.create(
-                codigo,
-                new TerritorioNombre(command.nombre()),
-                command.comunidadId()));
+        return mapper.toResult(service.create(codigo, new TerritorioNombre(command.nombre()), command.comunidadId()));
     }
 
     @Override
     public ProvinciaResult update(Long id, ProvinciaUpdateCommand command) {
-        return mapper.toResult(service.update(
-                id,
-                new ProvinciaCodigo(command.codigo()),
-                new TerritorioNombre(command.nombre()),
-                command.comunidadId()));
+        return mapper.toResult(
+                service.update(
+                        id,
+                        new ProvinciaCodigo(command.codigo()),
+                        new TerritorioNombre(command.nombre()),
+                        command.comunidadId()));
     }
 
     @Override

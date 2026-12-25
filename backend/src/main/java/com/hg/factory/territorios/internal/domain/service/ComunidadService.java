@@ -3,6 +3,7 @@ package com.hg.factory.territorios.internal.domain.service;
 import com.hg.factory.territorios.internal.domain.model.Comunidad;
 import com.hg.factory.territorios.internal.domain.model.vo.ComunidadCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
+
 import java.util.List;
 
 public interface ComunidadService {

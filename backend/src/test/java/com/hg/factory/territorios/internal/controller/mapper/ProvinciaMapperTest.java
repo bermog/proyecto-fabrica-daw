@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.hg.factory.territorios.internal.application.usecase.dto.ComunidadResult;
 import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaResult;
 import com.hg.factory.territorios.internal.controller.dto.ProvinciaResponse;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,8 @@ class ProvinciaMapperTest {
         @DisplayName("Carries the comunidad embedded")
         void carriesComunidadEmbedded() {
             ProvinciaMapper mapper = new ProvinciaMapperImpl();
-            ProvinciaResult result = new ProvinciaResult(4L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía"));
+            ProvinciaResult result =
+                    new ProvinciaResult(4L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía"));
 
             ProvinciaResponse response = mapper.toResponse(result);
 

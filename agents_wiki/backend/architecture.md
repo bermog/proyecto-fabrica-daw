@@ -12,7 +12,7 @@ El backend es el proyecto Maven de [backend](/backend), con su fichero de build 
 
 | Módulo | Contenido |
 |--------|-----------|
-| `shared` | Código técnico sin lógica de negocio, en subpaquetes según quién los usa: `domain` (`ValueObject`, `Dinero`, `Pagina`), `exception`, `mapper` (`MapStructConfig`, `ValueObjectMapper`), `config` (`OpenApiConfig`, `FabricaProperties`, `RabbitConfig`), `contador`, `handler` (`GlobalExceptionHandler`) y `response` (`ApiResponse`, `Messages`, `ErrorMessage`, `Pagination`). El detalle está en [Monolito modular](modular-monolith.md#0-shared). |
+| `shared` | Código técnico sin lógica de negocio, en subpaquetes según quién los usa: `domain` (`ValueObject`, `Dinero`, `Page`), `exception`, `mapper` (`MapStructConfig`, `ValueObjectMapper`), `config` (`OpenApiConfig`, `FabricaProperties`, `RabbitConfig`), `contador`, `handler` (`GlobalExceptionHandler`) y `response` (`ApiResponse`, `Messages`, `ErrorMessage`, `Pagination`). El detalle está en [Monolito modular](modular-monolith.md#0-shared). |
 | `territorios` | Comunidades autónomas, provincias y municipios del INE. |
 | `usuarios` | Tiendas (clientes), trabajadores, el login con JWT, las API keys y toda la configuración de seguridad. |
 | `catalogo` | Muebles, fotos y categorías. |
@@ -49,14 +49,14 @@ Cada módulo sigue la [plantilla de un módulo](module-structure.md):
 |------|---------|---------|
 | API pública | `<modulo>.dto` | `XxxSummary` para lo que el módulo devuelve, `XxxDto` para lo que recibe (`LineaAFabricarDto`), un record |
 | Controller | `internal.controller.dto` | `XxxCreateRequest`, `XxxUpdateRequest` (entidad + acción + `Request`) y `XxxResponse`, generados desde OpenAPI. Las interfaces `XxxApi` van en `internal.controller.api` |
-| Use case | `internal.application.usecase.dto` | `XxxCreateCommand` para una creación, `XxxUpdateCommand` para una edición, entidad + acción + `Command` para otra operación que cambia datos (`PagoRegisterCommand`), entidad + acción + `Query` para los filtros de una consulta (`MuebleSearchQuery`), `XxxResult` para una salida (`ProvinciaResult`, `XxxPaginaResult`). El mapper del controller pasa de `Request` a `Command` con `toCommand` |
+| Use case | `internal.application.usecase.dto` | `XxxCreateCommand` para una creación, `XxxUpdateCommand` para una edición, entidad + acción + `Command` para otra operación que cambia datos (`PagoRegisterCommand`), entidad + acción + `Query` para los filtros de una consulta (`MuebleSearchQuery`), `XxxResult` para una salida (`ProvinciaResult`, `XxxPageResult`). El mapper del controller pasa de `Request` a `Command` con `toCommand` |
 | Persistencia | `internal.persistence.dto` | `XxxProjection` |
 | Client | `internal.client.dto` | sistema + `Request` o `Response` (`PedidoTransporteRequest`) |
 | Messaging | `internal.messaging.dto` | `XxxMessage` |
 
 - Los demás DTOs también son records, salvo las entities JPA. Cada clase cuyo nombre acaba en `Dto` está en un paquete `dto`.
 - Use cases: `XxxUseCase` y `XxxUseCaseImpl`. Repositories: `XxxRepository` en el dominio, `XxxRepositoryImpl` sobre el DAO `XxxDao`, que `XxxDaoImpl` implementa con `EntityManager`. Entities: `XxxEntity`.
-- Mappers, todos interfaces de MapStruct con `config = MapStructConfig.class`, que fija `componentModel = "spring"`, `unmappedTargetPolicy = ReportingPolicy.ERROR` y `uses = ValueObjectMapper.class`: `XxxMapper` (controller), `XxxUseCaseMapper` (en `application.mapper`, del DTO de entrada al modelo cuando el use case crea un modelo entero, del modelo o de una `Pagina` de modelos al `XxxResult`, y del `XxxResult` al resumen público con `toSummary`), `XxxSummaryMapper` (del `XxxResult` al resumen público, solo cuando no hay un `XxxUseCaseMapper` del mismo nombre), `XxxEntityMapper` (entity y modelo). Los mappers de messaging se llaman como su listener (`CompraEstadoMessageMapper`), porque `ventas` y `compras` reciben mensajes con el mismo nombre.
+- Mappers, todos interfaces de MapStruct con `config = MapStructConfig.class`, que fija `componentModel = "spring"`, `unmappedTargetPolicy = ReportingPolicy.ERROR` y `uses = ValueObjectMapper.class`: `XxxMapper` (controller), `XxxUseCaseMapper` (en `application.mapper`, del DTO de entrada al modelo cuando el use case crea un modelo entero, del modelo o de una `Page` de modelos al `XxxResult`, y del `XxxResult` al resumen público con `toSummary`), `XxxSummaryMapper` (del `XxxResult` al resumen público, solo cuando no hay un `XxxUseCaseMapper` del mismo nombre), `XxxEntityMapper` (entity y modelo). Los mappers de messaging se llaman como su listener (`CompraEstadoMessageMapper`), porque `ventas` y `compras` reciben mensajes con el mismo nombre.
 - Handlers de errores: `<Modulo>ExceptionHandler`. Configuración de colas: `<Modulo>RabbitConfig`.
 
 ## Dependencias
@@ -139,7 +139,8 @@ Toda respuesta de error es el envoltorio de [ADR-03 de las decisiones comunes](.
 
 ### Respuestas correctas
 
-- El controller forma la respuesta: `ApiResponse.of(data)` en una lectura, `ApiResponse.of(data, info)` en un alta o una edición y `ApiResponse.page(data, pagination)` en un listado paginado, que convierte la `Pagina` del dominio en `data` más `Pagination` (ADR-22).
+- Cada método del controller que llama a un use case lo hace en pasos de una línea, con el tipo explícito y sin `var`: `XxxUpdateCommand command = mapper.toCommand(request);`, `XxxResult result = useCase.update(id, command);` y `XxxResponse response = mapper.toResponse(result);`. Nunca anida una llamada al mapper o al use case dentro de otra. Lo siguen `get`, `create` y `update`; `delete` solo llama al use case. Un listado sin paginar usa `List<XxxResult> results` y `List<XxxResponse> responses`, y uno paginado de municipios pasa su `MunicipioPageResult result` al método privado `pageResponse`, como en [MunicipioController](/backend/src/main/java/com/hg/factory/territorios/internal/controller/MunicipioController.java).
+- El controller forma la respuesta: `ApiResponse.of(data)` en una lectura, `ApiResponse.of(data, info)` en un alta o una edición, `ApiResponse.info(info)` en un borrado, sin `data`, y `ApiResponse.page(data, pagination)` en un listado paginado, que convierte la `Page` del dominio en `data` más `Pagination` (ADR-22).
 - El `info` es un texto fijo por operación y entidad, escrito a mano en el controller con su género y sin punto final, como «Provincia creada», «Municipio actualizado» o «Comunidad autónoma borrada». El frontend le añade el registro. Las lecturas no llevan `info`.
 - Los estados HTTP son los de siempre: 200 en las lecturas y las ediciones, 201 en las altas, sin `Location`, y 200 en el DELETE, con `data: null` y su `info`.
 - `data` va siempre, también `null`. `messages` y `pagination` solo van si tienen contenido.

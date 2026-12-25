@@ -21,7 +21,8 @@ public class Municipio {
         return new Municipio(null, codigo, nombre, provincia);
     }
 
-    public static Municipio reconstitute(Long id, MunicipioCodigo codigo, TerritorioNombre nombre, Provincia provincia) {
+    public static Municipio reconstitute(
+            Long id, MunicipioCodigo codigo, TerritorioNombre nombre, Provincia provincia) {
         return new Municipio(id, codigo, nombre, provincia);
     }
 

@@ -11,8 +11,10 @@ import com.hg.factory.territorios.internal.domain.repository.ComunidadRepository
 import com.hg.factory.territorios.internal.domain.repository.MunicipioRepository;
 import com.hg.factory.territorios.internal.domain.repository.ProvinciaRepository;
 import com.hg.factory.territorios.internal.domain.service.ProvinciaService;
-import java.util.List;
+
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class ProvinciaServiceImpl implements ProvinciaService {
@@ -49,7 +51,7 @@ public class ProvinciaServiceImpl implements ProvinciaService {
     @Override
     public Provincia create(ProvinciaCodigo codigo, TerritorioNombre nombre, Long comunidadId) {
         Comunidad comunidad = getComunidad(comunidadId);
-        ProvinciaCodigo assignedCodigo = codigo != null ? codigo : nextCodigo();
+        ProvinciaCodigo assignedCodigo = codigo == null ? nextCodigo() : codigo;
         return repository.save(Provincia.create(assignedCodigo, nombre, comunidad));
     }
 
@@ -72,9 +74,7 @@ public class ProvinciaServiceImpl implements ProvinciaService {
     }
 
     private ProvinciaCodigo nextCodigo() {
-        return repository.findLastCodigo()
-                .map(ProvinciaCodigo::next)
-                .orElse(ProvinciaCodigo.first());
+        return repository.findLastCodigo().map(ProvinciaCodigo::next).orElseGet(ProvinciaCodigo::first);
     }
 
     private void checkComunidadExists(Long comunidadId) {
@@ -84,8 +84,6 @@ public class ProvinciaServiceImpl implements ProvinciaService {
     }
 
     private Comunidad getComunidad(Long comunidadId) {
-        return comunidadRepository
-                .find(comunidadId)
-                .orElseThrow(() -> new ComunidadNotFoundException(comunidadId));
+        return comunidadRepository.find(comunidadId).orElseThrow(() -> new ComunidadNotFoundException(comunidadId));
     }
 }

@@ -1,10 +1,11 @@
 package com.hg.factory.shared.response;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import java.util.List;
-
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS;
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import java.util.List;
 
 public record ApiResponse<T>(
         @JsonInclude(ALWAYS) T data,
@@ -17,6 +18,10 @@ public record ApiResponse<T>(
 
     public static <T> ApiResponse<T> of(T data, String info) {
         return new ApiResponse<>(data, new Messages(info, null), null);
+    }
+
+    public static ApiResponse<Void> info(String info) {
+        return new ApiResponse<>(null, new Messages(info, null), null);
     }
 
     public static <T> ApiResponse<List<T>> page(List<T> data, Pagination pagination) {

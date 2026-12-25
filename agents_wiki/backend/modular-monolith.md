@@ -52,7 +52,7 @@ package com.hg.factory.catalogo.dto;
 - El código generado va en `target/generated-sources/openapi`, no en `src`: 1 interfaz por tag, en `api`, y los DTOs, en `dto`. No se generan ficheros de soporte ni tests.
 - Las opciones del generador `spring` para Spring Boot 4: `interfaceOnly`, `skipDefaultInterface`, `useTags`, `useBeanValidation`, `useResponseEntity`, `useSpringBoot4` y `useJackson3` en `true`, `openApiNullable=false`, y `documentationProvider` y `annotationLibrary` en `none`.
 - Con `interfaceOnly` y `skipDefaultInterface`, cada controller implementa todos los métodos de su interfaz, así que `SecurityArchitectureTest` los ve todos.
-- Cada contrato declara los esquemas comunes `Messages`, `ErrorMessage` (con `code` como `enum` que solo documenta) y `Pagination`, y un envoltorio por respuesta (`ComunidadApiResponse`, `ComunidadListApiResponse`, `MunicipioPaginaApiResponse`, `EmptyApiResponse`, `ErrorApiResponse`…), porque OpenAPI 3.0 no tiene genéricos. Las respuestas, también las de error, son `application/json`. En `schemaMappings` de [backend/pom.xml](/backend/pom.xml), cada envoltorio se mapea a `ApiResponse<T>` de `shared.response`, y `Messages`, `ErrorMessage` y `Pagination` a sus records, así que el generador no crea una clase para ellos. Un envoltorio nuevo sin su `schemaMapping` genera una clase suelta.
+- Cada contrato declara los esquemas comunes `Messages`, `ErrorMessage` (con `code` como `enum` que solo documenta) y `Pagination`, y un envoltorio por respuesta (`ComunidadApiResponse`, `ComunidadListApiResponse`, `MunicipioPageApiResponse`, `EmptyApiResponse`, `ErrorApiResponse`…), porque OpenAPI 3.0 no tiene genéricos. Las respuestas, también las de error, son `application/json`. En `schemaMappings` de [backend/pom.xml](/backend/pom.xml), cada envoltorio se mapea a `ApiResponse<T>` de `shared.response`, y `Messages`, `ErrorMessage` y `Pagination` a sus records, así que el generador no crea una clase para ellos. Un envoltorio nuevo sin su `schemaMapping` genera una clase suelta.
 
 ## Pantallas con datos de varios módulos
 
@@ -96,7 +96,7 @@ Los subpaquetes se agrupan por quién puede usarlos. La raíz solo tiene `packag
 		- package-info.java
 		- ValueObject.java
 		- Dinero.java
-		- Pagina.java
+		- Page.java
 	- exception/
 		- package-info.java
 		- BusinessException.java
@@ -161,7 +161,7 @@ Comunidades, provincias y municipios del INE.
 					- MunicipioCreateCommand.java
 					- MunicipioUpdateCommand.java
 					- MunicipioResult.java
-					- MunicipioPaginaResult.java
+					- MunicipioPageResult.java
 			- mapper/
 				- ComunidadUseCaseMapper.java
 				- ProvinciaUseCaseMapper.java
@@ -240,7 +240,7 @@ Comunidades, provincias y municipios del INE.
 - El código es opcional al crear. Si no llega, el service busca el último código (en un municipio, el último de los municipios de su provincia, por `provinciaId`) y le pide el siguiente a su value object, que conserva los 2 primeros dígitos del último: `first()` da el primero cuando no hay ninguno (`01`, o `<provincia>001` con `MunicipioCodigo.first(ProvinciaCodigo)`, con el código de la provincia que `MunicipioServiceImpl` ya ha cargado). Así `01059` da `01060`. Si el siguiente se sale del formato (después de `99` o de `<provincia>999`), `next()` lanza `CodigoExhaustedException`, un 409 con «No hay un código después de 99: indica un código libre». Si 2 altas a la vez calculan el mismo código, la segunda recibe el 409 de código repetido.
 - `Provincia` guarda su `Comunidad` y `Municipio` su `Provincia`, así que `ProvinciaService` y `MunicipioService` cargan el padre al crear o al mover un hijo; las respuestas llevan ese padre entero (ADR-26, ADR-27).
 - Los municipios se listan por páginas por provincia (`GET /api/provincias/{id}/municipios`), por comunidad (`GET /api/comunidades/{id}/municipios`, con `page` y `size`, ordenados por código; 404 si la comunidad no existe) y todos (`GET /api/municipios`). El de la comunidad existe para que el panel lea el total de los municipios de una comunidad con 1 petición.
-- Los códigos y nombres son value objects de `domain.model.vo` (ADR-21). Solo `MunicipioRepository` pagina: devuelve `Pagina<Municipio>`, `MunicipioUseCaseMapper` la convierte en `MunicipioPaginaResult` y `MunicipioMapper` del controller en `data` más `Pagination` (ADR-22).
+- Los códigos y nombres son value objects de `domain.model.vo` (ADR-21). Solo `MunicipioRepository` pagina: devuelve `Page<Municipio>`, `MunicipioUseCaseMapper` la convierte en `MunicipioPageResult` y `MunicipioMapper` del controller en `data` más `Pagination` (ADR-22).
 - `TerritoriosModule` ofrece `getComunidad`, `getProvincia` y `getMunicipio` por id, que devuelven `ComunidadSummary`, `ProvinciaSummary` y `MunicipioSummary`, con `id`, `codigo`, `nombre` y el resumen de su padre: la provincia de un municipio lleva también su comunidad (ADR-27). `TerritoriosModuleImpl` llama a `get` de cada use case y convierte el `XxxResult` con `toSummary` de su `XxxUseCaseMapper`, así que un id que no existe lanza `NotFoundException`. Los módulos que usen un municipio guardan su `municipio_id`, no su código.
 
 ### 2. `usuarios`

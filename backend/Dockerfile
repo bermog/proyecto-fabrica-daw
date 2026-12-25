@@ -5,7 +5,7 @@ WORKDIR /build
 COPY pom.xml .
 COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -q -DskipTests package && cp target/*.jar app.jar
+    mvn -B -q -DskipTests -Dspotless.check.skip=true package && cp target/*.jar app.jar
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app

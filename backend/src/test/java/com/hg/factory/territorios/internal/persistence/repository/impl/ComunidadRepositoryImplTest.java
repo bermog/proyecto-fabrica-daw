@@ -12,8 +12,7 @@ import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
 import com.hg.factory.territorios.internal.persistence.entity.ComunidadEntity;
 import com.hg.factory.territorios.internal.persistence.mapper.ComunidadEntityMapper;
 import com.hg.factory.territorios.internal.persistence.repository.dao.ComunidadDao;
-import java.sql.SQLException;
-import java.util.Optional;
+
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.junit.jupiter.api.DisplayName;
@@ -24,14 +23,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.sql.SQLException;
+import java.util.Optional;
+
 @ExtendWith(MockitoExtension.class)
 class ComunidadRepositoryImplTest {
 
-    @Mock
-    private ComunidadDao dao;
+    @Mock private ComunidadDao dao;
 
-    @Mock
-    private ComunidadEntityMapper mapper;
+    @Mock private ComunidadEntityMapper mapper;
 
     @Nested
     @DisplayName("save")
@@ -44,7 +44,7 @@ class ComunidadRepositoryImplTest {
             Comunidad comunidad = Comunidad.create(new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
             ComunidadEntity entity = new ComunidadEntity();
             ComunidadEntity savedEntity = new ComunidadEntity();
-            Comunidad saved = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+            Comunidad saved = andalucia();
             when(mapper.toEntity(comunidad)).thenReturn(entity);
             when(dao.save(entity)).thenReturn(savedEntity);
             when(mapper.toModel(savedEntity)).thenReturn(saved);
@@ -73,8 +73,9 @@ class ComunidadRepositoryImplTest {
             ComunidadRepositoryImpl repository = new ComunidadRepositoryImpl(dao, mapper);
             Comunidad comunidad = Comunidad.create(new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
             ComunidadEntity entity = new ComunidadEntity();
-            ConstraintViolationException unique = new ConstraintViolationException(
-                    "Duplicate entry", new SQLException("Duplicate entry"), ConstraintKind.UNIQUE, "codigo");
+            ConstraintViolationException unique =
+                    new ConstraintViolationException(
+                            "Duplicate entry", new SQLException("Duplicate entry"), ConstraintKind.UNIQUE, "codigo");
             when(mapper.toEntity(comunidad)).thenReturn(entity);
             when(dao.save(entity)).thenThrow(new DataIntegrityViolationException("Duplicate entry", unique));
 
@@ -90,13 +91,22 @@ class ComunidadRepositoryImplTest {
             ComunidadRepositoryImpl repository = new ComunidadRepositoryImpl(dao, mapper);
             Comunidad comunidad = Comunidad.create(new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
             ComunidadEntity entity = new ComunidadEntity();
-            ConstraintViolationException notNull = new ConstraintViolationException(
-                    "Column cannot be null", new SQLException("Column cannot be null"), ConstraintKind.NOT_NULL, "nombre");
-            DataIntegrityViolationException violation = new DataIntegrityViolationException("Column cannot be null", notNull);
+            ConstraintViolationException notNull =
+                    new ConstraintViolationException(
+                            "Column cannot be null",
+                            new SQLException("Column cannot be null"),
+                            ConstraintKind.NOT_NULL,
+                            "nombre");
+            DataIntegrityViolationException violation =
+                    new DataIntegrityViolationException("Column cannot be null", notNull);
             when(mapper.toEntity(comunidad)).thenReturn(entity);
             when(dao.save(entity)).thenThrow(violation);
 
             assertThatThrownBy(() -> repository.save(comunidad)).isSameAs(violation);
         }
+    }
+
+    private static Comunidad andalucia() {
+        return Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
     }
 }

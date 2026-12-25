@@ -130,19 +130,19 @@
                             <generateApiTests>false</generateApiTests>
                             <generateModelTests>false</generateModelTests>
                             <schemaMappings>
-                            <schemaMapping>ComunidadApiResponse=com.hg.factory.shared.response.ApiResponse&lt;com.hg.factory.territorios.internal.controller.dto.ComunidadResponse&gt;</schemaMapping>
-                            <schemaMapping>ComunidadListApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.util.List&lt;com.hg.factory.territorios.internal.controller.dto.ComunidadResponse&gt;&gt;</schemaMapping>
-                            <schemaMapping>ProvinciaApiResponse=com.hg.factory.shared.response.ApiResponse&lt;com.hg.factory.territorios.internal.controller.dto.ProvinciaResponse&gt;</schemaMapping>
-                            <schemaMapping>ProvinciaListApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.util.List&lt;com.hg.factory.territorios.internal.controller.dto.ProvinciaResponse&gt;&gt;</schemaMapping>
-                            <schemaMapping>MunicipioApiResponse=com.hg.factory.shared.response.ApiResponse&lt;com.hg.factory.territorios.internal.controller.dto.MunicipioResponse&gt;</schemaMapping>
-                            <schemaMapping>MunicipioPaginaApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.util.List&lt;com.hg.factory.territorios.internal.controller.dto.MunicipioResponse&gt;&gt;</schemaMapping>
-                            <schemaMapping>EmptyApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.lang.Void&gt;</schemaMapping>
-                            <schemaMapping>ErrorApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.lang.Void&gt;</schemaMapping>
-                            <schemaMapping>Messages=com.hg.factory.shared.response.Messages</schemaMapping>
-                            <schemaMapping>ErrorMessage=com.hg.factory.shared.response.ErrorMessage</schemaMapping>
-                            <schemaMapping>Pagination=com.hg.factory.shared.response.Pagination</schemaMapping>
-                        </schemaMappings>
-                        <configOptions>
+                                <schemaMapping>ComunidadApiResponse=com.hg.factory.shared.response.ApiResponse&lt;com.hg.factory.territorios.internal.controller.dto.ComunidadResponse&gt;</schemaMapping>
+                                <schemaMapping>ComunidadListApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.util.List&lt;com.hg.factory.territorios.internal.controller.dto.ComunidadResponse&gt;&gt;</schemaMapping>
+                                <schemaMapping>ProvinciaApiResponse=com.hg.factory.shared.response.ApiResponse&lt;com.hg.factory.territorios.internal.controller.dto.ProvinciaResponse&gt;</schemaMapping>
+                                <schemaMapping>ProvinciaListApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.util.List&lt;com.hg.factory.territorios.internal.controller.dto.ProvinciaResponse&gt;&gt;</schemaMapping>
+                                <schemaMapping>MunicipioApiResponse=com.hg.factory.shared.response.ApiResponse&lt;com.hg.factory.territorios.internal.controller.dto.MunicipioResponse&gt;</schemaMapping>
+                                <schemaMapping>MunicipioPageApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.util.List&lt;com.hg.factory.territorios.internal.controller.dto.MunicipioResponse&gt;&gt;</schemaMapping>
+                                <schemaMapping>EmptyApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.lang.Void&gt;</schemaMapping>
+                                <schemaMapping>ErrorApiResponse=com.hg.factory.shared.response.ApiResponse&lt;java.lang.Void&gt;</schemaMapping>
+                                <schemaMapping>Messages=com.hg.factory.shared.response.Messages</schemaMapping>
+                                <schemaMapping>ErrorMessage=com.hg.factory.shared.response.ErrorMessage</schemaMapping>
+                                <schemaMapping>Pagination=com.hg.factory.shared.response.Pagination</schemaMapping>
+                            </schemaMappings>
+                            <configOptions>
                                 <interfaceOnly>true</interfaceOnly>
                                 <skipDefaultInterface>true</skipDefaultInterface>
                                 <useTags>true</useTags>
@@ -163,6 +163,36 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/main/java/**/*.java</include>
+                            <include>src/test/java/**/*.java</include>
+                        </includes>
+                        <googleJavaFormat>
+                            <version>2.0.0</version>
+                            <style>AOSP</style>
+                            <reorderImports>true</reorderImports>
+                            <formatJavadoc>true</formatJavadoc>
+                            <maxLineLength>120</maxLineLength>
+                            <reflowLongStrings>false</reflowLongStrings>
+                        </googleJavaFormat>
+                        <removeUnusedImports/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <phase>validate</phase>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

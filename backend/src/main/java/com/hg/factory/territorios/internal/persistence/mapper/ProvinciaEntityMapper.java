@@ -7,11 +7,13 @@ import com.hg.factory.territorios.internal.domain.model.vo.ProvinciaCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
 import com.hg.factory.territorios.internal.persistence.entity.ComunidadEntity;
 import com.hg.factory.territorios.internal.persistence.entity.ProvinciaEntity;
-import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ObjectFactory;
+
+import java.util.List;
 
 @Mapper(config = MapStructConfig.class, uses = ComunidadEntityMapper.class)
 public interface ProvinciaEntityMapper {

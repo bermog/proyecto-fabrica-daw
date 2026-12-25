@@ -7,8 +7,10 @@ import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaUpda
 import com.hg.factory.territorios.internal.controller.dto.ProvinciaCreateRequest;
 import com.hg.factory.territorios.internal.controller.dto.ProvinciaResponse;
 import com.hg.factory.territorios.internal.controller.dto.ProvinciaUpdateRequest;
-import java.util.List;
+
 import org.mapstruct.Mapper;
+
+import java.util.List;
 
 @Mapper(config = MapStructConfig.class)
 public interface ProvinciaMapper {

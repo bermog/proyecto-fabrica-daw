@@ -21,7 +21,8 @@ public class Provincia {
         return new Provincia(null, codigo, nombre, comunidad);
     }
 
-    public static Provincia reconstitute(Long id, ProvinciaCodigo codigo, TerritorioNombre nombre, Comunidad comunidad) {
+    public static Provincia reconstitute(
+            Long id, ProvinciaCodigo codigo, TerritorioNombre nombre, Comunidad comunidad) {
         return new Provincia(id, codigo, nombre, comunidad);
     }
 

@@ -8,9 +8,11 @@ import com.hg.factory.territorios.internal.application.usecase.dto.ComunidadUpda
 import com.hg.factory.territorios.internal.domain.model.vo.ComunidadCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
 import com.hg.factory.territorios.internal.domain.service.ComunidadService;
-import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional
@@ -39,17 +41,13 @@ public class ComunidadUseCaseImpl implements ComunidadUseCase {
     @Override
     public ComunidadResult create(ComunidadCreateCommand command) {
         ComunidadCodigo codigo = command.codigo() == null ? null : new ComunidadCodigo(command.codigo());
-        return mapper.toResult(service.create(
-                codigo,
-                new TerritorioNombre(command.nombre())));
+        return mapper.toResult(service.create(codigo, new TerritorioNombre(command.nombre())));
     }
 
     @Override
     public ComunidadResult update(Long id, ComunidadUpdateCommand command) {
-        return mapper.toResult(service.update(
-                id,
-                new ComunidadCodigo(command.codigo()),
-                new TerritorioNombre(command.nombre())));
+        return mapper.toResult(
+                service.update(id, new ComunidadCodigo(command.codigo()), new TerritorioNombre(command.nombre())));
     }
 
     @Override

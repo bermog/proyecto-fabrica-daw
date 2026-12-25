@@ -8,8 +8,10 @@ import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
 import com.hg.factory.territorios.internal.domain.repository.ComunidadRepository;
 import com.hg.factory.territorios.internal.domain.repository.ProvinciaRepository;
 import com.hg.factory.territorios.internal.domain.service.ComunidadService;
-import java.util.List;
+
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class ComunidadServiceImpl implements ComunidadService {
@@ -34,7 +36,7 @@ public class ComunidadServiceImpl implements ComunidadService {
 
     @Override
     public Comunidad create(ComunidadCodigo codigo, TerritorioNombre nombre) {
-        ComunidadCodigo assignedCodigo = codigo != null ? codigo : nextCodigo();
+        ComunidadCodigo assignedCodigo = codigo == null ? nextCodigo() : codigo;
         return repository.save(Comunidad.create(assignedCodigo, nombre));
     }
 
@@ -57,8 +59,6 @@ public class ComunidadServiceImpl implements ComunidadService {
     }
 
     private ComunidadCodigo nextCodigo() {
-        return repository.findLastCodigo()
-                .map(ComunidadCodigo::next)
-                .orElse(ComunidadCodigo.first());
+        return repository.findLastCodigo().map(ComunidadCodigo::next).orElseGet(ComunidadCodigo::first);
     }
 }

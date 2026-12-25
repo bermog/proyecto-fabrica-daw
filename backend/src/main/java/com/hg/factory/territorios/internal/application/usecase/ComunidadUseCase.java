@@ -3,6 +3,7 @@ package com.hg.factory.territorios.internal.application.usecase;
 import com.hg.factory.territorios.internal.application.usecase.dto.ComunidadCreateCommand;
 import com.hg.factory.territorios.internal.application.usecase.dto.ComunidadResult;
 import com.hg.factory.territorios.internal.application.usecase.dto.ComunidadUpdateCommand;
+
 import java.util.List;
 
 public interface ComunidadUseCase {

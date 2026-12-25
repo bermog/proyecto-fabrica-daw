@@ -1,6 +1,6 @@
 package com.hg.factory.territorios.internal.domain.service.impl;
 
-import com.hg.factory.shared.domain.Pagina;
+import com.hg.factory.shared.domain.Page;
 import com.hg.factory.territorios.internal.domain.exception.ComunidadNotFoundException;
 import com.hg.factory.territorios.internal.domain.exception.MunicipioNotFoundException;
 import com.hg.factory.territorios.internal.domain.exception.ProvinciaNotFoundException;
@@ -12,6 +12,7 @@ import com.hg.factory.territorios.internal.domain.repository.ComunidadRepository
 import com.hg.factory.territorios.internal.domain.repository.MunicipioRepository;
 import com.hg.factory.territorios.internal.domain.repository.ProvinciaRepository;
 import com.hg.factory.territorios.internal.domain.service.MunicipioService;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -31,18 +32,18 @@ public class MunicipioServiceImpl implements MunicipioService {
     }
 
     @Override
-    public Pagina<Municipio> list(int page, int size) {
+    public Page<Municipio> list(int page, int size) {
         return repository.list(page, size);
     }
 
     @Override
-    public Pagina<Municipio> listByProvincia(Long provinciaId, int page, int size) {
+    public Page<Municipio> listByProvincia(Long provinciaId, int page, int size) {
         checkProvinciaExists(provinciaId);
         return repository.listByProvincia(provinciaId, page, size);
     }
 
     @Override
-    public Pagina<Municipio> listByComunidad(Long comunidadId, int page, int size) {
+    public Page<Municipio> listByComunidad(Long comunidadId, int page, int size) {
         checkComunidadExists(comunidadId);
         return repository.listByComunidad(comunidadId, page, size);
     }
@@ -55,7 +56,7 @@ public class MunicipioServiceImpl implements MunicipioService {
     @Override
     public Municipio create(MunicipioCodigo codigo, TerritorioNombre nombre, Long provinciaId) {
         Provincia provincia = getProvincia(provinciaId);
-        MunicipioCodigo assignedCodigo = codigo != null ? codigo : nextCodigo(provincia);
+        MunicipioCodigo assignedCodigo = codigo == null ? nextCodigo(provincia) : codigo;
         return repository.save(Municipio.create(assignedCodigo, nombre, provincia));
     }
 
@@ -87,13 +88,12 @@ public class MunicipioServiceImpl implements MunicipioService {
     }
 
     private Provincia getProvincia(Long provinciaId) {
-        return provinciaRepository
-                .find(provinciaId)
-                .orElseThrow(() -> new ProvinciaNotFoundException(provinciaId));
+        return provinciaRepository.find(provinciaId).orElseThrow(() -> new ProvinciaNotFoundException(provinciaId));
     }
 
     private MunicipioCodigo nextCodigo(Provincia provincia) {
-        return repository.findLastCodigoInProvincia(provincia.getId())
+        return repository
+                .findLastCodigoInProvincia(provincia.getId())
                 .map(MunicipioCodigo::next)
                 .orElseGet(() -> MunicipioCodigo.first(provincia.getCodigo()));
     }

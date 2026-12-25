@@ -3,6 +3,7 @@ package com.hg.factory.territorios.internal.domain.service;
 import com.hg.factory.territorios.internal.domain.model.Provincia;
 import com.hg.factory.territorios.internal.domain.model.vo.ProvinciaCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
+
 import java.util.List;
 
 public interface ProvinciaService {

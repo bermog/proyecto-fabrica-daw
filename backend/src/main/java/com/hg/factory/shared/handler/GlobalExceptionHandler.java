@@ -5,15 +5,12 @@ import com.hg.factory.shared.exception.DomainValidationException;
 import com.hg.factory.shared.exception.NotFoundException;
 import com.hg.factory.shared.response.ApiResponse;
 import com.hg.factory.shared.response.ErrorMessage;
+
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ElementKind;
 import jakarta.validation.Path;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
@@ -29,6 +26,12 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /** Extiende {@link ResponseEntityExceptionHandler} para que los errores de Spring MVC no acaben en el 500 genérico. */
 @RestControllerAdvice
@@ -74,7 +77,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception ex) {
-        return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", internalErrorDescription(ex));
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", logUnexpected(ex));
     }
 
     @Override
@@ -82,7 +85,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ApiResponse<Void> response;
         if (status.is5xxServerError()) {
-            response = singleError("INTERNAL_ERROR", internalErrorDescription(ex));
+            response = singleError("INTERNAL_ERROR", logUnexpected(ex));
         } else {
             LOG.debug("Petición no válida: {}", springDetail(ex));
             response = singleError("REQUEST_ERROR", "La petición no es válida.");
@@ -101,9 +104,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private static ApiResponse<Void> validationErrors(Map<String, String> messagesByField) {
-        List<ErrorMessage> errors = messagesByField.entrySet().stream()
-                .map(entry -> new ErrorMessage(VALIDATION, entry.getKey(), entry.getValue()))
-                .toList();
+        List<ErrorMessage> errors =
+                messagesByField.entrySet().stream()
+                        .map(entry -> new ErrorMessage(VALIDATION, entry.getKey(), entry.getValue()))
+                        .toList();
         return ApiResponse.error(errors);
     }
 
@@ -111,7 +115,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ex instanceof ErrorResponse errorResponse ? errorResponse.getBody().getDetail() : ex.getMessage();
     }
 
-    private static String internalErrorDescription(Exception ex) {
+    private static String logUnexpected(Exception ex) {
         String ref = UUID.randomUUID().toString().substring(0, 8);
         LOG.error("Error inesperado (ref. {})", ref, ex);
         return "Se ha producido un error inesperado. Inténtalo de nuevo más tarde. (ref. " + ref + ")";

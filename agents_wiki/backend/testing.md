@@ -111,7 +111,7 @@ Estas reglas no están en `ArchitectureArchTest`, porque hoy no tienen clases qu
 - El test crea la clase probada con `new`, como `new ComunidadServiceImpl(comunidadRepository, provinciaRepository)`, para que se vea qué recibe. No usa `@InjectMocks`.
 - Las comprobaciones son de AssertJ, con `assertThat`, y `assertThatThrownBy` para las excepciones.
 - Los value objects se prueban con `@ParameterizedTest`, con un caso por valor válido o inválido.
-- Un mapper de MapStruct se prueba con `new XxxMapperImpl()`, la implementación generada, desde un test del mismo paquete. Si la implementación recibe otro mapper en un campo `@Autowired`, el test no puede pasarle un `@Mock` por el constructor: prueba solo lo que no usa ese mapper, como `toPagina` con el contenido vacío.
+- Un mapper de MapStruct se prueba con `new XxxMapperImpl()`, la implementación generada, desde un test del mismo paquete. Si la implementación recibe otro mapper en un campo `@Autowired`, el test no puede pasarle un `@Mock` por el constructor: prueba solo lo que no usa ese mapper, como `toPage` con el contenido vacío.
 
 ### Qué cubren
 
@@ -122,7 +122,7 @@ Los tests unitarios de `territorios` están en [backend/src/test/java/com/hg/fac
 - Los services de `domain.service.impl`, con los repositories como mocks: los not found, el código generado cuando no llega, y el borrado que se niega si el territorio tiene hijos.
 - Los use cases de `application.usecase.impl`, con el service y su mapper como mocks: la validación de la entrada antes de llamar al service y la delegación.
 - `TerritoriosModuleImpl`, la API del módulo para los demás módulos.
-- Los 2 mappers con lógica escrita a mano: `MunicipioEntityMapper.toPagina`, que calcula el total de páginas, y `MunicipioUseCaseMapper.toPaginaResult`.
+- Los 2 mappers con lógica escrita a mano: `MunicipioEntityMapper.toPage`, cuyos tests comprueban el total de páginas que calcula `Page.of`, y `MunicipioUseCaseMapper.toPageResult`.
 - Los mappers que llevan el padre (ADR-27), con `new XxxMapperImpl()` y sin `uses`, así que prueban el árbol entero: `ProvinciaUseCaseMapper.toResult` lleva la comunidad entera y `toSummary` lleva el `ComunidadSummary`; `MunicipioUseCaseMapper.toResult` lleva la provincia con su comunidad y `toSummary` lleva el `ProvinciaSummary` con su comunidad; `ProvinciaMapper.toResponse` y `MunicipioMapper.toResponse`, los del controller, llevan el padre embebido, y el municipio también la comunidad de su provincia.
 - El `save` de los repositories de `persistence.repository.impl`, con el DAO y el mapper como mocks: la traducción de la violación de `UNIQUE` a `CodigoAlreadyExistsException` (ADR-25), y el alta o la actualización según el id.
 
@@ -130,5 +130,11 @@ Los DAO, las entities, los controllers (salvo sus mappers) y los handlers no tie
 
 ## Datos de prueba
 
-- Un test unitario construye sus objetos en el propio test con sus constructores o sus métodos de creación, como `Xxx.create(...)` y `Xxx.reconstitute(...)`. No hay builders, fixtures ni helpers compartidos para los datos de prueba.
+- Un test unitario construye sus objetos con sus constructores o sus métodos de creación, como `Xxx.create(...)` y `Xxx.reconstitute(...)`. La clase probada se crea con `new` en cada test.
+- Un objeto que se repite 2 o más veces en una clase de test va en un método `private static` sin parámetros, al final de esa clase, tras los `@Nested`. Lo que usa un solo test se queda en ese test.
+- El nombre es el lugar en camelCase y sin tildes si devuelve el modelo de dominio (`andalucia()`, `almeria()`, `abla()`), y el lugar más el tipo si devuelve otro (`andaluciaResult()`, `almeriaSummary()`). Un método puede usar otro: `almeria()` llama a `andalucia()`.
+- Una variante, con otro id u otro nombre, se escribe en el test, no con parámetros. No hay clases de datos compartidas entre clases de test: no hay builders ni fixtures.
+- Un mismo método da el mismo objeto en todas las clases. Los datos de referencia son la cadena Andalucía (`1L`, `"01"`), Almería (`4L`, `"04"`) y Abla (`40L`, `"04001"`); el otro municipio de Almería es Abrucena (`41L`, `"04002"`).
+- «La otra» comunidad o provincia, el destino de un update o de un traslado, es Aragón (`2L`, `"02"`) y Huesca (`22L`, `"22"`); el municipio de destino al mover a Huesca es `"22001"` Abiego.
+- Un test de repository que guarda una comunidad o una provincia nueva escribe en el propio test la versión sin id con `create`, porque `save` distingue un modelo nuevo (sin id) de uno existente.
 - Los tests de arquitectura no necesitan datos: importan las clases compiladas.

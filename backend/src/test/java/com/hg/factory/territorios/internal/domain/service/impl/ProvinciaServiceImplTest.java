@@ -20,7 +20,7 @@ import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
 import com.hg.factory.territorios.internal.domain.repository.ComunidadRepository;
 import com.hg.factory.territorios.internal.domain.repository.MunicipioRepository;
 import com.hg.factory.territorios.internal.domain.repository.ProvinciaRepository;
-import java.util.Optional;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -28,17 +28,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 @ExtendWith(MockitoExtension.class)
 class ProvinciaServiceImplTest {
 
-    @Mock
-    private ProvinciaRepository provinciaRepository;
+    @Mock private ProvinciaRepository provinciaRepository;
 
-    @Mock
-    private ComunidadRepository comunidadRepository;
+    @Mock private ComunidadRepository comunidadRepository;
 
-    @Mock
-    private MunicipioRepository municipioRepository;
+    @Mock private MunicipioRepository municipioRepository;
 
     @Nested
     @DisplayName("listByComunidad")
@@ -47,7 +46,8 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("A comunidad that does not exist throws ComunidadNotFoundException and does not list")
         void missingComunidadThrowsNotFoundAndDoesNotList() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
             when(comunidadRepository.exists(99L)).thenReturn(false);
 
             assertThatThrownBy(() -> service.listByComunidad(99L))
@@ -65,7 +65,8 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("A provincia that does not exist throws ProvinciaNotFoundException")
         void missingProvinciaThrowsNotFound() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
             when(provinciaRepository.find(99L)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.get(99L))
@@ -82,7 +83,8 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("In a comunidad that does not exist throws ComunidadNotFoundException and does not save")
         void inMissingComunidadThrowsNotFoundAndDoesNotSave() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
             when(comunidadRepository.find(99L)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 99L))
@@ -95,8 +97,9 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("Without codigo and without saved provincias, takes 01 in the comunidad")
         void withoutCodigoAndWithoutProvinciasTakesFirst() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            Comunidad andalucia = andalucia();
             when(comunidadRepository.find(1L)).thenReturn(Optional.of(andalucia));
             when(provinciaRepository.findLastCodigo()).thenReturn(Optional.empty());
             when(provinciaRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
@@ -110,8 +113,9 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("Without codigo, takes the next after the last saved")
         void withoutCodigoTakesNextAfterLastSaved() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            Comunidad andalucia = andalucia();
             when(comunidadRepository.find(1L)).thenReturn(Optional.of(andalucia));
             when(provinciaRepository.findLastCodigo()).thenReturn(Optional.of(new ProvinciaCodigo("05")));
             when(provinciaRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
@@ -124,8 +128,9 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("Without codigo, after the last codigo 99 throws CodigoExhaustedException and does not save")
         void withoutCodigoAfterLastCodigoThrowsExhaustedAndDoesNotSave() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            Comunidad andalucia = andalucia();
             when(comunidadRepository.find(1L)).thenReturn(Optional.of(andalucia));
             when(provinciaRepository.findLastCodigo()).thenReturn(Optional.of(new ProvinciaCodigo("99")));
 
@@ -144,10 +149,12 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("A provincia that does not exist throws ProvinciaNotFoundException and does not save")
         void missingProvinciaThrowsNotFoundAndDoesNotSave() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
             when(provinciaRepository.find(99L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(99L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 1L))
+            assertThatThrownBy(
+                            () -> service.update(99L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 1L))
                     .isInstanceOf(ProvinciaNotFoundException.class)
                     .hasMessage("No existe la provincia con id 99")
                     .hasFieldOrPropertyWithValue("code", "PROVINCIA_NOT_FOUND");
@@ -157,13 +164,14 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("To a comunidad that does not exist throws ComunidadNotFoundException and does not save")
         void toMissingComunidadThrowsNotFoundAndDoesNotSave() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia almeria = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia);
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            Provincia almeria = almeria();
             when(provinciaRepository.find(4L)).thenReturn(Optional.of(almeria));
             when(comunidadRepository.find(99L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 99L))
+            assertThatThrownBy(
+                            () -> service.update(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), 99L))
                     .isInstanceOf(ComunidadNotFoundException.class)
                     .hasMessage("No existe la comunidad autónoma con id 99")
                     .hasFieldOrPropertyWithValue("code", "COMUNIDAD_NOT_FOUND");
@@ -173,10 +181,10 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("To another comunidad changes the comunidad and saves the provincia")
         void toAnotherComunidadChangesComunidadAndSaves() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
             Comunidad aragon = Comunidad.reconstitute(2L, new ComunidadCodigo("02"), new TerritorioNombre("Aragón"));
-            Provincia provincia = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia);
+            Provincia provincia = almeria();
             when(provinciaRepository.find(4L)).thenReturn(Optional.of(provincia));
             when(comunidadRepository.find(2L)).thenReturn(Optional.of(aragon));
             when(provinciaRepository.save(provincia)).thenReturn(provincia);
@@ -198,7 +206,8 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("A provincia that does not exist throws ProvinciaNotFoundException and does not delete")
         void missingProvinciaThrowsNotFoundAndDoesNotDelete() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
             when(provinciaRepository.exists(99L)).thenReturn(false);
 
             assertThatThrownBy(() -> service.delete(99L))
@@ -211,7 +220,8 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("A provincia with municipios cannot be deleted")
         void provinciaWithMunicipiosCannotBeDeleted() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
             when(provinciaRepository.exists(4L)).thenReturn(true);
             when(municipioRepository.existsInProvincia(4L)).thenReturn(true);
 
@@ -225,7 +235,8 @@ class ProvinciaServiceImplTest {
         @Test
         @DisplayName("A provincia without municipios is deleted")
         void provinciaWithoutMunicipiosIsDeleted() {
-            ProvinciaServiceImpl service = new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
+            ProvinciaServiceImpl service =
+                    new ProvinciaServiceImpl(provinciaRepository, comunidadRepository, municipioRepository);
             when(provinciaRepository.exists(4L)).thenReturn(true);
             when(municipioRepository.existsInProvincia(4L)).thenReturn(false);
 
@@ -233,5 +244,13 @@ class ProvinciaServiceImplTest {
 
             verify(provinciaRepository).delete(4L);
         }
+    }
+
+    private static Comunidad andalucia() {
+        return Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+    }
+
+    private static Provincia almeria() {
+        return Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia());
     }
 }

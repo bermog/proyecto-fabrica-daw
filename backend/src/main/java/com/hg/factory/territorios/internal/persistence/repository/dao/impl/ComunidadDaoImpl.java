@@ -2,17 +2,19 @@ package com.hg.factory.territorios.internal.persistence.repository.dao.impl;
 
 import com.hg.factory.territorios.internal.persistence.entity.ComunidadEntity;
 import com.hg.factory.territorios.internal.persistence.repository.dao.ComunidadDao;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+
+import org.springframework.stereotype.Repository;
+
 import java.util.List;
 import java.util.Optional;
-import org.springframework.stereotype.Repository;
 
 @Repository
 public class ComunidadDaoImpl implements ComunidadDao {
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    @PersistenceContext private EntityManager entityManager;
 
     @Override
     public List<ComunidadEntity> findAll() {
@@ -28,10 +30,12 @@ public class ComunidadDaoImpl implements ComunidadDao {
 
     @Override
     public boolean existsById(Long id) {
-        return entityManager
-                .createQuery("select count(c) from ComunidadEntity c where c.id = :id", Long.class)
-                .setParameter("id", id)
-                .getSingleResult() > 0;
+        long count =
+                entityManager
+                        .createQuery("select count(c) from ComunidadEntity c where c.id = :id", Long.class)
+                        .setParameter("id", id)
+                        .getSingleResult();
+        return count > 0;
     }
 
     @Override

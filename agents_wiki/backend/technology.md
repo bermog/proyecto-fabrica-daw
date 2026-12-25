@@ -23,6 +23,7 @@ Las versiones están en [backend/pom.xml](/backend/pom.xml), y el papel de cada 
 - OpenPDF: la factura y el albarán en PDF.
 - Google Error Prone: comprobaciones de compilación que hacen fallar el build.
 - JUnit 5, Mockito, ArchUnit y Pitest: los tests, según [Tests](testing.md).
+- Spotless con google-java-format (estilo AOSP, 120 columnas): el formato de todo el Java de `src/main` y `src/test`, que comprueba `mvn package` (ADR-28 de [las decisiones del backend](ADR.md)). El orden de imports de AOSP deja los `java.*` en un bloque aparte al final. El formateador parte y junta las líneas por sí solo para caber en 120, así que no se parten a mano, y los strings literales largos pueden pasar de 120.
 
 La lista es el diseño del backend. [backend/pom.xml](/backend/pom.xml) tiene springdoc y no tiene Spring Security, Spring AMQP, OpenPDF, Error Prone ni Pitest, así que el código no los usa.
 
@@ -30,7 +31,8 @@ La lista es el diseño del backend. [backend/pom.xml](/backend/pom.xml) tiene sp
 
 Ejecuta cada comando desde `backend/`, con un JDK 25 como `JAVA_HOME`.
 
-- `mvn package`: compila, pasa los tests unitarios y los de arquitectura de `ArchitectureArchTest`, y empaqueta. Falla si un test falla, según [Tests](testing.md#tipos-de-test).
+- `mvn package`: comprueba el formato con Spotless, compila, pasa los tests unitarios y los de arquitectura de `ArchitectureArchTest`, y empaqueta. Falla si hay Java sin formatear (ADR-28) o si un test falla, según [Tests](testing.md#tipos-de-test).
+- `mvn spotless:apply`: formatea el Java de `src/main` y `src/test`. Se lanza cuando `mvn package` falla por el formato.
 - `docker compose up -d --build`, desde la raíz del repositorio: arranca el backend con MariaDB, según [Despliegue](../common/deployment.md#arrancar-en-local).
 - `mvn org.pitest:pitest-maven:mutationCoverage`: los tests de mutación sobre el dominio y los use cases. El `pom.xml` no configura Pitest.
 

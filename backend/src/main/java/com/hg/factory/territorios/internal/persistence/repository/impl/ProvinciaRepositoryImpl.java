@@ -8,12 +8,14 @@ import com.hg.factory.territorios.internal.persistence.entity.ProvinciaEntity;
 import com.hg.factory.territorios.internal.persistence.mapper.ProvinciaEntityMapper;
 import com.hg.factory.territorios.internal.persistence.repository.dao.ComunidadDao;
 import com.hg.factory.territorios.internal.persistence.repository.dao.ProvinciaDao;
-import java.util.List;
-import java.util.Optional;
+
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class ProvinciaRepositoryImpl implements ProvinciaRepository {
@@ -22,10 +24,7 @@ public class ProvinciaRepositoryImpl implements ProvinciaRepository {
     private final ComunidadDao comunidadDao;
     private final ProvinciaEntityMapper mapper;
 
-    public ProvinciaRepositoryImpl(
-            ProvinciaDao dao,
-            ComunidadDao comunidadDao,
-            ProvinciaEntityMapper mapper) {
+    public ProvinciaRepositoryImpl(ProvinciaDao dao, ComunidadDao comunidadDao, ProvinciaEntityMapper mapper) {
         this.dao = dao;
         this.comunidadDao = comunidadDao;
         this.mapper = mapper;
@@ -74,8 +73,7 @@ public class ProvinciaRepositoryImpl implements ProvinciaRepository {
         try {
             return mapper.toModel(dao.save(entity));
         } catch (DataIntegrityViolationException ex) {
-            if (ex.getCause() instanceof ConstraintViolationException cause
-                    && cause.getKind() == ConstraintKind.UNIQUE) {
+            if (isUniqueViolation(ex)) {
                 throw new CodigoAlreadyExistsException("la provincia", provincia.getCodigo().valor());
             }
             throw ex;
@@ -85,5 +83,9 @@ public class ProvinciaRepositoryImpl implements ProvinciaRepository {
     @Override
     public void delete(Long id) {
         dao.deleteById(id);
+    }
+
+    private static boolean isUniqueViolation(DataIntegrityViolationException ex) {
+        return ex.getCause() instanceof ConstraintViolationException cause && cause.getKind() == ConstraintKind.UNIQUE;
     }
 }

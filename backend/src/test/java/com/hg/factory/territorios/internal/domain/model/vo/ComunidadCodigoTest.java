@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.hg.factory.shared.exception.DomainValidationException;
 import com.hg.factory.territorios.internal.domain.exception.CodigoExhaustedException;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -31,8 +32,7 @@ class ComunidadCodigoTest {
         @ValueSource(strings = {"1", "123", "a1"})
         @DisplayName("A comunidad codigo without exactly 2 digits is rejected")
         void rejectsInvalidCodigo(String valor) {
-            assertThatThrownBy(() -> new ComunidadCodigo(valor))
-                    .isInstanceOf(DomainValidationException.class);
+            assertThatThrownBy(() -> new ComunidadCodigo(valor)).isInstanceOf(DomainValidationException.class);
         }
     }
 
@@ -61,8 +61,7 @@ class ComunidadCodigoTest {
         @Test
         @DisplayName("After comunidad codigo 99 there is no next")
         void afterNinetyNineThrows() {
-            assertThatThrownBy(() -> new ComunidadCodigo("99").next())
-                    .isInstanceOf(CodigoExhaustedException.class);
+            assertThatThrownBy(() -> new ComunidadCodigo("99").next()).isInstanceOf(CodigoExhaustedException.class);
         }
     }
 }

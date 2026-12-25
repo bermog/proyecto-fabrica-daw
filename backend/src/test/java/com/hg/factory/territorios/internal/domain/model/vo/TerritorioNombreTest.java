@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.hg.factory.shared.exception.DomainValidationException;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -31,8 +32,7 @@ class TerritorioNombreTest {
         @ValueSource(strings = {"   "})
         @DisplayName("A nombre that is missing or only spaces is rejected")
         void rejectsBlankNombre(String valor) {
-            assertThatThrownBy(() -> new TerritorioNombre(valor))
-                    .isInstanceOf(DomainValidationException.class);
+            assertThatThrownBy(() -> new TerritorioNombre(valor)).isInstanceOf(DomainValidationException.class);
         }
 
         @Test
@@ -40,8 +40,7 @@ class TerritorioNombreTest {
         void rejectsMoreThanHundredCharacters() {
             String valor = "a".repeat(101);
 
-            assertThatThrownBy(() -> new TerritorioNombre(valor))
-                    .isInstanceOf(DomainValidationException.class);
+            assertThatThrownBy(() -> new TerritorioNombre(valor)).isInstanceOf(DomainValidationException.class);
         }
     }
 }

@@ -16,7 +16,7 @@ import com.hg.factory.territorios.internal.domain.model.vo.ComunidadCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
 import com.hg.factory.territorios.internal.domain.repository.ComunidadRepository;
 import com.hg.factory.territorios.internal.domain.repository.ProvinciaRepository;
-import java.util.Optional;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,14 +24,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 @ExtendWith(MockitoExtension.class)
 class ComunidadServiceImplTest {
 
-    @Mock
-    private ComunidadRepository comunidadRepository;
+    @Mock private ComunidadRepository comunidadRepository;
 
-    @Mock
-    private ProvinciaRepository provinciaRepository;
+    @Mock private ProvinciaRepository provinciaRepository;
 
     @Nested
     @DisplayName("get")
@@ -126,7 +126,8 @@ class ComunidadServiceImplTest {
         @DisplayName("Changes the codigo and the nombre and saves the comunidad")
         void changesCodigoAndNombreAndSaves() {
             ComunidadServiceImpl service = new ComunidadServiceImpl(comunidadRepository, provinciaRepository);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+            Comunidad comunidad =
+                    Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
             when(comunidadRepository.find(1L)).thenReturn(Optional.of(comunidad));
             when(comunidadRepository.save(comunidad)).thenReturn(comunidad);
 

@@ -11,6 +11,7 @@ import com.hg.factory.territorios.internal.domain.model.Provincia;
 import com.hg.factory.territorios.internal.domain.model.vo.ComunidadCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.ProvinciaCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -25,12 +26,14 @@ class ProvinciaUseCaseMapperTest {
         @DisplayName("Carries the whole comunidad")
         void carriesWholeComunidad() {
             ProvinciaUseCaseMapper mapper = new ProvinciaUseCaseMapperImpl();
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia almeria = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia);
+            Comunidad andalucia =
+                    Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+            Provincia almeria =
+                    Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia);
 
             ProvinciaResult result = mapper.toResult(almeria);
 
-            assertThat(result).isEqualTo(new ProvinciaResult(4L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía")));
+            assertThat(result).isEqualTo(almeriaResult());
         }
     }
 
@@ -42,11 +45,20 @@ class ProvinciaUseCaseMapperTest {
         @DisplayName("Carries the summary of the comunidad")
         void carriesComunidadSummary() {
             ProvinciaUseCaseMapper mapper = new ProvinciaUseCaseMapperImpl();
-            ProvinciaResult result = new ProvinciaResult(4L, "04", "Almería", new ComunidadResult(1L, "01", "Andalucía"));
+            ProvinciaResult result = almeriaResult();
 
             ProvinciaSummary summary = mapper.toSummary(result);
 
-            assertThat(summary).isEqualTo(new ProvinciaSummary(4L, "04", "Almería", new ComunidadSummary(1L, "01", "Andalucía")));
+            assertThat(summary)
+                    .isEqualTo(new ProvinciaSummary(4L, "04", "Almería", new ComunidadSummary(1L, "01", "Andalucía")));
         }
+    }
+
+    private static ProvinciaResult almeriaResult() {
+        return new ProvinciaResult(4L, "04", "Almería", andaluciaResult());
+    }
+
+    private static ComunidadResult andaluciaResult() {
+        return new ComunidadResult(1L, "01", "Andalucía");
     }
 }

@@ -52,6 +52,7 @@ TypeScript en modo `strict` (sin `any` implícito). En Java, tipado fuerte refor
 - Lo que no hace falta guardar no se guarda (p. ej. el CVV nunca)
 - El panel solo es accesible para trabajadores
 - Dinero con `BigDecimal`; el IVA (21 %) queda guardado en cada factura
+- El formato del Java del backend lo fija Spotless con google-java-format AOSP a 120 columnas, y `mvn package` falla si no se cumple; `mvn spotless:apply` lo arregla (ADR-28 de [las decisiones del backend](../backend/ADR.md))
 
 ### Tests
 
@@ -72,8 +73,11 @@ TypeScript en modo `strict` (sin `any` implícito). En Java, tipado fuerte refor
 ### Comandos habituales
 
 ```bash
-# Backend: compilar y pasar tests unitarios y de arquitectura
+# Backend: comprobar el formato, compilar y pasar tests unitarios y de arquitectura
 mvn package
+
+# Backend: formatear el Java
+mvn spotless:apply
 
 # Frontend
 npm run test:api

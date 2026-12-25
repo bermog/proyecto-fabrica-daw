@@ -1,6 +1,6 @@
 package com.hg.factory.territorios.internal.persistence.repository.impl;
 
-import com.hg.factory.shared.domain.Pagina;
+import com.hg.factory.shared.domain.Page;
 import com.hg.factory.territorios.internal.domain.exception.CodigoAlreadyExistsException;
 import com.hg.factory.territorios.internal.domain.model.Municipio;
 import com.hg.factory.territorios.internal.domain.model.vo.MunicipioCodigo;
@@ -9,11 +9,13 @@ import com.hg.factory.territorios.internal.persistence.entity.MunicipioEntity;
 import com.hg.factory.territorios.internal.persistence.mapper.MunicipioEntityMapper;
 import com.hg.factory.territorios.internal.persistence.repository.dao.MunicipioDao;
 import com.hg.factory.territorios.internal.persistence.repository.dao.ProvinciaDao;
-import java.util.Optional;
+
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 public class MunicipioRepositoryImpl implements MunicipioRepository {
@@ -22,36 +24,27 @@ public class MunicipioRepositoryImpl implements MunicipioRepository {
     private final ProvinciaDao provinciaDao;
     private final MunicipioEntityMapper mapper;
 
-    public MunicipioRepositoryImpl(
-            MunicipioDao dao,
-            ProvinciaDao provinciaDao,
-            MunicipioEntityMapper mapper) {
+    public MunicipioRepositoryImpl(MunicipioDao dao, ProvinciaDao provinciaDao, MunicipioEntityMapper mapper) {
         this.dao = dao;
         this.provinciaDao = provinciaDao;
         this.mapper = mapper;
     }
 
     @Override
-    public Pagina<Municipio> list(int page, int size) {
-        return mapper.toPagina(dao.findPage(page, size), page, size, dao.count());
+    public Page<Municipio> list(int page, int size) {
+        return mapper.toPage(dao.findPage(page, size), page, size, dao.count());
     }
 
     @Override
-    public Pagina<Municipio> listByProvincia(Long provinciaId, int page, int size) {
-        return mapper.toPagina(
-                dao.findPageByProvincia(provinciaId, page, size),
-                page,
-                size,
-                dao.countByProvincia(provinciaId));
+    public Page<Municipio> listByProvincia(Long provinciaId, int page, int size) {
+        return mapper.toPage(
+                dao.findPageByProvincia(provinciaId, page, size), page, size, dao.countByProvincia(provinciaId));
     }
 
     @Override
-    public Pagina<Municipio> listByComunidad(Long comunidadId, int page, int size) {
-        return mapper.toPagina(
-                dao.findPageByComunidad(comunidadId, page, size),
-                page,
-                size,
-                dao.countByComunidad(comunidadId));
+    public Page<Municipio> listByComunidad(Long comunidadId, int page, int size) {
+        return mapper.toPage(
+                dao.findPageByComunidad(comunidadId, page, size), page, size, dao.countByComunidad(comunidadId));
     }
 
     @Override
@@ -87,8 +80,7 @@ public class MunicipioRepositoryImpl implements MunicipioRepository {
         try {
             return mapper.toModel(dao.save(entity));
         } catch (DataIntegrityViolationException ex) {
-            if (ex.getCause() instanceof ConstraintViolationException cause
-                    && cause.getKind() == ConstraintKind.UNIQUE) {
+            if (isUniqueViolation(ex)) {
                 throw new CodigoAlreadyExistsException("el municipio", municipio.getCodigo().valor());
             }
             throw ex;
@@ -98,5 +90,9 @@ public class MunicipioRepositoryImpl implements MunicipioRepository {
     @Override
     public void delete(Long id) {
         dao.deleteById(id);
+    }
+
+    private static boolean isUniqueViolation(DataIntegrityViolationException ex) {
+        return ex.getCause() instanceof ConstraintViolationException cause && cause.getKind() == ConstraintKind.UNIQUE;
     }
 }

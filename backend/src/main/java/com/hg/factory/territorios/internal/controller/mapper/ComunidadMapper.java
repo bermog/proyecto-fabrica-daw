@@ -7,8 +7,10 @@ import com.hg.factory.territorios.internal.application.usecase.dto.ComunidadUpda
 import com.hg.factory.territorios.internal.controller.dto.ComunidadCreateRequest;
 import com.hg.factory.territorios.internal.controller.dto.ComunidadResponse;
 import com.hg.factory.territorios.internal.controller.dto.ComunidadUpdateRequest;
-import java.util.List;
+
 import org.mapstruct.Mapper;
+
+import java.util.List;
 
 @Mapper(config = MapStructConfig.class)
 public interface ComunidadMapper {

@@ -3,6 +3,7 @@ package com.hg.factory.territorios.internal.application.usecase;
 import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaCreateCommand;
 import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaResult;
 import com.hg.factory.territorios.internal.application.usecase.dto.ProvinciaUpdateCommand;
+
 import java.util.List;
 
 public interface ProvinciaUseCase {

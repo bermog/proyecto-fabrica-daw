@@ -16,8 +16,7 @@ import com.hg.factory.territorios.internal.persistence.entity.ProvinciaEntity;
 import com.hg.factory.territorios.internal.persistence.mapper.ProvinciaEntityMapper;
 import com.hg.factory.territorios.internal.persistence.repository.dao.ComunidadDao;
 import com.hg.factory.territorios.internal.persistence.repository.dao.ProvinciaDao;
-import java.sql.SQLException;
-import java.util.Optional;
+
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.junit.jupiter.api.DisplayName;
@@ -28,17 +27,17 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.sql.SQLException;
+import java.util.Optional;
+
 @ExtendWith(MockitoExtension.class)
 class ProvinciaRepositoryImplTest {
 
-    @Mock
-    private ProvinciaDao dao;
+    @Mock private ProvinciaDao dao;
 
-    @Mock
-    private ComunidadDao comunidadDao;
+    @Mock private ComunidadDao comunidadDao;
 
-    @Mock
-    private ProvinciaEntityMapper mapper;
+    @Mock private ProvinciaEntityMapper mapper;
 
     @Nested
     @DisplayName("save")
@@ -48,11 +47,11 @@ class ProvinciaRepositoryImplTest {
         @DisplayName("Converts a provincia without id with the mapper and returns the saved one")
         void convertsNewProvinciaWithMapper() {
             ProvinciaRepositoryImpl repository = new ProvinciaRepositoryImpl(dao, comunidadDao, mapper);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia provincia = Provincia.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), comunidad);
+            Provincia provincia =
+                    Provincia.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia());
             ProvinciaEntity entity = new ProvinciaEntity();
             ProvinciaEntity savedEntity = new ProvinciaEntity();
-            Provincia saved = Provincia.reconstitute(2L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), comunidad);
+            Provincia saved = almeria();
             when(mapper.toEntity(provincia)).thenReturn(entity);
             when(dao.save(entity)).thenReturn(savedEntity);
             when(mapper.toModel(savedEntity)).thenReturn(saved);
@@ -64,11 +63,12 @@ class ProvinciaRepositoryImplTest {
         @DisplayName("Loads a provincia with id from the dao and updates it with the mapper")
         void updatesExistingProvincia() {
             ProvinciaRepositoryImpl repository = new ProvinciaRepositoryImpl(dao, comunidadDao, mapper);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia provincia = Provincia.reconstitute(2L, new ProvinciaCodigo("11"), new TerritorioNombre("Cádiz"), comunidad);
+            Comunidad aragon = Comunidad.reconstitute(2L, new ComunidadCodigo("02"), new TerritorioNombre("Aragón"));
+            Provincia provincia =
+                    Provincia.reconstitute(22L, new ProvinciaCodigo("22"), new TerritorioNombre("Huesca"), aragon);
             ProvinciaEntity entity = new ProvinciaEntity();
             ProvinciaEntity savedEntity = new ProvinciaEntity();
-            when(dao.findById(2L)).thenReturn(Optional.of(entity));
+            when(dao.findById(22L)).thenReturn(Optional.of(entity));
             when(dao.save(entity)).thenReturn(savedEntity);
             when(mapper.toModel(savedEntity)).thenReturn(provincia);
 
@@ -80,8 +80,8 @@ class ProvinciaRepositoryImplTest {
         @DisplayName("Links the comunidad with getReference of the comunidad dao")
         void linksComunidadByReference() {
             ProvinciaRepositoryImpl repository = new ProvinciaRepositoryImpl(dao, comunidadDao, mapper);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia provincia = Provincia.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), comunidad);
+            Provincia provincia =
+                    Provincia.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia());
             ProvinciaEntity entity = new ProvinciaEntity();
             ComunidadEntity comunidadReference = new ComunidadEntity();
             when(mapper.toEntity(provincia)).thenReturn(entity);
@@ -97,11 +97,12 @@ class ProvinciaRepositoryImplTest {
         @DisplayName("A UNIQUE violation comes out as CodigoAlreadyExistsException with the codigo")
         void uniqueViolationComesOutAsCodigoAlreadyExists() {
             ProvinciaRepositoryImpl repository = new ProvinciaRepositoryImpl(dao, comunidadDao, mapper);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia provincia = Provincia.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), comunidad);
+            Provincia provincia =
+                    Provincia.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia());
             ProvinciaEntity entity = new ProvinciaEntity();
-            ConstraintViolationException unique = new ConstraintViolationException(
-                    "Duplicate entry", new SQLException("Duplicate entry"), ConstraintKind.UNIQUE, "codigo");
+            ConstraintViolationException unique =
+                    new ConstraintViolationException(
+                            "Duplicate entry", new SQLException("Duplicate entry"), ConstraintKind.UNIQUE, "codigo");
             when(mapper.toEntity(provincia)).thenReturn(entity);
             when(dao.save(entity)).thenThrow(new DataIntegrityViolationException("Duplicate entry", unique));
 
@@ -115,16 +116,29 @@ class ProvinciaRepositoryImplTest {
         @DisplayName("Any other DataIntegrityViolationException comes out unchanged")
         void otherDataIntegrityViolationComesOutUnchanged() {
             ProvinciaRepositoryImpl repository = new ProvinciaRepositoryImpl(dao, comunidadDao, mapper);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia provincia = Provincia.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), comunidad);
+            Provincia provincia =
+                    Provincia.create(new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia());
             ProvinciaEntity entity = new ProvinciaEntity();
-            ConstraintViolationException foreignKey = new ConstraintViolationException(
-                    "Foreign key fails", new SQLException("Foreign key fails"), ConstraintKind.FOREIGN_KEY, "comunidad_id");
-            DataIntegrityViolationException violation = new DataIntegrityViolationException("Foreign key fails", foreignKey);
+            ConstraintViolationException foreignKey =
+                    new ConstraintViolationException(
+                            "Foreign key fails",
+                            new SQLException("Foreign key fails"),
+                            ConstraintKind.FOREIGN_KEY,
+                            "comunidad_id");
+            DataIntegrityViolationException violation =
+                    new DataIntegrityViolationException("Foreign key fails", foreignKey);
             when(mapper.toEntity(provincia)).thenReturn(entity);
             when(dao.save(entity)).thenThrow(violation);
 
             assertThatThrownBy(() -> repository.save(provincia)).isSameAs(violation);
         }
+    }
+
+    private static Comunidad andalucia() {
+        return Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+    }
+
+    private static Provincia almeria() {
+        return Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia());
     }
 }

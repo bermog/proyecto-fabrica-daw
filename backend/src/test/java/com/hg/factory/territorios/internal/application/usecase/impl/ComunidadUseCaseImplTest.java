@@ -16,7 +16,7 @@ import com.hg.factory.territorios.internal.domain.model.Comunidad;
 import com.hg.factory.territorios.internal.domain.model.vo.ComunidadCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
 import com.hg.factory.territorios.internal.domain.service.ComunidadService;
-import java.util.List;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,14 +24,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+
 @ExtendWith(MockitoExtension.class)
 class ComunidadUseCaseImplTest {
 
-    @Mock
-    private ComunidadService service;
+    @Mock private ComunidadService service;
 
-    @Mock
-    private ComunidadUseCaseMapper mapper;
+    @Mock private ComunidadUseCaseMapper mapper;
 
     @Nested
     @DisplayName("create")
@@ -41,8 +41,8 @@ class ComunidadUseCaseImplTest {
         @DisplayName("Without codigo, passes a null codigo to the service")
         void withoutCodigoPassesNullCodigo() {
             ComunidadUseCaseImpl useCase = new ComunidadUseCaseImpl(service, mapper);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            ComunidadResult result = new ComunidadResult(1L, "01", "Andalucía");
+            Comunidad comunidad = andalucia();
+            ComunidadResult result = andaluciaResult();
             when(service.create(null, new TerritorioNombre("Andalucía"))).thenReturn(comunidad);
             when(mapper.toResult(comunidad)).thenReturn(result);
 
@@ -56,7 +56,8 @@ class ComunidadUseCaseImplTest {
         @DisplayName("With codigo, passes the codigo as a value object to the service")
         void withCodigoPassesCodigoValueObject() {
             ComunidadUseCaseImpl useCase = new ComunidadUseCaseImpl(service, mapper);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("12"), new TerritorioNombre("Galicia"));
+            Comunidad comunidad =
+                    Comunidad.reconstitute(1L, new ComunidadCodigo("12"), new TerritorioNombre("Galicia"));
             ComunidadResult result = new ComunidadResult(1L, "12", "Galicia");
             when(service.create(new ComunidadCodigo("12"), new TerritorioNombre("Galicia"))).thenReturn(comunidad);
             when(mapper.toResult(comunidad)).thenReturn(result);
@@ -132,8 +133,8 @@ class ComunidadUseCaseImplTest {
         @DisplayName("Returns what the mapper gives for the comunidad of the service")
         void returnsMappedComunidad() {
             ComunidadUseCaseImpl useCase = new ComunidadUseCaseImpl(service, mapper);
-            Comunidad comunidad = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            ComunidadResult result = new ComunidadResult(1L, "01", "Andalucía");
+            Comunidad comunidad = andalucia();
+            ComunidadResult result = andaluciaResult();
             when(service.get(1L)).thenReturn(comunidad);
             when(mapper.toResult(comunidad)).thenReturn(result);
 
@@ -160,12 +161,11 @@ class ComunidadUseCaseImplTest {
         @DisplayName("Returns what the mapper gives for the comunidades of the service")
         void returnsMappedComunidades() {
             ComunidadUseCaseImpl useCase = new ComunidadUseCaseImpl(service, mapper);
-            List<Comunidad> comunidades = List.of(
-                    Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía")),
-                    Comunidad.reconstitute(2L, new ComunidadCodigo("02"), new TerritorioNombre("Aragón")));
-            List<ComunidadResult> results = List.of(
-                    new ComunidadResult(1L, "01", "Andalucía"),
-                    new ComunidadResult(2L, "02", "Aragón"));
+            List<Comunidad> comunidades =
+                    List.of(
+                            andalucia(),
+                            Comunidad.reconstitute(2L, new ComunidadCodigo("02"), new TerritorioNombre("Aragón")));
+            List<ComunidadResult> results = List.of(andaluciaResult(), new ComunidadResult(2L, "02", "Aragón"));
             when(service.list()).thenReturn(comunidades);
             when(mapper.toResults(comunidades)).thenReturn(results);
 
@@ -186,5 +186,13 @@ class ComunidadUseCaseImplTest {
 
             verify(service).delete(1L);
         }
+    }
+
+    private static Comunidad andalucia() {
+        return Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+    }
+
+    private static ComunidadResult andaluciaResult() {
+        return new ComunidadResult(1L, "01", "Andalucía");
     }
 }

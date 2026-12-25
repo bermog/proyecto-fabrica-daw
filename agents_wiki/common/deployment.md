@@ -17,7 +17,7 @@ La pila y el servidor de despliegue están en [Tecnología común](technology.md
 [compose.yaml](/compose.yaml), en la raíz de este repositorio, es la única definición de cómo se levanta la aplicación, en producción y en desarrollo (ADR-02 de [las decisiones comunes](ADR.md)). Comando, desde la raíz: `docker compose up -d --build`.
 
 - `mariadb`: la imagen `mariadb:11.4`, con los datos en el volumen `fabrica_mariadb-data`. La base y el usuario se crean al arrancar por primera vez con un volumen vacío. Publica su puerto solo en `127.0.0.1`, para un cliente de base de datos de la misma máquina.
-- `backend`: la imagen de [backend/Dockerfile](/backend/Dockerfile). Compila el jar con Maven sin pasar los tests y lo ejecuta con un JRE 25 como usuario sin privilegios. Arranca cuando `mariadb` pasa su healthcheck, y Flyway aplica las migraciones al arrancar.
+- `backend`: la imagen de [backend/Dockerfile](/backend/Dockerfile). Compila el jar con Maven sin pasar los tests ni el check de formato de Spotless (`-DskipTests -Dspotless.check.skip=true`, ADR-28 de [las decisiones del backend](../backend/ADR.md)) y lo ejecuta con un JRE 25 como usuario sin privilegios. Arranca cuando `mariadb` pasa su healthcheck, y Flyway aplica las migraciones al arrancar.
 - `compose.yaml` todavía no tiene nginx con el frontend ni RabbitMQ.
 
 ## Ramas y entornos

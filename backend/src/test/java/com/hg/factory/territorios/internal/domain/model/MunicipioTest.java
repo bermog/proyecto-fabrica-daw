@@ -6,6 +6,7 @@ import com.hg.factory.territorios.internal.domain.model.vo.ComunidadCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.MunicipioCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.ProvinciaCodigo;
 import com.hg.factory.territorios.internal.domain.model.vo.TerritorioNombre;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,8 +20,7 @@ class MunicipioTest {
         @Test
         @DisplayName("Leaves the id null and keeps the codigo, the nombre and the provincia")
         void keepsCodigoNombreAndProvinciaWithoutId() {
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia almeria = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia);
+            Provincia almeria = almeria();
 
             Municipio municipio = Municipio.create(new MunicipioCodigo("04001"), new TerritorioNombre("Abla"), almeria);
 
@@ -38,10 +38,10 @@ class MunicipioTest {
         @Test
         @DisplayName("Also keeps the id")
         void keepsId() {
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia almeria = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia);
+            Provincia almeria = almeria();
 
-            Municipio municipio = Municipio.reconstitute(40L, new MunicipioCodigo("04001"), new TerritorioNombre("Abla"), almeria);
+            Municipio municipio =
+                    Municipio.reconstitute(40L, new MunicipioCodigo("04001"), new TerritorioNombre("Abla"), almeria);
 
             assertThat(municipio.getId()).isEqualTo(40L);
             assertThat(municipio.getCodigo()).isEqualTo(new MunicipioCodigo("04001"));
@@ -57,17 +57,27 @@ class MunicipioTest {
         @Test
         @DisplayName("Changes the codigo, the nombre and the provincia and keeps the id")
         void changesCodigoNombreAndProvinciaAndKeepsId() {
-            Comunidad andalucia = Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
-            Provincia almeria = Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia);
-            Provincia cadiz = Provincia.reconstitute(11L, new ProvinciaCodigo("11"), new TerritorioNombre("Cádiz"), andalucia);
-            Municipio municipio = Municipio.reconstitute(40L, new MunicipioCodigo("04001"), new TerritorioNombre("Abla"), almeria);
+            Comunidad aragon = Comunidad.reconstitute(2L, new ComunidadCodigo("02"), new TerritorioNombre("Aragón"));
+            Provincia almeria = almeria();
+            Provincia huesca =
+                    Provincia.reconstitute(22L, new ProvinciaCodigo("22"), new TerritorioNombre("Huesca"), aragon);
+            Municipio municipio =
+                    Municipio.reconstitute(40L, new MunicipioCodigo("04001"), new TerritorioNombre("Abla"), almeria);
 
-            municipio.update(new MunicipioCodigo("11001"), new TerritorioNombre("Alcalá de los Gazules"), cadiz);
+            municipio.update(new MunicipioCodigo("22001"), new TerritorioNombre("Abiego"), huesca);
 
             assertThat(municipio.getId()).isEqualTo(40L);
-            assertThat(municipio.getCodigo()).isEqualTo(new MunicipioCodigo("11001"));
-            assertThat(municipio.getNombre()).isEqualTo(new TerritorioNombre("Alcalá de los Gazules"));
-            assertThat(municipio.getProvincia()).isSameAs(cadiz);
+            assertThat(municipio.getCodigo()).isEqualTo(new MunicipioCodigo("22001"));
+            assertThat(municipio.getNombre()).isEqualTo(new TerritorioNombre("Abiego"));
+            assertThat(municipio.getProvincia()).isSameAs(huesca);
         }
+    }
+
+    private static Comunidad andalucia() {
+        return Comunidad.reconstitute(1L, new ComunidadCodigo("01"), new TerritorioNombre("Andalucía"));
+    }
+
+    private static Provincia almeria() {
+        return Provincia.reconstitute(4L, new ProvinciaCodigo("04"), new TerritorioNombre("Almería"), andalucia());
     }
 }

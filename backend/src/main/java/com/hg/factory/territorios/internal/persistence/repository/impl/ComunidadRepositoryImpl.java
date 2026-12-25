@@ -7,12 +7,14 @@ import com.hg.factory.territorios.internal.domain.repository.ComunidadRepository
 import com.hg.factory.territorios.internal.persistence.entity.ComunidadEntity;
 import com.hg.factory.territorios.internal.persistence.mapper.ComunidadEntityMapper;
 import com.hg.factory.territorios.internal.persistence.repository.dao.ComunidadDao;
-import java.util.List;
-import java.util.Optional;
+
 import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class ComunidadRepositoryImpl implements ComunidadRepository {
@@ -57,8 +59,7 @@ public class ComunidadRepositoryImpl implements ComunidadRepository {
         try {
             return mapper.toModel(dao.save(entity));
         } catch (DataIntegrityViolationException ex) {
-            if (ex.getCause() instanceof ConstraintViolationException cause
-                    && cause.getKind() == ConstraintKind.UNIQUE) {
+            if (isUniqueViolation(ex)) {
                 throw new CodigoAlreadyExistsException("la comunidad autónoma", comunidad.getCodigo().valor());
             }
             throw ex;
@@ -68,5 +69,9 @@ public class ComunidadRepositoryImpl implements ComunidadRepository {
     @Override
     public void delete(Long id) {
         dao.deleteById(id);
+    }
+
+    private static boolean isUniqueViolation(DataIntegrityViolationException ex) {
+        return ex.getCause() instanceof ConstraintViolationException cause && cause.getKind() == ConstraintKind.UNIQUE;
     }
 }

@@ -2,6 +2,7 @@ package com.hg.factory.territorios.internal.domain.repository;
 
 import com.hg.factory.territorios.internal.domain.model.Comunidad;
 import com.hg.factory.territorios.internal.domain.model.vo.ComunidadCodigo;
+
 import java.util.List;
 import java.util.Optional;
 
